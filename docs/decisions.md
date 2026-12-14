@@ -2,6 +2,7 @@
 
 > 한 줄씩, 최신이 위. 형식: 날짜 · 결정 · 관련 문서
 
+- 2026-12-14 · 우주복 프리셋 10색은 `suit_main`에 적용하고 모델 기본색은 오이스터로 둠 (G9-9) · concept/art.md
 - 2026-12-14 · UI 기본 언어는 영어(언어 선택이 생기기 전까지 en 고정) · concept/overview.md
 - 2026-12-14 · Vercel 연결은 MVP 1이 모두 끝난 뒤에 함(MVP1-01에서 뺌). 실시간 서버는 colyseus 메타 패키지 대신 @colyseus/core + @colyseus/ws-transport(메타 패키지의 git 의존성 uWebSockets.js를 pnpm이 막음) · specs/mvp1-setup.md, tech/architecture.md
 - 2026-12-14 · Jira 기능 레이블(area:*)은 작업마다 하나만. Jira가 레이블을 알파벳순으로 정렬해서 '첫 번째 = 커밋 area' 규칙이 성립하지 않음 · process/jira.md, process/git.md
