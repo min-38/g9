@@ -1,19 +1,22 @@
 "use client";
 
-import { useMemo, useRef, useState, type RefObject } from "react";
+import { use, useMemo, useRef, useState, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group, Mesh } from "three";
 import { Vector3 } from "three";
 import {
+  ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
   SPAWN,
   TICK_HZ,
   createPlayerState,
   getSurfaceHeight,
   physics,
+  pickAnim,
   step,
 } from "@g9/shared";
-import { Model } from "../models/Model";
+import { loadModel } from "../models/loadModel";
+import { Model, type AnimRequest } from "../models/Model";
 import { useHeightmap } from "../terrain/useHeightmap";
 import { useMoveInput } from "./useMoveInput";
 
@@ -47,6 +50,13 @@ export default function Player({
   const acc = useRef(0);
   const outside = useRef(false);
 
+  // 착지 클립 길이. glb가 없으면 0(착지 동작 없음)
+  const astronaut = use(loadModel("astronaut"));
+  const landDuration =
+    astronaut?.animations.find((c) => c.name === "land")?.duration ?? 0;
+  const landLeft = useRef(0);
+  const anim = useRef<AnimRequest>({ name: "idle", seq: 0, once: false });
+
   const body = useRef<Group>(null);
   const facing = useRef<Group>(null);
   const shadow = useRef<Mesh>(null);
@@ -56,10 +66,19 @@ export default function Player({
   useFrame((state, delta) => {
     // 고정 60Hz로 계산하고 그 사이는 보간. 탭이 멈췄다 돌아오면 한 번에 몰아 돌리지 않게 상한
     acc.current = Math.min(acc.current + delta, 0.25);
+    // 한 프레임에 틱이 여러 번 돌아도 착지·이륙을 틱마다 확인해서 놓치지 않음
+    let event = false;
+    let moving = false;
     while (acc.current >= DT) {
+      const input = readInput(camera);
+      moving = input.moveX !== 0 || input.moveZ !== 0;
       prev.current = cur.current;
-      cur.current = step(cur.current, readInput(camera), DT, world);
+      cur.current = step(cur.current, input, DT, world);
       acc.current -= DT;
+      if (prev.current.grounded !== cur.current.grounded) {
+        event = true;
+        landLeft.current = cur.current.grounded ? landDuration : 0;
+      }
     }
     const a = acc.current / DT;
     const p = prev.current;
@@ -77,6 +96,19 @@ export default function Player({
       const diff = Math.atan2(Math.sin(target - r.y), Math.cos(target - r.y));
       r.y += diff * (1 - Math.exp(-TURN_RATE * delta));
     }
+
+    // 착지 중에 이동 키를 누르면 착지 동작을 끊고 걷기로
+    if (moving && cur.current.grounded) landLeft.current = 0;
+    // 착지·이륙마다 seq를 올려서 같은 once 클립도 처음부터 다시 재생
+    const name = pickAnim(s, landLeft.current);
+    if (event || name !== anim.current.name) {
+      anim.current = {
+        name,
+        seq: anim.current.seq + (event ? 1 : 0),
+        once: ANIM_ONCE.has(name),
+      };
+    }
+    landLeft.current = Math.max(0, landLeft.current - delta);
 
     // 공중이면 바로 아래 지면에 원형 그림자
     if (shadow.current) {
@@ -109,6 +141,7 @@ export default function Player({
         `alt    ${(s.y - getSurfaceHeight(hm, s.x, s.z)).toFixed(2)}m`,
         `speed  h ${Math.hypot(s.vx, s.vz).toFixed(2)}  v ${s.vy.toFixed(2)} m/s`,
         `pos    ${s.x.toFixed(1)}, ${s.y.toFixed(1)}, ${s.z.toFixed(1)}`,
+        `anim   ${anim.current.name} #${anim.current.seq}`,
       ].join("\n");
     }
   });
@@ -117,7 +150,7 @@ export default function Player({
     <>
       <group ref={body}>
         <group ref={facing}>
-          <Model name="astronaut" />
+          <Model name="astronaut" animation={anim} />
         </group>
         {/* 연료 게이지: 캐릭터 옆, 항상 카메라를 향함 */}
         <group ref={gauge} position={[0.55, 0.9, 0]}>
