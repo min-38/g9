@@ -2,6 +2,8 @@
 
 > 한 줄씩, 최신이 위. 형식: 날짜 · 결정 · 관련 문서
 
+- 2026-12-14 · 두 번째 춤 `dance_02`는 앞뒤 스텝과 반대쪽 팔 동작으로 구성하고, 이동하면 해제되는 반복 클립으로 추가함 · tech/assets.md, system/interaction.md
+- 2026-12-14 · 숫자 제스처는 오른손 검지부터 펴고, 6~10은 오른손의 5에 왼손의 1~5를 더함 · system/interaction.md
 - 2026-12-14 · 우주복 프리셋 10색은 `suit_main`에 적용하고 모델 기본색은 오이스터로 둠 (G9-9) · concept/art.md
 - 2026-12-14 · UI 기본 언어는 영어(언어 선택이 생기기 전까지 en 고정) · concept/overview.md
 - 2026-12-14 · Vercel 연결은 MVP 1이 모두 끝난 뒤에 함(MVP1-01에서 뺌). 실시간 서버는 colyseus 메타 패키지 대신 @colyseus/core + @colyseus/ws-transport(메타 패키지의 git 의존성 uWebSockets.js를 pnpm이 막음) · specs/mvp1-setup.md, tech/architecture.md

@@ -53,7 +53,7 @@
 ## 캐릭터
 
 - 손가락 뼈 포함 휴머노이드 리그 하나
-- 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `num_1`~`num_10`
+- 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `dance_02`, `num_1`~`num_10`
 
 ## 용량 (압축 후)
 
