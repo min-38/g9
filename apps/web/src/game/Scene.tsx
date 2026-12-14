@@ -3,12 +3,15 @@
 import { Suspense, useRef, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Vector3 } from "three";
-import { PLACEMENTS, PROP_PLACEMENTS, SPAWN } from "@g9/shared";
+import { CLUB, PLACEMENTS, PROP_PLACEMENTS, SPAWN } from "@g9/shared";
 import Terrain from "./terrain/Terrain";
 import { Model } from "./models/Model";
 import Player from "./player/Player";
 import Sky from "./Sky";
 import ThirdPersonCamera from "./camera/ThirdPersonCamera";
+
+/** 클럽 채움광. 문서에 값 없음, 스크린샷으로 맞춤. 허브 채움광(17cd, 바닥 위 2.3m)과 비슷한 바닥 밝기 */
+const CLUB_FILL = { height: 4.4, color: "#b9a2ff", intensity: 40, distance: 9 };
 
 interface Props {
   onOutsideChange: (outside: boolean) => void;
@@ -25,6 +28,13 @@ export default function Scene({ onOutsideChange, debugRef }: Props) {
       <Sky />
       <Suspense fallback={null}>
         <Terrain />
+        {/* 클럽 실내 채움광. GLB에는 좁은 무빙라이트뿐이라 벽·바닥·캐릭터가 거의 검게 보임. 밖으로 새지 않게 범위를 외피 근처까지로 */}
+        <pointLight
+          position={[CLUB.x, CLUB_FILL.height, CLUB.z]}
+          color={CLUB_FILL.color}
+          intensity={CLUB_FILL.intensity}
+          distance={CLUB_FILL.distance}
+        />
         {PLACEMENTS.map((p, i) => (
           <Model
             key={i}

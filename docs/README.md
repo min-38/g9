@@ -43,8 +43,9 @@
 | MVP1-03 | specs/mvp1-scene.md | 02 |
 | MVP1-04 | specs/mvp1-movement.md | 02, 03 |
 | MVP1-05 | specs/mvp1-camera.md | 04 |
+| G9-15 | specs/g9-15-club.md | MVP1-03 |
 
 ## 아직 정하지 않은 것
 
-- UI 화면 목록·구성, 야외 클럽 세부 크기, 효과음 목록, 착륙 연출 상세
+- UI 화면 목록·구성, 효과음 목록, 착륙 연출 상세
 - 지형 구역(LRO 데이터), BGM 확보, 이름·도메인·상표, 다국어 범위, 베타 홍보 채널

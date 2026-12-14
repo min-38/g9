@@ -26,7 +26,7 @@
 | `public/models/base_lounge.glb` | 라운지 돔 |
 | `public/models/base_airlock.glb` | 에어록 |
 | `public/models/base_corridor_4m.glb`, `base_corridor_3m.glb` | 통로 |
-| `public/models/club_outdoor.glb` | 야외 클럽 |
+| `public/models/club_outdoor.glb` | 실내 클럽. 배치 코드에서 쓰는 에셋 키를 유지함 |
 | `public/models/landing_pad.glb`, `lander.glb` | 착륙장, 착륙선 |
 | `public/models/prop_*.glb` | 소품(책상, 소파, 탐사선 등) |
 | `public/terrain/moon_heightmap.png` | 400 x 400m 높이맵(16bit 회색조), 높이 범위는 파일 옆 json에 기록. 원본·미리보기용 |
@@ -38,6 +38,7 @@
 - 1단위 = 1m, Y축이 위, 북쪽 = -Z, 동쪽 = +X
 - 캐릭터: 원점은 발밑, +Z 방향을 바라봄, 키 약 1.2m
 - 기지 모듈: 원점은 바닥 중심. 코드가 [world.md](../concept/world.md)의 평면 좌표에 배치
+- 클럽: 원점은 바닥 중심이며 남서쪽에 독립 노드로 된 양개 미닫이문이 있음. 곡면 단면, 문 이동과 `club_lighting_loop`는 [G9-15 명세](../specs/g9-15-club.md)를 따름
 - 통로: 원점은 한쪽 끝 바닥 중심, +X 방향으로 뻗음
 - 통로 연결 구멍(폭·높이 2.5m)은 평면 배치와 정확히 맞춤
 - 높이맵: 401 x 401, 1px = 1m, 행 우선. 첫 행 = 북쪽 끝(z = -200), 첫 열 = 서쪽 끝(x = -200). 높이 = minH + 값 / 65535 x (maxH - minH)

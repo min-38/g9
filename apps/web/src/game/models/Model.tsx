@@ -5,6 +5,8 @@ import { useFrame } from "@react-three/fiber";
 import { AnimationMixer, type Mesh, type PointLight } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { createAnimator, type AnimRequest } from "./animator";
+import { attachClubDoors } from "./clubDoors";
+import { attachLightBeams } from "./lightBeams";
 import { loadModel } from "./loadModel";
 import { Placeholder } from "./Placeholder";
 
@@ -40,13 +42,29 @@ export function Model({
 
   const animator = useMemo(
     () =>
-      object && model?.animations.length
+      object && animation && model?.animations.length
         ? createAnimator(new AnimationMixer(object), model.animations)
         : null,
-    [object, model],
+    [object, model, animation],
   );
 
-  useFrame((_, delta) => {
+  // 입력 없이 도는 정적 모델(클럽 조명 club_lighting_loop): 모든 클립을 반복 재생
+  const loop = useMemo(() => {
+    if (!object || animation || !model?.animations.length) return null;
+    const mixer = new AnimationMixer(object);
+    for (const clip of model.animations) mixer.clipAction(clip).play();
+    return mixer;
+  }, [object, model, animation]);
+
+  const beams = useMemo(() => object && attachLightBeams(object), [object]);
+  const doors = useMemo(() => object && attachClubDoors(object), [object]);
+
+  useFrame(({ camera }, delta) => {
+    doors?.();
+    // 멀면 조명·빔을 끄고 조명 애니메이션도 멈춤
+    const near = beams ? beams.update(camera) : true;
+    if (loop && near) loop.update(delta);
+    if (beams && near) beams.fit();
     if (!animator) return;
     const req = animation?.current;
     if (req) animator.play(req);

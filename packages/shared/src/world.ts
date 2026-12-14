@@ -98,6 +98,8 @@ export type Structure =
       height: number;
     }
   | { kind: "cylinder"; x: number; z: number; radius: number; height: number }
+  /** 클럽 외피와 출입문. 모양은 club.ts, 중심 (x, z) */
+  | { kind: "club"; x: number; z: number }
   | {
       /** 실내 소품. 원점 중심 상자를 rotationY만큼 돌린 것. 디딤 높이 없이 막힘 */
       kind: "prop";
@@ -154,13 +156,29 @@ export const WALL_THICKNESS = 0.2;
 /** 출입구 폭·높이 (m). world.md '기지 평면' 통로 크기와 같음 */
 export const DOOR_SIZE = CORRIDOR_SIZE;
 
-/** 클럽 무대(임시): 원판 북쪽 끝. 세부 크기는 미정(world.md '공간 규칙') */
+/** 북쪽 무대(클럽 로컬). height는 윗면 높이 */
 export const CLUB_STAGE = {
-  width: 6,
-  depth: 3,
+  minX: -3,
+  maxX: 3,
+  minZ: -5.9,
+  maxZ: -2.9,
   height: 1,
-  floorHeight: 0.2,
-} as const;
+};
+/** 무대 양옆 타워 받침(클럽 로컬). 바닥 0.2 위 3.6m */
+export const CLUB_TOWERS = [-4.25, 4.25].map((x) => ({
+  x,
+  z: -3.13,
+  radius: 0.415,
+  height: 3.8,
+}));
+/** 스크린 프레임과 아래 지지대 두 개를 덮는 상자(클럽 로컬). club_outdoor.glb Club_ScreenFrame·Club_ScreenMount에서 잰 값 */
+export const CLUB_SCREEN_SUPPORT = {
+  minX: -2.49,
+  maxX: 2.49,
+  minZ: -5.77,
+  maxZ: -5.33,
+  height: 4.34,
+};
 export const LANDING_PAD_HEIGHT = 0.1;
 
 const half = CORRIDOR_SIZE / 2;
@@ -218,14 +236,20 @@ export const STRUCTURES: Structure[] = [
     maxZ: AIRLOCK.z - AIRLOCK.depth / 2 + WALL_THICKNESS,
     height: CORRIDOR_SIZE,
   },
-  { kind: "cylinder", ...CLUB, height: CLUB_STAGE.floorHeight },
-  {
+  { kind: "club", x: CLUB.x, z: CLUB.z },
+  ...[CLUB_STAGE, CLUB_SCREEN_SUPPORT].map((b): Structure => ({
     kind: "box",
-    minX: CLUB.x - CLUB_STAGE.width / 2,
-    maxX: CLUB.x + CLUB_STAGE.width / 2,
-    minZ: CLUB.z - CLUB.radius,
-    maxZ: CLUB.z - CLUB.radius + CLUB_STAGE.depth,
-    height: CLUB_STAGE.height,
-  },
+    minX: CLUB.x + b.minX,
+    maxX: CLUB.x + b.maxX,
+    minZ: CLUB.z + b.minZ,
+    maxZ: CLUB.z + b.maxZ,
+    height: b.height,
+  })),
+  ...CLUB_TOWERS.map((t): Structure => ({
+    kind: "cylinder",
+    ...t,
+    x: CLUB.x + t.x,
+    z: CLUB.z + t.z,
+  })),
   { kind: "cylinder", ...LANDING_PAD, height: LANDING_PAD_HEIGHT },
 ];

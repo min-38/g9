@@ -5,6 +5,7 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 import {
   AIRLOCK,
   CLUB,
+  CLUB_SHELL,
   CLUB_STAGE,
   CORRIDOR_OVERLAP,
   CORRIDOR_SIZE,
@@ -87,23 +88,27 @@ function Astronaut() {
 function Club() {
   return (
     <group>
-      <mesh position-y={CLUB_STAGE.floorHeight / 2} receiveShadow>
+      <mesh position-y={CLUB_SHELL.door.sillY / 2} receiveShadow>
         <cylinderGeometry
-          args={[CLUB.radius, CLUB.radius, CLUB_STAGE.floorHeight, 48]}
+          args={[CLUB.radius, CLUB.radius, CLUB_SHELL.door.sillY, 48]}
         />
         <meshStandardMaterial color={GRAY} />
       </mesh>
       <mesh
         position={[
-          0,
+          (CLUB_STAGE.minX + CLUB_STAGE.maxX) / 2,
           CLUB_STAGE.height / 2,
-          -CLUB.radius + CLUB_STAGE.depth / 2,
+          (CLUB_STAGE.minZ + CLUB_STAGE.maxZ) / 2,
         ]}
         castShadow
         receiveShadow
       >
         <boxGeometry
-          args={[CLUB_STAGE.width, CLUB_STAGE.height, CLUB_STAGE.depth]}
+          args={[
+            CLUB_STAGE.maxX - CLUB_STAGE.minX,
+            CLUB_STAGE.height,
+            CLUB_STAGE.maxZ - CLUB_STAGE.minZ,
+          ]}
         />
         <meshStandardMaterial color={WHITE} />
       </mesh>

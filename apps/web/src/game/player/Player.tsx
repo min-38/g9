@@ -7,14 +7,18 @@ import { Vector3 } from "three";
 import {
   ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
+  CLUB,
   SPAWN,
   TICK_HZ,
+  clubDoor,
   createPlayerState,
   gestureDuration,
   getSurfaceHeight,
+  nearClubDoor,
   physics,
   pickAnim,
   step,
+  stepClubDoor,
   type GestureName,
 } from "@g9/shared";
 import { loadModel } from "../models/loadModel";
@@ -80,6 +84,13 @@ export default function Player({
       moving = input.moveX !== 0 || input.moveZ !== 0;
       active ||= moving || input.jump || input.descend;
       prev.current = cur.current;
+      // 클럽 문: 통로 근처에 있으면 열고 비면 닫음. 충돌과 문짝 렌더링이 이 값을 같이 씀
+      const c = cur.current;
+      clubDoor.open = stepClubDoor(
+        clubDoor.open,
+        nearClubDoor(c.x - CLUB.x, c.z - CLUB.z),
+        DT,
+      );
       cur.current = step(cur.current, input, DT, world);
       acc.current -= DT;
       if (prev.current.grounded !== cur.current.grounded) {

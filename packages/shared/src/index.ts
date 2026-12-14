@@ -3,6 +3,7 @@ export * from "./types";
 export * from "./terrain";
 export * from "./world";
 export * from "./props";
+export * from "./club";
 export * from "./collision";
 export * from "./movement";
 export * from "./animation";
