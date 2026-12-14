@@ -20,12 +20,14 @@ import {
   TICK_HZ,
   clubDoor,
   createPlayerState,
+  type PlayerState,
   gestureDuration,
   getSurfaceHeight,
   nearClubDoor,
   nearestSeat,
   physics,
   pickAnim,
+  walkHop,
   sitAnim,
   sitPose,
   sitStep,
@@ -95,6 +97,8 @@ export default function Player({
   const landDuration =
     astronaut?.animations.find((c) => c.name === "land")?.duration ?? 0;
   const landLeft = useRef(0);
+  // 뛰듯 걷기 걸음 진행 시간 (s). 멈추면 0부터
+  const hopPhase = useRef(0);
   const gesture = useRef<{ name: GestureName; left: number } | null>(null);
   const anim = useRef<AnimRequest>({ name: "idle", seq: 0, once: false });
 
@@ -169,6 +173,7 @@ export default function Player({
           vy: 0,
           vz: 0,
           grounded: true,
+          hopping: false,
           moveState: "ground",
           descendReason: null,
           jumpHeld: held,
@@ -179,7 +184,9 @@ export default function Player({
         cur.current = step(cur.current, input, DT, world);
       }
       acc.current -= DT;
-      if (prev.current.grounded !== cur.current.grounded) {
+      // 뛰듯 걷기 걸음은 이륙·착지로 치지 않음
+      const onGround = (t: PlayerState) => t.grounded || t.hopping;
+      if (onGround(prev.current) !== onGround(cur.current)) {
         event = true;
         landLeft.current = cur.current.grounded ? landDuration : 0;
       }
@@ -190,7 +197,13 @@ export default function Player({
     const x = p.x + (s.x - p.x) * a;
     const y = p.y + (s.y - p.y) * a;
     const z = p.z + (s.z - p.z) * a;
-    body.current?.position.set(x, y, z);
+    // 걸을 때 모델만 붕붕 뜸(물리 위치·카메라는 땅 기준)
+    const hSpeed = Math.hypot(s.vx, s.vz);
+    const walking =
+      !physics.WALK_HOP_PHYSICS && s.grounded && !sit.current && hSpeed > 0.05;
+    hopPhase.current = walking ? hopPhase.current + delta : 0;
+    const hop = walking ? walkHop(hopPhase.current, hSpeed) : 0;
+    body.current?.position.set(x, y + hop, z);
     followRef.current.set(x, y, z);
 
     // 앉기 중에는 자리 방향, 아니면 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전
@@ -240,7 +253,7 @@ export default function Player({
 
     // 공중이면 바로 아래 지면에 원형 그림자
     if (shadow.current) {
-      shadow.current.visible = !s.grounded;
+      shadow.current.visible = !s.grounded && !s.hopping;
       shadow.current.position.set(x, getSurfaceHeight(hm, x, z, y) + 0.03, z);
     }
 

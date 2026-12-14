@@ -22,8 +22,9 @@
 - 스페이스: 지상에서 누르면 바로 점프. HOLD_THRESHOLD 넘게 누르고 있으면 `ascend`로 전환(연료는 전환 시점부터 씀). 공중에서는 HOLD_THRESHOLD 넘게 눌러야 `ascend`
 - `ascend`: ASCEND_SPEED로 상승, 연료 감소. 떼면 `float`
 - `float`: 수직 속도 0으로 수렴(부드럽게)
-- 공중 수평 이동: AIR_ACCEL로 가속하되 WALK_SPEED를 넘지 않음. AIR_DRAG는 이동 입력이 없을 때만(서버 검증 상한 WALK_SPEED x 1.3과 맞춤)
-- `descend`: Shift(DESCEND_SPEED), 연료 0(PARACHUTE_SPEED), 공중 두 번 탭(AUTOLAND_SPEED). 착지하면 `ground`
+- 공중 수평 이동: 제트팩 상태(`ascend`·`float`·`descend`)에서만 AIR_ACCEL로 가속하되 WALK_SPEED를 넘지 않음. AIR_DRAG는 이동 입력이 없을 때만(서버 검증 상한 WALK_SPEED x 1.3과 맞춤). 점프·자유낙하 중에는 수평 조작 없음 (G9-20)
+- `descend`: Shift(DESCEND_SPEED), 공중 두 번 탭(AUTOLAND_SPEED). 착지하면 `ground`
+- 연료 0: 자유낙하(G9-20 전에는 PARACHUTE_SPEED 하강)
 - 연료: 지면 접촉 + FUEL_RECHARGE_DELAY 후 FUEL_RECHARGE_TIME에 걸쳐 가득. 공중에서는 충전 없음
 - 고도: 지면 + ALTITUDE_CAP을 넘지 않음
 - 경계: 중심에서 180m 밖이면 중심 방향으로 밀어내는 힘 + 안내 표시, 200m는 넘지 못함
@@ -41,6 +42,8 @@
 - 캐릭터 애니메이션(상태만 노출해두고 MVP 2에서 연결), 다른 플레이어 밀어내기, 실내 천장, 효과음
 
 ## 완료 기준
+
+> 아래 수치(1.5m, 7.6m, 낙하산)는 MVP1-04 당시 값. G9-20에서 실제 달 기준으로 바뀜: [../system/movement.md](../system/movement.md)
 
 - [x] 누르는 즉시 점프(짧게 누르면 약 1.5m 뒤 착지), 꾹 누르면 이어서 상승
 - [x] 연료 가득에서 계속 상승하면 약 7.6m(점프 0.4m + 제트팩 7.2m)에서 멈추고 낙하산 하강

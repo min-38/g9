@@ -1,5 +1,6 @@
 // 이동 상태에서 캐릭터 애니메이션 이름을 고름. 클립 이름: docs/tech/assets.md '캐릭터'
 import type { PlayerState } from "./movement";
+import { physics } from "./physics";
 
 /** 제스처 클립. 숫자 키 1~9, 0 = num_1~num_10, 나머지는 상호작용 휠(docs/system/interaction.md '제스처') */
 export const GESTURES = [
@@ -98,8 +99,23 @@ export function pickAnim(
   if (sit) return sit;
   if (s.moveState === "ascend") return "ascend";
   if (s.moveState === "float" || s.moveState === "descend") return "float";
-  if (!s.grounded) return "jump"; // 짧은 점프: 상태는 ground, 공중만 표시
+  if (!s.grounded && !s.hopping) return "jump"; // 짧은 점프: 상태는 ground, 공중만 표시
   if (gesture) return gesture;
   if (landLeft > 0) return "land";
   return Math.hypot(s.vx, s.vz) > WALK_MIN_SPEED ? "walk" : "idle";
+}
+
+/** 뛰듯 걷기 한 걸음 시간 (s): WALK_HOP_HEIGHT까지 떴다 내려오는 포물선 비행 시간 */
+export function hopPeriod(): number {
+  return 2 * Math.sqrt((2 * physics.WALK_HOP_HEIGHT) / physics.GRAVITY);
+}
+
+/**
+ * 뛰듯 걷기 높이 (m, 시각 효과만. 물리 위치는 땅에 붙어 있음). docs/system/movement.md '물리 규칙'
+ * phase: 걷는 동안 누적한 시간 (s). speed: 지상 수평 속도. 느리면 낮게 뜸
+ */
+export function walkHop(phase: number, speed: number): number {
+  const u = (phase / hopPeriod()) % 1;
+  const amp = Math.min(1, speed / physics.WALK_SPEED);
+  return physics.WALK_HOP_HEIGHT * amp * 4 * u * (1 - u);
 }

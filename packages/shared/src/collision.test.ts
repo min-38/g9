@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { clubDoor, nearClubDoor, stepClubDoor } from "./club";
 import {
   canMoveTo,
@@ -16,6 +16,15 @@ import {
 import { cameraSettings, physics } from "./physics";
 import { SEATS } from "./seats";
 import type { Heightmap } from "./terrain";
+
+// 충돌 검사는 땅에 붙어 걷는 기준(뛰듯 걷기 비행 중 높이로 흔들리지 않게)
+const HOP = physics.WALK_HOP_PHYSICS;
+beforeAll(() => {
+  physics.WALK_HOP_PHYSICS = 0;
+});
+afterAll(() => {
+  physics.WALK_HOP_PHYSICS = HOP;
+});
 
 // 평평한 지형(높이 0)만 두고 구조물만 본다
 const flat: Heightmap = {

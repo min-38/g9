@@ -21,7 +21,7 @@ export interface MoveInput {
   descend: boolean;
 }
 
-export type DescendReason = "shift" | "parachute" | "autoland";
+export type DescendReason = "shift" | "autoland";
 
 export interface PlayerState {
   x: number;
@@ -43,6 +43,10 @@ export interface PlayerState {
   jumpHeld: number;
   /** 공중에서 스페이스를 마지막으로 누른 뒤 경과 시간 (s). 두 번 탭 판단용 */
   sinceAirPress: number;
+  /** 물리 뛰듯 걷기의 한 걸음 비행 중. 착지·애니메이션·충전은 지상처럼 다룸 */
+  hopping: boolean;
+  /** 이번에 땅에 닿은 뒤 경과 시간 (s). 뛰듯 걷기 한 걸음 판단용 */
+  stance: number;
 }
 
 export interface MoveWorld {
@@ -68,12 +72,13 @@ export function createPlayerState(
     sinceLanded: Infinity,
     jumpHeld: 0,
     sinceAirPress: Infinity,
+    hopping: false,
+    stance: 0,
   };
 }
 
 const DESCEND_SPEED: Record<DescendReason, () => number> = {
   shift: () => physics.DESCEND_SPEED,
-  parachute: () => physics.PARACHUTE_SPEED,
   autoland: () => physics.AUTOLAND_SPEED,
 };
 
@@ -100,10 +105,12 @@ export function step(
   s.sinceAirPress += dt;
   let jumped = false;
   if (pressed) {
-    if (s.grounded) {
-      // 바로 저중력 점프. 상태는 ground 그대로, 공중(grounded = false)만 표시
+    if (s.grounded || s.hopping) {
+      // 바로 저중력 점프. 상태는 ground 그대로, 공중(grounded = false)만 표시.
+      // 뛰듯 걷기 비행 중에도 바로 점프(조작감 예외: 다음 착지까지 기다리지 않음)
       s.vy = Math.sqrt(2 * P.GRAVITY * P.JUMP_HEIGHT);
       s.grounded = false;
+      s.hopping = false;
       jumped = true;
     } else if (s.sinceAirPress <= P.DOUBLE_TAP_WINDOW) {
       descend(s, "autoland");
@@ -148,9 +155,9 @@ export function step(
       s.vy = P.ASCEND_SPEED;
       s.fuel -= dt;
       if (s.fuel <= 0) {
+        // 연료가 떨어지면 자유낙하(점프와 같은 공중 상태). 상승 속도는 남아 조금 더 올라감
         s.fuel = 0;
-        descend(s, "parachute");
-        s.vy = -P.PARACHUTE_SPEED;
+        s.moveState = "ground";
       }
       break;
     case "float":
@@ -171,6 +178,8 @@ export function step(
   const normal = getSurfaceNormal(hm, s.x, s.z, s.y);
   const steep =
     s.grounded && normal[1] < Math.cos((P.MAX_SLOPE_DEG * Math.PI) / 180);
+  // 공중 조작은 제트팩 상태에서만. 점프·자유낙하 중에는 수평 속도 그대로
+  const jetpack = s.moveState !== "ground";
   if (s.grounded && !steep) {
     // 목표 속도 쪽으로 GROUND_ACCEL만큼 다가감
     const tx = mx * P.WALK_SPEED - s.vx;
@@ -179,7 +188,7 @@ export function step(
     const k = gap > 0 ? Math.min(1, (P.GROUND_ACCEL * dt) / gap) : 0;
     s.vx += tx * k;
     s.vz += tz * k;
-  } else {
+  } else if (jetpack || steep) {
     if (mx !== 0 || mz !== 0) {
       s.vx += mx * P.AIR_ACCEL * dt;
       s.vz += mz * P.AIR_ACCEL * dt;
@@ -199,6 +208,20 @@ export function step(
       s.vx *= P.WALK_SPEED / speed;
       s.vz *= P.WALK_SPEED / speed;
     }
+  }
+
+  // --- 물리 뛰듯 걷기: 이동 입력이 있으면 WALK_STANCE_TIME 디딘 뒤 WALK_HOP_HEIGHT만큼 뜀
+  if (
+    P.WALK_HOP_PHYSICS &&
+    s.grounded &&
+    !steep &&
+    len > 0 &&
+    s.stance >= P.WALK_STANCE_TIME
+  ) {
+    s.vy = Math.sqrt(2 * P.GRAVITY * P.WALK_HOP_HEIGHT);
+    s.grounded = false;
+    s.hopping = true;
+    jumped = true;
   }
 
   // --- 수평 이동: 벽(45° 넘는 오르막)이면 축 하나씩 시도
@@ -261,7 +284,10 @@ export function step(
     s.grounded = true;
     s.moveState = "ground";
     s.descendReason = null;
-    s.sinceLanded = 0;
+    // 뛰듯 걷기 걸음은 착지로 치지 않음(연료 충전 지연이 매 걸음 다시 시작되지 않게)
+    if (!s.hopping) s.sinceLanded = 0;
+    s.hopping = false;
+    s.stance = 0;
   }
   // 실내 높이 제한: 머리가 천장 - CEILING_MARGIN에 닿으면 멈춤
   const ceiling = getCeilingHeight(s.x, s.z, footY) - P.CEILING_MARGIN;
@@ -275,8 +301,9 @@ export function step(
     if (s.vy > 0) s.vy = 0;
   }
 
-  // --- 연료: 지면에 닿고 FUEL_RECHARGE_DELAY 뒤부터 FUEL_RECHARGE_TIME에 걸쳐 가득
-  if (s.grounded) {
+  if (s.grounded) s.stance += dt;
+  // --- 연료: 지면에 닿고 FUEL_RECHARGE_DELAY 뒤부터 FUEL_RECHARGE_TIME에 걸쳐 가득. 뛰듯 걷기 중에도 충전
+  if (s.grounded || s.hopping) {
     if (s.sinceLanded >= P.FUEL_RECHARGE_DELAY) {
       s.fuel = Math.min(
         P.FUEL_MAX,

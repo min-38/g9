@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import {
   createPlayerState,
   step,
@@ -18,6 +18,14 @@ const world = {
     heights: new Float32Array(401 * 401),
   } satisfies Heightmap,
 };
+// 뛰듯 걷기는 아래 '물리 뛰듯 걷기'에서만 켬. 나머지는 땅에 붙어 걷는 기준
+const HOP = physics.WALK_HOP_PHYSICS;
+beforeAll(() => {
+  physics.WALK_HOP_PHYSICS = 0;
+});
+afterAll(() => {
+  physics.WALK_HOP_PHYSICS = HOP;
+});
 const IDLE: MoveInput = { moveX: 0, moveZ: 0, jump: false, descend: false };
 // 구조물이 없는 평지
 const START = { x: 100, z: 50 };
@@ -36,7 +44,7 @@ function run(
 }
 
 describe("점프", () => {
-  test("짧게 누르면 약 1.5m 뛰고 약 2.7초 뒤 착지", () => {
+  test("짧게 누르면 약 0.5m 뛰고 약 1.6초 뒤 착지", () => {
     let s = createPlayerState(world, START.x, START.z);
     s = run(s, { ...IDLE, jump: true }, 0.1);
     let maxY = s.y;
@@ -58,16 +66,18 @@ describe("점프", () => {
 });
 
 describe("제트팩·연료", () => {
-  test("꾹 누르면 약 7.6m에서 연료가 다 떨어지고 낙하산 하강", () => {
+  test("꾹 누르면 약 7.4m에서 연료가 다 떨어지고 자유낙하로 착지", () => {
     let s = createPlayerState(world, START.x, START.z);
-    let maxY = 0;
-    s = run(s, { ...IDLE, jump: true }, 6, (t) => (maxY = Math.max(maxY, t.y)));
-    expect(maxY).toBeGreaterThan(7.5);
-    expect(maxY).toBeLessThan(7.7);
-    expect(s.fuel).toBe(0);
-    expect(s.moveState).toBe("descend");
-    expect(s.descendReason).toBe("parachute");
-    expect(s.vy).toBeCloseTo(-physics.PARACHUTE_SPEED);
+    while (s.fuel > 0) s = step(s, { ...IDLE, jump: true }, DT, world);
+    expect(s.y).toBeGreaterThan(7.3);
+    expect(s.y).toBeLessThan(7.5);
+    expect(s.moveState).toBe("ground");
+    expect(s.grounded).toBe(false);
+    const vy = s.vy;
+    s = step(s, { ...IDLE, jump: true }, DT, world);
+    expect(s.vy).toBeCloseTo(vy - physics.GRAVITY * DT);
+    s = run(s, { ...IDLE, jump: true }, 10);
+    expect(s.grounded).toBe(true);
   });
 
   test("상승 1초에 연료 1초분 사용", () => {
@@ -162,13 +172,36 @@ describe("수평 이동", () => {
     expect(max).toBeLessThanOrEqual(physics.WALK_SPEED + 1e-9);
   });
 
-  test("공중에서 입력을 놓으면 관성으로 천천히 멈춤", () => {
+  test("제트팩 공중에서 입력을 놓아도 수평 속도 유지(진공)", () => {
     let s = createPlayerState(world, START.x, START.z);
     s = run(s, { ...IDLE, jump: true }, 2);
     s = run(s, { ...IDLE, moveX: 1 }, 3);
+    const vx = s.vx;
     s = run(s, IDLE, 1);
-    expect(s.vx).toBeGreaterThan(0.5);
+    expect(vx).toBeGreaterThan(0.5);
+    expect(s.vx).toBeCloseTo(vx);
+  });
+
+  test("점프 중에는 WASD로 수평 속도가 바뀌지 않음", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, { ...IDLE, moveX: 1 }, 3);
+    const vx = s.vx;
+    s = step(s, { ...IDLE, jump: true, moveX: 1 }, DT, world);
+    s = run(s, { ...IDLE, moveZ: 1 }, 0.5);
+    expect(s.grounded).toBe(false);
+    expect(s.vx).toBeCloseTo(vx);
+    expect(s.vz).toBe(0);
+  });
+
+  test("지상: 정지에서 WALK_SPEED / GROUND_ACCEL초에 WALK_SPEED", () => {
+    const t = physics.WALK_SPEED / physics.GROUND_ACCEL;
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, { ...IDLE, moveX: 1 }, t - 0.1);
     expect(s.vx).toBeLessThan(physics.WALK_SPEED);
+    s = run(s, { ...IDLE, moveX: 1 }, 0.15);
+    expect(s.vx).toBeCloseTo(physics.WALK_SPEED);
+    s = run(s, { ...IDLE, moveX: 1 }, 3);
+    expect(s.vx).toBeCloseTo(physics.WALK_SPEED);
   });
 });
 
@@ -218,7 +251,7 @@ describe("고도·경계", () => {
 describe("기지 벽·돔", () => {
   test("걸어서 허브 벽을 뚫지 못함", () => {
     let s = createPlayerState(world, 0, -20);
-    s = run(s, { ...IDLE, moveZ: 1 }, 10);
+    s = run(s, { ...IDLE, moveZ: 1 }, 20);
     expect(s.z).toBeLessThan(-5);
     expect(s.y).toBeLessThan(1);
   });
@@ -240,7 +273,7 @@ describe("기지 벽·돔", () => {
     expect(s.y).toBe(2.5);
     let minStepDrop = 0;
     let prevY = s.y;
-    s = run(s, { ...IDLE, moveZ: 1 }, 3, (t) => {
+    s = run(s, { ...IDLE, moveZ: 1 }, 6, (t) => {
       minStepDrop = Math.max(minStepDrop, prevY - t.y);
       prevY = t.y;
     });
@@ -256,5 +289,72 @@ describe("기지 벽·돔", () => {
     s = run(s, IDLE, 5);
     expect(s.z).toBeLessThan(-5.9);
     expect(s.y).toBeLessThan(0.5);
+  });
+});
+
+describe("물리 뛰듯 걷기", () => {
+  beforeAll(() => {
+    physics.WALK_HOP_PHYSICS = 1;
+  });
+  afterAll(() => {
+    physics.WALK_HOP_PHYSICS = 0;
+  });
+  const flight = 2 * Math.sqrt((2 * physics.WALK_HOP_HEIGHT) / physics.GRAVITY);
+
+  test("걸으면 걸음마다 WALK_HOP_HEIGHT만큼 떴다 내려옴", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    let maxY = 0;
+    let landings = 0;
+    let wasHopping = false;
+    s = run(s, { ...IDLE, moveX: 1 }, 5, (t) => {
+      maxY = Math.max(maxY, t.y);
+      if (wasHopping && !t.hopping) landings++;
+      wasHopping = t.hopping;
+    });
+    expect(maxY).toBeCloseTo(physics.WALK_HOP_HEIGHT, 2);
+    const stride = flight + physics.WALK_STANCE_TIME;
+    expect(landings).toBeGreaterThanOrEqual(Math.floor(5 / stride) - 1);
+    expect(s.moveState).toBe("ground");
+    expect(s.sinceLanded).toBe(Infinity); // 걸음은 착지로 치지 않음
+  });
+
+  test("멈춰 있으면 뜨지 않음", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, IDLE, 2, (t) => expect(t.grounded).toBe(true));
+  });
+
+  test("비행 중에는 방향이 바뀌지 않고, 디딜 때만 바뀜", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, { ...IDLE, moveX: 1 }, 3);
+    while (!s.hopping) s = step(s, { ...IDLE, moveX: 1 }, DT, world);
+    const vx = s.vx;
+    while (s.hopping) {
+      s = step(s, { ...IDLE, moveZ: 1 }, DT, world);
+      if (s.hopping) {
+        expect(s.vx).toBeCloseTo(vx);
+        expect(s.vz).toBe(0);
+      }
+    }
+    s = run(s, { ...IDLE, moveZ: 1 }, 2);
+    expect(s.vz).toBeGreaterThan(0.5);
+  });
+
+  test("걸음 비행 중에 스페이스를 누르면 바로 점프", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, { ...IDLE, moveX: 1 }, 1);
+    while (!s.hopping) s = step(s, { ...IDLE, moveX: 1 }, DT, world);
+    s = step(s, { ...IDLE, jump: true }, DT, world);
+    expect(s.hopping).toBe(false);
+    expect(s.vy).toBeGreaterThan(Math.sqrt(2 * physics.GRAVITY * physics.WALK_HOP_HEIGHT));
+  });
+
+  test("걷는 동안에도 연료 충전", () => {
+    let s: PlayerState = {
+      ...createPlayerState(world, START.x, START.z),
+      fuel: 0,
+      sinceLanded: 0,
+    };
+    s = run(s, { ...IDLE, moveX: 1 }, physics.FUEL_RECHARGE_TIME + 1);
+    expect(s.fuel).toBeCloseTo(physics.FUEL_MAX, 1);
   });
 });
