@@ -19,6 +19,8 @@ import { useMoveInput } from "./useMoveInput";
 
 const DT = 1 / TICK_HZ;
 const LOW_FUEL = 0.2;
+/** 이동 방향으로 도는 빠르기 (/s). 문서에 값 없음 */
+const TURN_RATE = 10;
 
 interface Props {
   /** 카메라가 따라갈 위치(렌더링 보간된 캐릭터 위치) */
@@ -46,6 +48,7 @@ export default function Player({
   const outside = useRef(false);
 
   const body = useRef<Group>(null);
+  const facing = useRef<Group>(null);
   const shadow = useRef<Mesh>(null);
   const gauge = useRef<Group>(null);
   const fill = useRef<Mesh>(null);
@@ -66,6 +69,14 @@ export default function Player({
     const z = p.z + (s.z - p.z) * a;
     body.current?.position.set(x, y, z);
     followRef.current.set(x, y, z);
+
+    // 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전
+    if (facing.current && Math.hypot(s.vx, s.vz) > 0.1) {
+      const target = Math.atan2(s.vx, s.vz);
+      const r = facing.current.rotation;
+      const diff = Math.atan2(Math.sin(target - r.y), Math.cos(target - r.y));
+      r.y += diff * (1 - Math.exp(-TURN_RATE * delta));
+    }
 
     // 공중이면 바로 아래 지면에 원형 그림자
     if (shadow.current) {
@@ -105,7 +116,9 @@ export default function Player({
   return (
     <>
       <group ref={body}>
-        <Model name="astronaut" />
+        <group ref={facing}>
+          <Model name="astronaut" />
+        </group>
         {/* 연료 게이지: 캐릭터 옆, 항상 카메라를 향함 */}
         <group ref={gauge} position={[0.55, 0.9, 0]}>
           <mesh>

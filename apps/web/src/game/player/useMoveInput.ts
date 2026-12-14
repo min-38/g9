@@ -14,7 +14,7 @@ const KEYS = [
 ] as const;
 
 /** 입력 요소(채팅 등)에 포커스가 있으면 게임 입력을 받지 않음 */
-function isTyping(): boolean {
+export function isTyping(): boolean {
   const el = document.activeElement as HTMLElement | null;
   return (
     !!el &&

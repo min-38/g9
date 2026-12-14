@@ -49,5 +49,24 @@ export const physics = {
 
 export type Physics = typeof physics;
 
+/** 3인칭 카메라. 출처: docs/system/movement.md '카메라', docs/specs/mvp1-camera.md */
+export const cameraSettings = {
+  /** 기본 거리 (m) */
+  DISTANCE: 6,
+  DISTANCE_MIN: 2,
+  DISTANCE_MAX: 12,
+  /** 고도에 따라 늘리는 최대 거리 (m). 지면 + ALTITUDE_CAP에서 최대 */
+  ALTITUDE_EXTRA_MAX: 3,
+  /** 상하 각도 (도). 음수 = 지면 아래에서 올려다봄 */
+  PITCH_MIN_DEG: -10,
+  PITCH_MAX_DEG: 70,
+  /** 시작 상하 각도 (도). 문서에 값 없음 */
+  PITCH_DEFAULT_DEG: 20,
+  /** 카메라가 바라보는 캐릭터 기준 높이 (m). 키 1.2m의 가슴께. 문서에 값 없음 */
+  TARGET_HEIGHT: 1.0,
+  /** 지형·기지 표면에서 띄우는 거리 (m). 문서에 값 없음 */
+  SURFACE_MARGIN: 0.3,
+};
+
 /** 이동 계산 주기 (Hz). 클라이언트 예측과 서버 검증이 같은 간격으로 계산 */
 export const TICK_HZ = 60;

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { canMoveTo, getSurfaceHeight } from "./collision";
+import { canMoveTo, clearDistance, getSurfaceHeight } from "./collision";
 import type { Heightmap } from "./terrain";
 
 // 평평한 지형(높이 0)만 두고 구조물만 본다
@@ -78,6 +78,24 @@ describe("통로와 돔 사이에 틈이 없음", () => {
         getSurfaceHeight(flat, x + dx * i * STEP, z + dz * i * STEP),
       ).toBeGreaterThanOrEqual(2.5);
     }
+  });
+});
+
+describe("clearDistance", () => {
+  test("막힌 것이 없으면 maxDist", () => {
+    expect(clearDistance(flat, 100, 2, 50, 0, 0, 1, 10, 0.3)).toBe(10);
+  });
+
+  test("허브 돔이 가로막으면 돔 앞에서 멈춤", () => {
+    // (0, 1, -20)에서 남쪽(+z)으로: 높이 1.3m 아래 돔 표면(반지름 약 5.86m)에 닿기 전
+    const d = clearDistance(flat, 0, 1, -20, 0, 0, 1, 30, 0.3);
+    expect(d).toBeGreaterThan(13.5);
+    expect(d).toBeLessThan(14.2);
+  });
+
+  test("아래로 향하면 지면 margin 위에서 멈춤", () => {
+    const d = clearDistance(flat, 100, 2, 50, 0, -1, 0, 10, 0.3);
+    expect(d).toBeCloseTo(1.6, 1);
   });
 });
 

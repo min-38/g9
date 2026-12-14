@@ -8,7 +8,7 @@ import Terrain from "./terrain/Terrain";
 import { Model } from "./models/Model";
 import Player from "./player/Player";
 import Sky from "./Sky";
-import DevOrbitControls from "./DevOrbitControls";
+import ThirdPersonCamera from "./camera/ThirdPersonCamera";
 
 interface Props {
   onOutsideChange: (outside: boolean) => void;
@@ -38,8 +38,8 @@ export default function Scene({ onOutsideChange, debugRef }: Props) {
           onOutsideChange={onOutsideChange}
           debugRef={debugRef}
         />
+        <ThirdPersonCamera followRef={follow} />
       </Suspense>
-      <DevOrbitControls followRef={follow} />
     </Canvas>
   );
 }
