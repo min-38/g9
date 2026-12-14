@@ -1,7 +1,14 @@
 import { physics } from "./physics";
 import { getGroundHeight, type Heightmap } from "./terrain";
 import { PROP_STRUCTURES } from "./props";
-import { DOOR_SIZE, STRUCTURES, WALL_THICKNESS, type Structure } from "./world";
+import { clubDoor, clubSpans } from "./club";
+import {
+  CLUB,
+  DOOR_SIZE,
+  STRUCTURES,
+  WALL_THICKNESS,
+  type Structure,
+} from "./world";
 
 const SOLIDS = [...STRUCTURES, ...PROP_STRUCTURES];
 
@@ -78,6 +85,8 @@ function spansAt(s: Structure, x: number, z: number): Span[] {
       return (x - s.x) ** 2 + (z - s.z) ** 2 <= s.radius ** 2
         ? [[-Infinity, s.height]]
         : [];
+    case "club":
+      return clubSpans(x - s.x, z - s.z, clubDoor.open);
     case "prop": {
       // 월드 → 소품 로컬 (three.js rotation.y의 역회전)
       const dx = x - s.x;
@@ -98,6 +107,40 @@ function spansAt(s: Structure, x: number, z: number): Span[] {
 
 function allSpans(x: number, z: number): Span[] {
   return SOLIDS.flatMap((s) => spansAt(s, x, z));
+}
+
+/** 구조물의 평면 경계 상자 [minX, maxX, minZ, maxZ] */
+function boundsOf(s: Structure): [number, number, number, number] {
+  switch (s.kind) {
+    case "room":
+    case "tube":
+    case "box":
+      return [s.minX, s.maxX, s.minZ, s.maxZ];
+    case "dome":
+    case "cylinder":
+      return [s.x - s.radius, s.x + s.radius, s.z - s.radius, s.z + s.radius];
+    case "club": {
+      const r = CLUB.radius;
+      return [s.x - r, s.x + r, s.z - r, s.z + r];
+    }
+    case "prop": {
+      const r = Math.hypot(s.halfX, s.halfZ);
+      return [s.x - r, s.x + r, s.z - r, s.z + r];
+    }
+  }
+}
+const SOLID_BOUNDS = SOLIDS.map(boundsOf);
+
+/** solids 중 (x, y, z)를 품은 것이 있는지 */
+function inSolid(
+  solids: Structure[],
+  x: number,
+  y: number,
+  z: number,
+): boolean {
+  for (const s of solids)
+    for (const [b, t] of spansAt(s, x, z)) if (y > b && y < t) return true;
+  return false;
 }
 
 /**
@@ -153,6 +196,50 @@ export function clearDistance(
   for (let d = stepLen; d <= maxDist; d += stepLen) {
     if (isBlocked(hm, x + dx * d, y + dy * d, z + dz * d, margin)) {
       return Math.max(0, d - stepLen);
+    }
+  }
+  return maxDist;
+}
+
+/** rayDistance 표본 간격 (m). 가장 얇은 면(클럽 외피 가장자리 약 0.11m, 문짝 0.1m)보다 작아야 건너뛰지 않음 */
+const RAY_STEP = 0.05;
+
+/**
+ * (x, y, z)에서 단위 방향으로 구조물(지형 제외)에 처음 닿기까지 거리, 없으면 maxDist. RAY_STEP 간격 표본 뒤 1cm까지 좁힘.
+ * 출발점을 품은 구조물(조명이 박힌 타워)은 무시함. 조명 빔 길이용
+ */
+export function rayDistance(
+  x: number,
+  y: number,
+  z: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  maxDist: number,
+): number {
+  // 광선 구간의 평면 경계 상자에 걸치는 구조물만 봄
+  const ex = x + dx * maxDist;
+  const ez = z + dz * maxDist;
+  const solids = SOLIDS.filter((s, i) => {
+    const [x0, x1, z0, z1] = SOLID_BOUNDS[i];
+    const near =
+      x1 >= Math.min(x, ex) &&
+      x0 <= Math.max(x, ex) &&
+      z1 >= Math.min(z, ez) &&
+      z0 <= Math.max(z, ez);
+    return near && !inSolid([s], x, y, z);
+  });
+  for (let d = RAY_STEP; d <= maxDist; d += RAY_STEP) {
+    if (inSolid(solids, x + dx * d, y + dy * d, z + dz * d)) {
+      // 직전 빈 표본과 사이를 반으로 좁혀 면 위치를 1cm 안으로
+      let lo = d - RAY_STEP;
+      let hi = d;
+      while (hi - lo > 0.01) {
+        const m = (lo + hi) / 2;
+        if (inSolid(solids, x + dx * m, y + dy * m, z + dz * m)) hi = m;
+        else lo = m;
+      }
+      return lo;
     }
   }
   return maxDist;

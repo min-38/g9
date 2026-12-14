@@ -24,6 +24,7 @@
 - 매 프레임 값은 React 상태 대신 ref + `useFrame`
 - 에셋이 없으면 같은 크기·원점의 임시 모델로 대체하는 로더를 거침
 - 열람실 책상 5개는 `base_library`의 북·동·남 곡면 통창을 향하도록 배치함
+- `club_outdoor`는 실내 클럽 에셋 키. 곡면 충돌·양개문 연동과 `club_lighting_loop`는 [G9-15 명세](docs/specs/g9-15-club.md)를 따름
 - 춤 클립 `dance_01`과 `dance_02`는 캐릭터가 움직일 때까지 반복 재생함
 - TypeScript strict. 커밋 전 `pnpm lint`, `pnpm test`, `pnpm build`
 - UI 문구는 한국어·영어 두 벌(i18n 키로)
