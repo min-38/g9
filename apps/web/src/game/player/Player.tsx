@@ -20,6 +20,7 @@ import {
   TICK_HZ,
   clubDoor,
   createPlayerState,
+  type PlayerState,
   gestureDuration,
   getSurfaceHeight,
   nearClubDoor,
@@ -172,6 +173,7 @@ export default function Player({
           vy: 0,
           vz: 0,
           grounded: true,
+          hopping: false,
           moveState: "ground",
           descendReason: null,
           jumpHeld: held,
@@ -182,7 +184,9 @@ export default function Player({
         cur.current = step(cur.current, input, DT, world);
       }
       acc.current -= DT;
-      if (prev.current.grounded !== cur.current.grounded) {
+      // 뛰듯 걷기 걸음은 이륙·착지로 치지 않음
+      const onGround = (t: PlayerState) => t.grounded || t.hopping;
+      if (onGround(prev.current) !== onGround(cur.current)) {
         event = true;
         landLeft.current = cur.current.grounded ? landDuration : 0;
       }
@@ -195,7 +199,8 @@ export default function Player({
     const z = p.z + (s.z - p.z) * a;
     // 걸을 때 모델만 붕붕 뜸(물리 위치·카메라는 땅 기준)
     const hSpeed = Math.hypot(s.vx, s.vz);
-    const walking = s.grounded && !sit.current && hSpeed > 0.05;
+    const walking =
+      !physics.WALK_HOP_PHYSICS && s.grounded && !sit.current && hSpeed > 0.05;
     hopPhase.current = walking ? hopPhase.current + delta : 0;
     const hop = walking ? walkHop(hopPhase.current, hSpeed) : 0;
     body.current?.position.set(x, y + hop, z);
@@ -248,7 +253,7 @@ export default function Player({
 
     // 공중이면 바로 아래 지면에 원형 그림자
     if (shadow.current) {
-      shadow.current.visible = !s.grounded;
+      shadow.current.visible = !s.grounded && !s.hopping;
       shadow.current.position.set(x, getSurfaceHeight(hm, x, z, y) + 0.03, z);
     }
 

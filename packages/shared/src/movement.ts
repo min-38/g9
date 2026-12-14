@@ -43,6 +43,10 @@ export interface PlayerState {
   jumpHeld: number;
   /** 공중에서 스페이스를 마지막으로 누른 뒤 경과 시간 (s). 두 번 탭 판단용 */
   sinceAirPress: number;
+  /** 물리 뛰듯 걷기의 한 걸음 비행 중. 착지·애니메이션·충전은 지상처럼 다룸 */
+  hopping: boolean;
+  /** 이번에 땅에 닿은 뒤 경과 시간 (s). 뛰듯 걷기 한 걸음 판단용 */
+  stance: number;
 }
 
 export interface MoveWorld {
@@ -68,6 +72,8 @@ export function createPlayerState(
     sinceLanded: Infinity,
     jumpHeld: 0,
     sinceAirPress: Infinity,
+    hopping: false,
+    stance: 0,
   };
 }
 
@@ -99,10 +105,12 @@ export function step(
   s.sinceAirPress += dt;
   let jumped = false;
   if (pressed) {
-    if (s.grounded) {
-      // 바로 저중력 점프. 상태는 ground 그대로, 공중(grounded = false)만 표시
+    if (s.grounded || s.hopping) {
+      // 바로 저중력 점프. 상태는 ground 그대로, 공중(grounded = false)만 표시.
+      // 뛰듯 걷기 비행 중에도 바로 점프(조작감 예외: 다음 착지까지 기다리지 않음)
       s.vy = Math.sqrt(2 * P.GRAVITY * P.JUMP_HEIGHT);
       s.grounded = false;
+      s.hopping = false;
       jumped = true;
     } else if (s.sinceAirPress <= P.DOUBLE_TAP_WINDOW) {
       descend(s, "autoland");
@@ -202,6 +210,20 @@ export function step(
     }
   }
 
+  // --- 물리 뛰듯 걷기: 이동 입력이 있으면 WALK_STANCE_TIME 디딘 뒤 WALK_HOP_HEIGHT만큼 뜀
+  if (
+    P.WALK_HOP_PHYSICS &&
+    s.grounded &&
+    !steep &&
+    len > 0 &&
+    s.stance >= P.WALK_STANCE_TIME
+  ) {
+    s.vy = Math.sqrt(2 * P.GRAVITY * P.WALK_HOP_HEIGHT);
+    s.grounded = false;
+    s.hopping = true;
+    jumped = true;
+  }
+
   // --- 수평 이동: 벽(45° 넘는 오르막)이면 축 하나씩 시도
   let dx = s.vx * dt;
   let dz = s.vz * dt;
@@ -262,7 +284,10 @@ export function step(
     s.grounded = true;
     s.moveState = "ground";
     s.descendReason = null;
-    s.sinceLanded = 0;
+    // 뛰듯 걷기 걸음은 착지로 치지 않음(연료 충전 지연이 매 걸음 다시 시작되지 않게)
+    if (!s.hopping) s.sinceLanded = 0;
+    s.hopping = false;
+    s.stance = 0;
   }
   // 실내 높이 제한: 머리가 천장 - CEILING_MARGIN에 닿으면 멈춤
   const ceiling = getCeilingHeight(s.x, s.z, footY) - P.CEILING_MARGIN;
@@ -276,8 +301,9 @@ export function step(
     if (s.vy > 0) s.vy = 0;
   }
 
-  // --- 연료: 지면에 닿고 FUEL_RECHARGE_DELAY 뒤부터 FUEL_RECHARGE_TIME에 걸쳐 가득
-  if (s.grounded) {
+  if (s.grounded) s.stance += dt;
+  // --- 연료: 지면에 닿고 FUEL_RECHARGE_DELAY 뒤부터 FUEL_RECHARGE_TIME에 걸쳐 가득. 뛰듯 걷기 중에도 충전
+  if (s.grounded || s.hopping) {
     if (s.sinceLanded >= P.FUEL_RECHARGE_DELAY) {
       s.fuel = Math.min(
         P.FUEL_MAX,

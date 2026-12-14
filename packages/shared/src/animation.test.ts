@@ -23,6 +23,8 @@ const base: PlayerState = {
   sinceLanded: 0,
   jumpHeld: 0,
   sinceAirPress: Infinity,
+  hopping: false,
+  stance: 0,
 };
 const at = (p: Partial<PlayerState>) => ({ ...base, ...p });
 

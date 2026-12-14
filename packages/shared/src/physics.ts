@@ -3,10 +3,10 @@
 export const physics = {
   /** 달 중력 (m/s²) */
   GRAVITY: 1.62,
-  /** 지상 최대 수평 속도 (m/s). 뛰듯 걷는 속도(아폴로 1~1.4 m/s) */
-  WALK_SPEED: 1.2,
-  /** 지상 가속 (m/s²). 마찰 한계 0.6 x GRAVITY */
-  GROUND_ACCEL: 1,
+  /** 지상 최대 수평 속도 (m/s). 실제 뛰듯 걷기는 1~1.4 m/s, 조작감 예외로 올림 */
+  WALK_SPEED: 2.0,
+  /** 지상 가속 (m/s²). 실제 마찰 한계는 0.6 x GRAVITY ≈ 1, 조작감 예외로 올림. 뛰듯 걷기에서는 땅에 닿은 동안만 */
+  GROUND_ACCEL: 6,
   /** 제트팩 상태(ascend·float·descend) 수평 가속 (m/s²). 수평 속도는 WALK_SPEED까지만 */
   AIR_ACCEL: 4,
   /** 제트팩 상태 수평 감속 (/s). 이동 입력이 없을 때만. 진공이라 0 */
@@ -31,8 +31,12 @@ export const physics = {
   FLOAT_BOB_AMPLITUDE: 0.1,
   /** 부유 흔들림 주기 (s) */
   FLOAT_BOB_PERIOD: 3,
-  /** 뛰듯 걷기 한 걸음에 뜨는 높이 (m, 시각 효과만). 아폴로 영상 기준 5~10cm 추정. 한 걸음 시간은 이 높이의 포물선 비행 시간 */
+  /** 뛰듯 걷기 한 걸음에 뜨는 높이 (m). 아폴로 영상 기준 5~10cm 추정. 한 걸음 비행 시간은 이 높이의 포물선 */
   WALK_HOP_HEIGHT: 0.05,
+  /** 뛰듯 걷기 방식. 1 = 물리(실제로 떴다 내려옴), 0 = 시각 효과만(모델만 뜨고 물리는 땅에 붙음). 비교용 */
+  WALK_HOP_PHYSICS: 1,
+  /** 물리 뛰듯 걷기에서 걸음마다 땅에 닿아 있는 시간 (s). 이 동안만 가속·방향 전환. 문서에 값 없음 */
+  WALK_STANCE_TIME: 0.15,
   /** 지면 기준 최대 고도, 실외 (m) */
   ALTITUDE_CAP: 15,
   /** 캐릭터 키 (m). 천장·출입구 높이 판단. docs/tech/assets.md '좌표와 원점' */

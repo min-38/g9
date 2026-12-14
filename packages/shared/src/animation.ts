@@ -99,7 +99,7 @@ export function pickAnim(
   if (sit) return sit;
   if (s.moveState === "ascend") return "ascend";
   if (s.moveState === "float" || s.moveState === "descend") return "float";
-  if (!s.grounded) return "jump"; // 짧은 점프: 상태는 ground, 공중만 표시
+  if (!s.grounded && !s.hopping) return "jump"; // 짧은 점프: 상태는 ground, 공중만 표시
   if (gesture) return gesture;
   if (landLeft > 0) return "land";
   return Math.hypot(s.vx, s.vz) > WALK_MIN_SPEED ? "walk" : "idle";

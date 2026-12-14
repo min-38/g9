@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
 import { clubDoor, nearClubDoor, stepClubDoor } from "./club";
 import {
   canMoveTo,
@@ -13,6 +13,15 @@ import {
   type MoveInput,
   type PlayerState,
 } from "./movement";
+
+// 충돌 검사는 땅에 붙어 걷는 기준(뛰듯 걷기 비행 중 높이로 흔들리지 않게)
+const HOP = physics.WALK_HOP_PHYSICS;
+beforeAll(() => {
+  physics.WALK_HOP_PHYSICS = 0;
+});
+afterAll(() => {
+  physics.WALK_HOP_PHYSICS = HOP;
+});
 import { physics } from "./physics";
 import type { Heightmap } from "./terrain";
 
