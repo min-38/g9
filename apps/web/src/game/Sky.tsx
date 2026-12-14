@@ -1,17 +1,18 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import {
   BufferAttribute,
   BufferGeometry,
   DirectionalLight,
   Mesh,
+  Points,
   ShaderMaterial,
   Vector3,
 } from "three";
-import { skyAt } from "@g9/shared";
-import { skyNow } from "./skyClock";
+import { issAt, parseTle, skyAt } from "@g9/shared";
+import { skyClock, skyNow } from "./skyClock";
 
 const STAR_COUNT = 4000;
 const STAR_DISTANCE = 1500;
@@ -28,6 +29,30 @@ const EARTHSHINE = 0.5;
 /** 태양 시반경(°). 해가 지평선을 지나는 동안 빛을 서서히 끔 */
 const SUN_HALF_DEG = 0.27;
 const RECOMPUTE_S = 0.5;
+/** ISS 궤도 데이터를 다시 받는 간격. 서버 캐시와 같음 */
+const ISS_REFRESH_MS = 2 * 3600_000;
+/** ISS 점 크기 (px). 지구를 키운 만큼 궤도도 지구 반지름 비율로 키움 */
+const ISS_SIZE = 4;
+/** ISS 고도(지구 표면에서 떨어진 거리) 과장 배율. 실제 비율이면 지구 원반에 붙어 보이지 않음(예외, G9-28) */
+const ISS_ALT_SCALE = 5;
+
+/** ISS 궤도 요소를 받아 둠. 실패하면 ISS를 숨김 */
+function useIssTle() {
+  const rec = useRef<ReturnType<typeof parseTle>>(null);
+  useEffect(() => {
+    const load = () =>
+      fetch("/api/iss")
+        .then((r) => (r.ok ? r.text() : ""))
+        .then((t) => {
+          rec.current = parseTle(t) ?? rec.current;
+        })
+        .catch(() => {});
+    load();
+    const id = setInterval(load, ISS_REFRESH_MS);
+    return () => clearInterval(id);
+  }, []);
+  return rec;
+}
 
 // 지구 위상: 태양 쪽 반구만 밝힘. 밤 쪽은 아주 어두운 남색(도시 불빛 텍스처는 에셋이 생기면)
 const earthShader = {
@@ -47,7 +72,7 @@ const earthShader = {
     }`,
 };
 
-/** 기지에서 본 실제 태양·지구와 낮밤. 별은 아직 고정 */
+/** 기지에서 본 실제 태양·지구·ISS와 낮밤. 별은 아직 고정 */
 export default function Sky() {
   const stars = useMemo(() => {
     // 매번 같은 하늘이 되게 고정 시드 난수
@@ -74,15 +99,34 @@ export default function Sky() {
   const sun = useRef<DirectionalLight>(null);
   const shine = useRef<DirectionalLight>(null);
   const since = useRef(Infinity);
+  const iss = useRef<Points>(null);
+  const issRec = useIssTle();
+  const issGeo = useMemo(
+    () => new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(3), 3)),
+    [],
+  );
 
   useFrame((_, dt) => {
     since.current += dt;
-    if (since.current < RECOMPUTE_S) return;
+    if (since.current < RECOMPUTE_S / skyClock.speed) return;
     since.current = 0;
-    const s = skyAt(skyNow());
+    const now = skyNow();
+    const s = skyAt(now);
     const sd = new Vector3(s.sun.x, s.sun.y, s.sun.z);
     const ed = new Vector3(s.earth.x, s.earth.y, s.earth.z);
     earth.current?.position.copy(ed).multiplyScalar(EARTH_DISTANCE);
+    const v = issRec.current && issAt(issRec.current, now);
+    if (iss.current) {
+      iss.current.visible = !!v?.lit;
+      if (v) {
+        const o = new Vector3(v.offset.x, v.offset.y, v.offset.z);
+        const r = o.length();
+        iss.current.position
+          .copy(o)
+          .multiplyScalar(((1 + (r - 1) * ISS_ALT_SCALE) / r) * EARTH_RADIUS)
+          .addScaledVector(ed, EARTH_DISTANCE);
+      }
+    }
     sunMesh.current?.position.copy(sd).multiplyScalar(SUN_DISTANCE);
     earthMat.uniforms.sunDir.value.copy(sd);
     const altDeg = (Math.asin(s.sun.y) * 180) / Math.PI;
@@ -107,6 +151,9 @@ export default function Sky() {
       <mesh ref={earth} material={earthMat}>
         <sphereGeometry args={[EARTH_RADIUS, 48, 24]} />
       </mesh>
+      <points ref={iss} geometry={issGeo} visible={false}>
+        <pointsMaterial color="#fff" size={ISS_SIZE} sizeAttenuation={false} />
+      </points>
       <mesh ref={sunMesh}>
         <sphereGeometry args={[SUN_RADIUS, 24, 12]} />
         <meshBasicMaterial color="#fff6e0" />
