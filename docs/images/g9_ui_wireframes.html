@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- G9-16 UI 와이어프레임 원본. 이미지 재생성: 각 .shot 요소를 1:1로 캡처 -->
+<html lang="ko"><meta charset="utf-8"><title>g9 UI wireframes</title>
+<style>
+:root{--ink:#E8E4DE;--dim:rgba(232,228,222,.55);--panel:rgba(18,20,26,.72);--line:rgba(232,228,222,.18);--mint:#8FD3C1;--amber:#E9A56B;--rose:#D8B5BE}
+*{box-sizing:border-box}
+body{margin:0;background:#111;font:14px/1.4 -apple-system,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink)}
+.shot{display:inline-block;padding:20px;background:#0c0d10}
+.shot h2{margin:0 0 12px;font-size:18px;font-weight:600}
+.shot h2 small{color:var(--dim);font-weight:400;margin-left:8px}
+.pair{display:flex;gap:20px}
+.frame{position:relative;width:1280px;height:720px;overflow:hidden;border-radius:6px;
+ background:linear-gradient(#0d1020 0,#1b1f33 52%,#6b665d 52.2%,#8f877a 100%)}
+.frame .lang{position:absolute;right:16px;bottom:8px;font-size:12px;color:rgba(232,228,222,.25);letter-spacing:2px}
+.p{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.dim{color:var(--dim)} .sm{font-size:12px} .b{font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mint);margin-right:6px;vertical-align:-1px}
+.btn{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font-size:13px;background:rgba(255,255,255,.06);white-space:nowrap}
+.btn.pri{background:var(--mint);color:#13201c;border-color:var(--mint)}
+.btn.off{opacity:.4}
+.chip{display:inline-block;border-radius:6px;padding:1px 6px;font-size:12px;background:rgba(143,211,193,.18);color:var(--mint)}
+.chip.amber{background:rgba(233,165,107,.2);color:var(--amber)}
+.badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:9px;background:var(--amber);color:#2a1a0c;font-size:11px;text-align:center;margin-left:4px}
+.astro{position:absolute;width:44px;height:78px}
+.astro i{position:absolute;left:4px;top:0;width:36px;height:36px;border-radius:50%;background:#E8E4DE}
+.astro i::after{content:"";position:absolute;left:7px;top:9px;width:22px;height:14px;border-radius:7px;background:#38404c}
+.astro b{position:absolute;left:9px;top:32px;width:26px;height:40px;border-radius:12px;background:#d6d1c9}
+.astro.amber i::after{background:var(--amber)} .astro.guest i,.astro.guest b{background:#9a9a9a}
+.ring{position:absolute;width:70px;height:16px;border-radius:50%;border:2px solid rgba(143,211,193,.6)}
+.nick{position:absolute;transform:translateX(-50%);font-size:12px;white-space:nowrap;text-shadow:0 0 4px #000}
+.bubble{position:absolute;transform:translateX(-50%);background:#f3efe8;color:#222;border-radius:12px;padding:5px 10px;font-size:13px;white-space:nowrap}
+.fuel{position:absolute;width:8px;height:46px;border-radius:4px;background:rgba(255,255,255,.15);overflow:hidden}
+.fuel::after{content:"";position:absolute;bottom:0;left:0;right:0;height:70%;background:var(--mint)}
+.hint{position:absolute;left:50%;bottom:22%;transform:translateX(-50%);font-size:18px;text-shadow:0 0 6px #000;white-space:nowrap}
+.key{display:inline-block;border:1px solid var(--ink);border-radius:5px;padding:0 6px;margin-right:6px;font-size:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs span{padding:4px 10px;border-radius:8px;font-size:13px;color:var(--dim)}.tabs span.on{background:rgba(255,255,255,.1);color:var(--ink)}
+.input{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:rgba(0,0,0,.3);color:var(--dim)}
+.veil{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.slider{height:6px;border-radius:3px;background:rgba(255,255,255,.15);position:relative;margin:8px 0 4px}.slider i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--mint)}
+.toggle{display:inline-block;width:34px;height:18px;border-radius:9px;background:var(--mint);position:relative}.toggle::after{content:"";position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#13201c}
+</style>
+<body>
+<script>
+const S=[]; // [id, 제목, 설명, (L)=>html]
+const L=(ko,en)=>lang==="ko"?ko:en; let lang="ko";
+const me=(x=620,y=430,o={})=>'<div class="ring" style="left:'+(x-13)+'px;top:'+(y+70)+'px"></div><div class="astro '+(o.cls||'')+'" style="left:'+x+'px;top:'+y+'px"><i></i><b></b></div><div class="nick dim" style="left:'+(x+22)+'px;top:'+(y-20)+'px">'+(o.nick||'나루#1024')+'</div>'+(o.fuel===false?'':'<div class="fuel" style="left:'+(x+54)+'px;top:'+(y+20)+'px"></div>');
+const other=(x,y,nick,extra='',cls='')=>'<div class="astro '+cls+'" style="left:'+x+'px;top:'+y+'px"><i></i><b></b></div><div class="nick" style="left:'+(x+22)+'px;top:'+(y-20)+'px">'+nick+'</div>'+extra;
+const tl=(o={})=>'<div class="p" style="left:16px;top:16px;min-width:210px"><div><span class="dot" style="background:'+(o.color||'var(--mint)')+'"></span><span class="b">'+(o.status||L('온라인','Online'))+'</span> · '+(o.act||L('코딩','Coding'))+'</div><div class="sm dim" style="margin-top:2px">'+(o.line2||L('오늘 집중 2시간 15분','Focused today 2h 15m'))+'</div></div>';
+const tr=()=>'<div class="p" style="right:16px;top:16px;text-align:right"><div class="b">'+L('달-1 · 48명','Moon-1 · 48 online')+'</div><div class="sm dim">'+L('해넘이까지 3일 4시간','Sunset in 3d 4h')+'</div></div>';
+const rail=(n=1)=>'<div class="p" style="right:16px;top:96px;padding:6px;display:flex;flex-direction:column;gap:4px;font-size:13px"><span class="btn">'+L('친구','Friends')+' 3</span><span class="btn">'+L('사용자','People')+'</span><span class="btn">'+L('받은 요청','Requests')+(n?'<span class="badge">'+n+'</span>':'')+'</span></div>';
+const log=(o={})=>'<div class="p" style="left:16px;bottom:16px;width:420px"><div class="sm" style="display:flex;flex-direction:column;gap:3px">'+
+ '<div><span class="chip">'+L('무전','Radio')+'</span> 별똥별#2041: '+L('열람실 창가 자리 비었어요','Window seats free in the library')+'</div>'+
+ '<div><span class="chip">'+L('무전','Radio')+'</span> 토끼#0777: '+L('해넘이 같이 보러 갈 사람?','Anyone up for watching the sunset?')+'</div>'+
+ '<div class="dim">'+L('달무리#3310 님이 들어왔어요','Halo#3310 joined')+'</div></div>'+
+ (o.input||'<div class="sm dim" style="margin-top:6px">'+L('<span class="key">Enter</span>채팅','<span class="key">Enter</span>Chat')+'</div>')+'</div>';
+const scene=()=>other(380,400,'별똥별#2041')+other(860,410,'토끼#0777');
+
+S.push(['01_hud','기본 화면 (HUD)','Default HUD',()=>scene()+me()+tl()+tr()+rail()+log()+'<div class="hint"><span class="key">E</span>'+L('앉기','Sit')+'</div>']);
+
+S.push(['02_chat','채팅 입력','Chat input',()=>other(380,400,'별똥별#2041','<div class="bubble" style="left:402px;top:340px">'+L('안녕하세요! 처음 오셨어요?','Hi! First time here?')+'</div>')+other(860,410,'토끼#0777','<div class="bubble" style="left:882px;top:350px">…</div>')+me()+'<div class="bubble" style="left:642px;top:372px;opacity:.6">…</div>'+tl()+tr()+rail()+
+ log({input:'<div style="display:flex;gap:6px;align-items:center;margin-top:8px"><span class="btn pri">'+L('말풍선','Say')+'</span><div class="input" style="flex:1">'+L('근처에 말하기','Say to people nearby')+'</div><span class="sm dim">0/40</span></div><div class="sm dim" style="margin-top:4px"><span class="key">Tab</span>'+L('무전으로 전환 (채널 전체, 100자)','Switch to Radio (whole channel, 100 chars)')+'</div>'})]);
+
+S.push(['03_wheel','상호작용 휠 (G 누르는 동안)','Interaction wheel (hold G)',()=>{
+ const items=[L('손 흔들기','Wave'),L('V','V sign'),L('하이파이브','High five'),L('춤','Dance'),L('엄지척','Thumbs up'),L('박수','Clap'),L('상태 변경','Status'),L('앉기 · 사물','Sit · Use')];
+ let h=scene()+me()+tl()+tr()+rail()+log()+'<div style="position:absolute;left:640px;top:360px;width:0;height:0">';
+ items.forEach((t,i)=>{const a=(i*45-90)*Math.PI/180,x=Math.cos(a)*250,y=Math.sin(a)*170;h+='<div class="p" style="left:'+(x-62)+'px;top:'+(y-24)+'px;width:124px;height:48px;padding:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px'+(i===2?';background:rgba(143,211,193,.35);border-color:var(--mint)':'')+'">'+t+'</div>'});
+ return h+'<div style="position:absolute;left:-60px;top:-60px;width:120px;height:120px;border-radius:50%;border:1px dashed var(--line);display:flex;align-items:center;justify-content:center;text-align:center" class="sm dim">'+L('가운데서 떼면<br>취소','Release here<br>to cancel')+'</div></div>'}]);
+
+S.push(['04_status','상태·활동 선택','Status & activity',()=>{
+ const st=[[L('온라인','Online'),L('대화 가능','Open to chat'),'var(--mint)',1],[L('집중','Focus'),L('말 걸지 말 것 · 채팅 접힘','Do not disturb · chat folded'),'var(--amber)'],[L('자리비움','Away'),L('잠시 떠남 · 10분 입력 없으면 자동','Stepped away · auto after 10 min idle'),'#777']];
+ const acts=[L('공부','Study'),L('코딩','Coding'),L('독서','Reading'),L('작업','Working'),L('글쓰기','Writing'),L('그림','Drawing'),L('음악 감상','Listening'),L('휴식','Resting')];
+ return scene()+me()+tl()+tr()+rail()+log()+'<div class="p" style="left:16px;top:84px;width:340px"><div class="sm dim" style="margin-bottom:4px">'+L('상태','Status')+'</div>'+
+ st.map(s=>'<div class="row" style="justify-content:flex-start'+(s[3]?';background:rgba(255,255,255,.06);border-radius:8px;padding-left:6px':'')+'"><span class="dot" style="background:'+s[2]+'"></span><div><div class="b">'+s[0]+'</div><div class="sm dim">'+s[1]+'</div></div></div>').join('')+
+ '<div class="sm dim" style="margin:10px 0 6px">'+L('활동','Activity')+'</div><div>'+acts.map((a,i)=>'<span class="btn'+(i===1?' pri':'')+'">'+a+'</span>').join('')+'</div></div>'}]);
+
+S.push(['05_card','정보 카드 + 친구 요청 알림','Profile card + friend request toast',()=>scene()+me()+tl()+tr()+rail(2)+log()+
+ '<div class="p" style="left:130px;top:190px;width:280px"><div class="b" style="font-size:16px">별똥별<span class="dim">#2041</span></div><div style="margin:4px 0"><span class="chip">'+L('온라인','Online')+'</span> <span class="chip">'+L('독서','Reading')+'</span></div><div class="sm dim">'+L('오늘 집중 1시간 40분','Focused today 1h 40m')+'</div>'+
+ '<div style="margin-top:10px"><span class="btn pri off">'+L('친구 추가','Add friend')+'</span><span class="btn">'+L('손 흔들기','Wave')+'</span></div><div class="sm dim" style="margin-top:2px">'+L('가까이 가면 친구 요청 가능','Get closer to send a request')+'</div>'+
+ '<div style="margin-top:8px;border-top:1px solid var(--line);padding-top:6px" class="sm"><span class="dim" style="margin-right:12px">'+L('차단','Block')+'</span><span class="dim">'+L('신고','Report')+'</span></div></div>'+
+ '<div class="p" style="right:16px;top:224px;width:300px"><div class="sm">'+L('<b>토끼#0777</b> 님의 친구 요청','Friend request from <b>토끼#0777</b>')+'</div><div style="margin-top:6px"><span class="btn pri">'+L('수락','Accept')+'</span><span class="btn">'+L('거절','Decline')+'</span></div></div>']);
+
+S.push(['06_friends','친구 패널','Friends panel',()=>{
+ const fr=[['토끼#0777',L('달-1','Moon-1'),L('휴식','Resting'),'var(--mint)',L('핑','Ping')],['달무리#3310',L('달-2','Moon-2'),L('코딩','Coding'),'var(--amber)',L('이동','Join')],['혜성#5120',L('오프라인','Offline'),'','#555','']];
+ return scene()+me()+tl()+tr()+log()+'<div class="p" style="right:16px;top:96px;width:330px;bottom:16px"><div class="tabs"><span class="on">'+L('친구','Friends')+' 3</span><span>'+L('사용자','People')+' 48</span><span>'+L('받은 요청','Requests')+' <span class="badge">1</span></span></div>'+
+ fr.map(f=>'<div class="row"><div><div><span class="dot" style="background:'+f[3]+'"></span>'+f[0]+'</div><div class="sm dim">'+f[1]+(f[2]?' · '+f[2]:'')+'</div></div>'+(f[4]?'<span class="btn">'+f[4]+'</span>':'')+'</div>').join('')+
+ '<div style="position:absolute;left:12px;right:12px;bottom:12px"><div class="input sm" style="margin-bottom:8px">'+L('닉네임#태그로 친구 추가','Add by name#tag')+'</div><div class="row sm"><span>'+L('내 코드','My code')+' <b>나루#1024</b></span><span class="btn">'+L('복사','Copy')+'</span></div><div class="row sm"><span>'+L('초대 링크','Invite link')+'</span><span class="btn">'+L('복사','Copy')+'</span></div></div></div>'}]);
+
+S.push(['07_people','채널 사용자 목록','Channel people list',()=>{
+ const ppl=[['토끼#0777',L('친구 · 휴식','Friend · Resting'),1],['달무리#3310',L('코딩','Coding')],['별똥별#2041',L('독서','Reading')],['은하#8890',L('집중 · 공부','Focus · Study')]];
+ return scene()+me()+tl()+log()+'<div class="p" style="right:16px;top:16px;text-align:right"><div class="b">'+L('달-1 · 48명','Moon-1 · 48 online')+'</div><div class="sm dim">'+L('공부 12 · 코딩 8 · 휴식 5 · 기타 23','Study 12 · Coding 8 · Resting 5 · Other 23')+'</div></div>'+
+ '<div class="p" style="right:16px;top:96px;width:330px;bottom:16px"><div class="tabs"><span>'+L('친구','Friends')+' 3</span><span class="on">'+L('사용자','People')+' 48</span><span>'+L('받은 요청','Requests')+'</span></div>'+
+ ppl.map(p=>'<div class="row"><div><div'+(p[2]?' style="color:var(--rose)"':'')+'>'+p[0]+'</div><div class="sm dim">'+p[1]+'</div></div><span class="sm dim">'+(p[2]?L('핑','Ping'):'')+' ⋯</span></div>').join('')+
+ '<div class="row"><div class="dim">'+L('견학생 12명','12 visitors')+'</div></div><div class="sm dim" style="margin-top:8px">'+L('⋯ : 정보 카드 · 차단 · 신고','⋯ : Profile · Block · Report')+'</div></div>'}]);
+
+S.push(['08_report','신고','Report',()=>{
+ const rs=[L('욕설·혐오 표현','Abuse or hate'),L('성적인 내용','Sexual content'),L('스팸·광고','Spam or ads'),L('괴롭힘·따라다니기','Harassment or stalking'),L('기타','Other')];
+ return scene()+me()+tl()+tr()+rail()+log()+'<div class="veil"></div><div class="p" style="left:440px;top:150px;width:400px;padding:18px"><div class="b" style="font-size:16px;margin-bottom:8px">'+L('별똥별#2041 신고','Report 별똥별#2041')+'</div>'+
+ rs.map((r,i)=>'<div class="row" style="justify-content:flex-start"><span style="width:14px;height:14px;border-radius:50%;border:2px solid '+(i===0?'var(--mint)':'var(--line)')+'"></span>'+r+'</div>').join('')+
+ '<div class="input sm" style="margin:10px 0;height:52px">'+L('내용 (선택)','Details (optional)')+'</div><div class="sm dim">'+L('신고하면 최근 채팅이 함께 전달돼요.','Recent chat is attached to the report.')+'</div><div class="sm" style="margin:6px 0 12px">☑ '+L('이 사람 차단하기','Also block this person')+'</div><div style="text-align:right"><span class="btn">'+L('취소','Cancel')+'</span><span class="btn pri">'+L('신고하기','Report')+'</span></div></div>'}]);
+
+S.push(['09_menu','Esc 메뉴 · 설정','Esc menu · Settings',()=>{
+ const nav=[L('계속하기','Resume'),L('설정','Settings'),L('활동','Activity'),L('볼륨','Volume'),L('조작 안내','Controls'),L('나가기','Leave')];
+ return scene()+me()+tl()+tr()+rail()+log()+'<div class="veil"></div><div class="p" style="left:290px;top:110px;width:700px;height:500px;padding:0;display:flex"><div style="width:180px;border-right:1px solid var(--line);padding:16px">'+
+ nav.map((n,i)=>'<div style="padding:8px 10px;border-radius:8px'+(i===1?';background:rgba(255,255,255,.1)':'')+'">'+n+'</div>').join('')+'</div><div style="flex:1;padding:18px">'+
+ '<div class="b" style="margin-bottom:8px">'+L('언어','Language')+'</div><div class="row"><span>'+L('화면 언어','Display language')+'</span><span class="btn">'+L('한국어','English')+' ▾</span></div>'+
+ '<div class="b" style="margin:14px 0 8px">'+L('단축키','Key bindings')+'</div>'+[[L('상호작용 휠','Interaction wheel'),'G'],[L('사물 실행 · 친구 요청','Use · Friend request'),'E'],[L('채팅','Chat'),'Enter'],[L('말풍선·무전 전환','Say / Radio'),'Tab']].map(k=>'<div class="row"><span>'+k[0]+'</span><span class="key">'+k[1]+'</span></div>').join('')+
+ '<div class="b" style="margin:14px 0 8px">'+L('친구','Friends')+'</div><div class="row"><span>'+L('친구 요청 받기','Allow friend requests')+'</span><span class="toggle"></span></div><div class="row"><span>'+L('친구 접속 알림','Friend online alerts')+'</span><span class="toggle"></span></div></div></div>'}]);
+
+S.push(['10_focus','집중 중','Focusing',()=>scene()+me(620,430,{cls:'amber'})+tl({status:L('집중','Focus'),color:'var(--amber)',act:L('공부','Study'),line2:L('이번 세션 42분 · 오늘 2시간 57분','This session 42m · Today 2h 57m')})+
+ '<div class="p sm" style="left:16px;top:84px"><span class="dim">'+L('근처에서 집중 중 6명','6 focusing nearby')+'</span></div>'+tr()+rail(0)+
+ '<div class="p sm" style="left:16px;bottom:16px"><span class="chip amber">'+L('채팅 접힘','Chat folded')+'</span> <span class="dim">'+L('무전 3','Radio 3')+'</span></div>']);
+
+S.push(['11_guest','게스트 + 로그인 권유','Guest + sign-in card',()=>scene()+me(620,430,{cls:'guest',nick:L('견학생-1234','Visitor-1234')})+tl({act:L('코딩','Coding')+' <span class="chip">'+L('견학','Visitor')+'</span>',line2:L('오늘 집중 25분 (저장 안 됨)','Focused today 25m (not saved)')})+tr()+
+ '<div class="p" style="right:16px;top:96px;padding:6px;font-size:13px"><span class="btn">'+L('사용자','People')+'</span></div>'+
+ log({input:'<div class="sm dim" style="margin-top:6px">'+L('게스트는 채팅을 읽기만 할 수 있어요','Guests can read chat only')+' <span class="btn">'+L('로그인','Sign in')+'</span></div>'})+
+ '<div class="p" style="right:16px;bottom:16px;width:300px"><div class="b">'+L('오늘 기록을 남길까요?','Keep today\'s record?')+'</div><div class="sm dim" style="margin:4px 0 8px">'+L('로그인하면 집중 25분이 저장돼요.','Sign in to save your 25 min of focus.')+'</div><span class="btn pri">'+L('로그인','Sign in')+'</span><span class="btn">'+L('나중에','Later')+'</span></div>']);
+
+for(const [id,ko,en,f] of S){let h='<section class="shot" id="'+id+'"><h2>'+ko+'<small>'+en+'</small></h2><div class="pair">';
+ for(lang of ["ko","en"]) h+='<div class="frame"><div class="lang">'+lang.toUpperCase()+' · 1280×720</div>'+f()+'</div>';
+ document.body.insertAdjacentHTML("beforeend",h+'</div></section><br>');}
+</script>
