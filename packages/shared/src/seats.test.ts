@@ -7,6 +7,7 @@ import {
 } from "./animation";
 import { canMoveTo } from "./collision";
 import { physics } from "./physics";
+import { PROP_PLACEMENTS } from "./props";
 import {
   SEATS,
   nearestSeat,
@@ -41,7 +42,27 @@ describe("자리 목록", () => {
     expect(byModel("prop_airlock_bench")).toHaveLength(3);
     expect(byModel("prop_lounge_sofa")).toHaveLength(5);
     expect(new Set(SEATS.map((s) => s.id)).size).toBe(SEATS.length);
-    expect(SEATS.some((s) => s.study)).toBe(false); // 열람실 의자(G9-21) 전
+  });
+
+  test("열람실: 창가 5 + 공용 6, 모두 공부 자세이고 의자 배치와 짝이 맞음", () => {
+    const lib = byModel("library");
+    expect(lib.filter((s) => s.id.includes("window"))).toHaveLength(5);
+    expect(lib.filter((s) => s.id.includes("shared"))).toHaveLength(6);
+    expect(SEATS.filter((s) => s.study)).toEqual(lib);
+    const chairs = PROP_PLACEMENTS.filter((p) => p.model === "prop_library_chair");
+    expect(chairs).toHaveLength(11);
+    // 원점은 의자 중심에서 정면으로 0.177m: 골반이 좌면 앞 끝 바로 뒤(벤치 sit과 같은 관계)
+    for (const s of lib) {
+      const near = chairs.some((c) => Math.hypot(c.x - s.x, c.z - s.z) < 0.35);
+      expect(near, s.id).toBe(true);
+    }
+  });
+
+  test("열람실 창가 자리는 통창(동쪽 반원), 공용석은 테이블을 봄", () => {
+    for (const s of byModel("library").filter((s) => s.id.includes("window")))
+      expect(facesToward(s, 15 + 5 * Math.sin(s.rotationY), 5 * Math.cos(s.rotationY))).toBe(true);
+    for (const s of byModel("library").filter((s) => s.id.includes("shared")))
+      expect(facesToward(s, 14.4, s.z)).toBe(true);
   });
 
   test("엉덩이 높이(원점 + 0.415)가 좌면 윗면에 닿음", () => {
@@ -69,6 +90,7 @@ describe("자리 목록", () => {
   test("일어선 자리는 좌면 앞이고 어느 방향으로든 움직일 수 있음(몸이 소품·벽에 묻히지 않음)", () => {
     for (const s of SEATS) {
       const d = Math.hypot(s.standX - s.x, s.standZ - s.z);
+      if (!s.entry) expect(d).toBeLessThan(0.6);
       expect(d).toBeGreaterThan(0.25);
       for (let i = 0; i < 8; i++) {
         const a = (i * Math.PI) / 4;
@@ -87,6 +109,15 @@ describe("자리 목록", () => {
 });
 
 describe("nearestSeat", () => {
+  test("열람실: 진입점(일어설 곳)에서 그 자리를 찾음. 원점 0.6m 안으로는 가구 때문에 못 감", () => {
+    for (const s of byModel("library")) {
+      expect(nearestSeat(s.standX, 0.03, s.standZ)?.id, s.id).toBe(s.id);
+      expect(Math.hypot(s.standX - s.x, s.standZ - s.z)).toBeGreaterThan(
+        physics.SIT_RANGE,
+      );
+    }
+  });
+
   const hub = byModel("prop_hub_bench")[0]!;
   test("일어선 자리에서는 그 자리", () => {
     expect(nearestSeat(hub.standX, 0, hub.standZ)?.id).toBe(hub.id);
@@ -101,6 +132,43 @@ describe("nearestSeat", () => {
     ).not.toBe(hub.id);
     expect(nearestSeat(hub.x, 0.45, hub.z)).toBeNull(); // 좌면 위에 서 있음
     expect(nearestSeat(hub.x, 2.5, hub.z)).toBeNull(); // 지붕 위
+  });
+});
+
+describe("열람실 자리까지 걸어갈 수 있음", () => {
+  // 서쪽 출입구 안쪽에서 0.1m 격자로 canMoveTo가 허락하는 칸만 따라 퍼짐
+  test("출입구에서 11자리의 진입점에 모두 닿음", () => {
+    const S = 0.1;
+    const key = (i: number, j: number) => i * 1000 + j;
+    const toXZ = (i: number, j: number) => [10 + i * S, -5 + j * S] as const;
+    const start = key(10, 50); // (11, 0)
+    const seen = new Set([start]);
+    const queue = [start];
+    while (queue.length) {
+      const k = queue.pop()!;
+      const i = Math.floor(k / 1000);
+      const j = k % 1000;
+      const [x, z] = toXZ(i, j);
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ni = i + di;
+        const nj = j + dj;
+        if (ni < 0 || ni > 100 || nj < 0 || nj > 100) continue;
+        const nk = key(ni, nj);
+        if (seen.has(nk)) continue;
+        const [nx, nz] = toXZ(ni, nj);
+        if (!canMoveTo(flat, 0, x, z, nx, nz)) continue;
+        seen.add(nk);
+        queue.push(nk);
+      }
+    }
+    for (const s of byModel("library")) {
+      const i = Math.round((s.standX - 10) / S);
+      const j = Math.round((s.standZ + 5) / S);
+      const near = [-1, 0, 1].some((a) =>
+        [-1, 0, 1].some((b) => seen.has(key(i + a, j + b))),
+      );
+      expect(near, s.id).toBe(true);
+    }
   });
 });
 

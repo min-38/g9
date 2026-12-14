@@ -1,0 +1,291 @@
+{
+  "roomCenter": {
+    "x": 15,
+    "y": 0,
+    "z": 0
+  },
+  "modelSizes": {
+    "prop_library_desk": [
+      1.08,
+      0.66
+    ],
+    "prop_library_shared_table": [
+      2.3,
+      0.9
+    ],
+    "prop_library_chair": [
+      0.5,
+      0.41
+    ]
+  },
+  "seatHeight": 0.415,
+  "seatFrontLocalZ": 0.13,
+  "worktopHeight": 0.6605,
+  "minFurnitureGap": 1.5783,
+  "places": [
+    {
+      "id": "window_01",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 16.351475,
+        "y": 0.03,
+        "z": -2.545279,
+        "rotationY": 2.65347457
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 16.434482,
+        "y": 0.03,
+        "z": -2.701609,
+        "rotationY": 2.65347457
+      },
+      "standing_clearance_m": 0.7198,
+      "stand": {
+        "x": 15.723194,
+        "y": 0.03,
+        "z": -2.812018
+      }
+    },
+    {
+      "id": "window_02",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 17.570913,
+        "y": 0.03,
+        "z": -1.240352,
+        "rotationY": 2.02031064
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 17.730329,
+        "y": 0.03,
+        "z": -1.317264,
+        "rotationY": 2.02031064
+      },
+      "standing_clearance_m": 0.7198,
+      "stand": {
+        "x": 17.222246,
+        "y": 0.03,
+        "z": -1.827139
+      }
+    },
+    {
+      "id": "window_03",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 17.869098,
+        "y": 0.03,
+        "z": 0.450055,
+        "rotationY": 1.41520143
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 18.043959,
+        "y": 0.03,
+        "z": 0.477484,
+        "rotationY": 1.41520143
+      },
+      "standing_clearance_m": 0.7198,
+      "stand": {
+        "x": 17.70538,
+        "y": 0.03,
+        "z": 1.112689
+      }
+    },
+    {
+      "id": "window_04",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 17.047769,
+        "y": 0.03,
+        "z": 2.05902,
+        "rotationY": 0.78265846
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 17.172584,
+        "y": 0.03,
+        "z": 2.184521,
+        "rotationY": 0.78265846
+      },
+      "standing_clearance_m": 0.7198,
+      "stand": {
+        "x": 16.523978,
+        "y": 0.03,
+        "z": 2.496662
+      }
+    },
+    {
+      "id": "window_05",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 15.484121,
+        "y": 0.03,
+        "z": 2.848434,
+        "rotationY": 0.16835175
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 15.513779,
+        "y": 0.03,
+        "z": 3.022931,
+        "rotationY": 0.16835175
+      },
+      "standing_clearance_m": 0.7198,
+      "stand": {
+        "x": 14.80384,
+        "y": 0.03,
+        "z": 2.904154
+      }
+    },
+    {
+      "id": "shared_01",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 13.603,
+        "y": 0.03,
+        "z": 0.766667,
+        "rotationY": 1.57079637
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 13.78,
+        "y": 0.03,
+        "z": 0.766667,
+        "rotationY": 1.57079637
+      },
+      "standing_clearance_m": 0.6944,
+      "stand": {
+        "x": 13.639247,
+        "y": 0.03,
+        "z": 1.446667
+      }
+    },
+    {
+      "id": "shared_02",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 13.603,
+        "y": 0.03,
+        "z": 0,
+        "rotationY": 1.57079637
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 13.78,
+        "y": 0.03,
+        "z": 0,
+        "rotationY": 1.57079637
+      },
+      "standing_clearance_m": 0.915,
+      "stand": {
+        "x": 12.865,
+        "y": 0.03,
+        "z": 0
+      }
+    },
+    {
+      "id": "shared_03",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 13.603,
+        "y": 0.03,
+        "z": -0.766667,
+        "rotationY": 1.57079637
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 13.78,
+        "y": 0.03,
+        "z": -0.766667,
+        "rotationY": 1.57079637
+      },
+      "standing_clearance_m": 0.6944,
+      "stand": {
+        "x": 13.639247,
+        "y": 0.03,
+        "z": -1.446667
+      }
+    },
+    {
+      "id": "shared_04",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 15.197,
+        "y": 0.03,
+        "z": 0.766667,
+        "rotationY": -1.57079637
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 15.02,
+        "y": 0.03,
+        "z": 0.766667,
+        "rotationY": -1.57079637
+      },
+      "standing_clearance_m": 0.6944,
+      "stand": {
+        "x": 15.160753,
+        "y": 0.03,
+        "z": 1.446667
+      }
+    },
+    {
+      "id": "shared_05",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 15.197,
+        "y": 0.03,
+        "z": 0,
+        "rotationY": -1.57079637
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 15.02,
+        "y": 0.03,
+        "z": 0,
+        "rotationY": -1.57079637
+      },
+      "standing_clearance_m": 0.915,
+      "stand": {
+        "x": 15.935,
+        "y": 0.03,
+        "z": 0
+      }
+    },
+    {
+      "id": "shared_06",
+      "chair": {
+        "model": "prop_library_chair",
+        "room": "library",
+        "x": 15.197,
+        "y": 0.03,
+        "z": -0.766667,
+        "rotationY": -1.57079637
+      },
+      "pose": "sit_study",
+      "avatar": {
+        "x": 15.02,
+        "y": 0.03,
+        "z": -0.766667,
+        "rotationY": -1.57079637
+      },
+      "standing_clearance_m": 0.6944,
+      "stand": {
+        "x": 15.160753,
+        "y": 0.03,
+        "z": -1.446667
+      }
+    }
+  ]
+}

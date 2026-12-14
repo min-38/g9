@@ -26,7 +26,8 @@ export const RIDGE = { x: -80, z: -120, height: 10 } as const;
 
 // 기지 평면: docs/concept/world.md '기지 평면', docs/images/g9_base_plan.png
 export const HUB = { x: 0, z: 0, radius: 6, height: 6 };
-export const LIBRARY = { x: 14, z: 0, radius: 4, height: 4.5 };
+// 열람실은 지름 10m, 서쪽 외곽 X 10이 허브 통로 끝(G9-21)
+export const LIBRARY = { x: 15, z: 0, radius: 5, height: 4.5 };
 export const LOUNGE = { x: -14, z: 0, radius: 4, height: 4.5 };
 export const AIRLOCK = { x: 0, z: 11, width: 4, depth: 4, height: 3 };
 export const CORRIDOR_SIZE = 2.5; // 폭·높이
@@ -131,7 +132,9 @@ export const PROP_SIZES: Record<
 > = {
   prop_hub_bench: { width: 1.62, depth: 0.6, height: 0.42 },
   prop_hub_info_board: { width: 1.42, depth: 0.48, height: 1.35 },
-  prop_library_desk: { width: 1.08, depth: 0.66, height: 0.93 },
+  prop_library_desk: { width: 1.08, depth: 0.66, height: 0.68 },
+  prop_library_shared_table: { width: 2.3, depth: 0.9, height: 0.66 },
+  prop_library_chair: { width: 0.5, depth: 0.41, height: 0.73 },
   prop_library_bookshelf: { width: 0.76, depth: 0.34, height: 1.07 },
   // 곡선 소파: 등받이 바깥 반지름 2.55, 좌석 앞 끝 1.85, 중심은 앞쪽(로컬 z 1.5) 테이블 자리
   prop_lounge_sofa: {
@@ -191,7 +194,7 @@ export const PROP_SEATS: Record<string, PropSeat[]> = {
       facing: a,
     };
   }),
-  // shortcut: 열람실 의자(prop_library_chair, G9-21)가 없어 공부 자리는 아직 없음. 의자가 들어오면 study: true로 추가
+  // 열람실 의자는 좌석 JSON(assets/lunar_library_seats.json)을 그대로 씀: seats.ts
 };
 
 /** 기지 껍데기 충돌 두께 (m). 모델 벽·지붕 두께 약 0.2~0.23m */

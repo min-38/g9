@@ -165,21 +165,23 @@ export function getCeilingHeight(x: number, z: number, footY: number): number {
   return Math.max(c, footY);
 }
 
-/** (x, y, z)가 지형 아래거나 구조물 속인지. margin만큼 위아래로 넓혀 봄 */
-function isBlocked(
-  hm: Heightmap,
+/** solids 중 (x, y, z)에 margin보다 가까운 것이 있는지 */
+function nearSolid(
+  solids: Structure[],
   x: number,
   y: number,
   z: number,
   margin: number,
 ) {
-  if (y < getGroundHeight(hm, x, z) + margin) return true;
-  return allSpans(x, z).some(([b, t]) => y > b - margin && y < t + margin);
+  return solids.some((s) =>
+    spansAt(s, x, z).some(([b, t]) => y > b - margin && y < t + margin),
+  );
 }
 
 /**
- * (x, y, z)에서 단위 방향 (dx, dy, dz)로 maxDist까지 갈 때 지형·구조물에 margin보다 가까워지기 전 거리.
+ * (x, y, z)에서 단위 방향 (dx, dy, dz)로 maxDist까지 갈 때 지형·기지 구조물에 margin보다 가까워지기 전 거리.
  * 카메라가 벽·지형 속으로 들어가지 않게 캐릭터 쪽으로 당길 때 씀. 0.1m 간격으로 표본 조사.
+ * 가구(소품)는 무시함. 앉으면 몸이 의자·책상에 붙어 있어 처음부터 막혀 카메라가 머리 속으로 들어옴
  */
 export function clearDistance(
   hm: Heightmap,
@@ -194,7 +196,13 @@ export function clearDistance(
 ): number {
   const stepLen = 0.1;
   for (let d = stepLen; d <= maxDist; d += stepLen) {
-    if (isBlocked(hm, x + dx * d, y + dy * d, z + dz * d, margin)) {
+    const px = x + dx * d;
+    const py = y + dy * d;
+    const pz = z + dz * d;
+    if (
+      py < getGroundHeight(hm, px, pz) + margin ||
+      nearSolid(STRUCTURES, px, py, pz, margin)
+    ) {
       return Math.max(0, d - stepLen);
     }
   }
