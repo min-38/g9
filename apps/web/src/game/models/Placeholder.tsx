@@ -122,6 +122,16 @@ function LandingPad() {
   );
 }
 
+/** 소품 임시 모델. shortcut: 소품마다 크기가 달라 0.5m 상자 하나로 대신함, 소품 규격이 문서에 생기면 맞춤 */
+function Prop() {
+  return (
+    <mesh position-y={0.25} castShadow receiveShadow>
+      <boxGeometry args={[0.5, 0.5, 0.5]} />
+      <meshStandardMaterial color={GRAY} />
+    </mesh>
+  );
+}
+
 /** 실제 모델과 같은 크기·원점의 임시 모델. 규격: docs/specs/mvp1-scene.md '임시 모델' */
 export function Placeholder({ name }: { name: string }): ReactNode {
   switch (name) {
@@ -144,6 +154,7 @@ export function Placeholder({ name }: { name: string }): ReactNode {
     case "landing_pad":
       return <LandingPad />;
     default:
+      if (name.startsWith("prop_")) return <Prop />;
       throw new Error(`no placeholder for model "${name}"`);
   }
 }

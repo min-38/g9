@@ -22,7 +22,7 @@
 | --- | --- |
 | `public/models/astronaut.glb` | 캐릭터 |
 | `public/models/base_hub.glb` | 허브 돔 |
-| `public/models/base_library.glb` | 열람실 돔 |
+| `public/models/base_library.glb` | 북·동·남 곡면 통창이 있는 열람실 돔 |
 | `public/models/base_lounge.glb` | 라운지 돔 |
 | `public/models/base_airlock.glb` | 에어록 |
 | `public/models/base_corridor_4m.glb`, `base_corridor_3m.glb` | 통로 |

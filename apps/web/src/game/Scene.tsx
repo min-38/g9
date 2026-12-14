@@ -3,7 +3,7 @@
 import { Suspense, useRef, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
 import { Vector3 } from "three";
-import { PLACEMENTS, SPAWN } from "@g9/shared";
+import { PLACEMENTS, PROP_PLACEMENTS, SPAWN } from "@g9/shared";
 import Terrain from "./terrain/Terrain";
 import { Model } from "./models/Model";
 import Player from "./player/Player";
@@ -30,6 +30,14 @@ export default function Scene({ onOutsideChange, debugRef }: Props) {
             key={i}
             name={p.model}
             position={[p.x, 0, p.z]}
+            rotationY={p.rotationY}
+          />
+        ))}
+        {PROP_PLACEMENTS.map((p, i) => (
+          <Model
+            key={`prop-${i}`}
+            name={p.model}
+            position={[p.x, p.y, p.z]}
             rotationY={p.rotationY}
           />
         ))}

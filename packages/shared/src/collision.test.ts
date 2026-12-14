@@ -84,7 +84,7 @@ describe("남쪽 해치에서 열람실·라운지까지 걸어감", () => {
       [0, 0], // 허브
       [14, 0], // 열람실
       [0, 0],
-      [-14, 0], // 라운지
+      [-12.8, 0], // 라운지 (중앙은 테이블)
     ]) {
       s = walkTo(s, x, z);
       expect(Math.hypot(s.x - x, s.z - z)).toBeLessThan(0.15);
@@ -153,8 +153,8 @@ describe("기지 외벽을 뚫지 못함", () => {
     },
     {
       name: "라운지에서 서쪽 벽으로",
-      from: [-14, 0],
-      to: [-20, 0],
+      from: [-13, 3],
+      to: [-20, 3],
       stop: (x: number) => x > -17.8,
     },
     {
@@ -237,6 +237,55 @@ describe("지붕 위에 설 수 있음", () => {
     const s = walkTo(dropAt(0, 8, 0), 1, 0, 3);
     expect(s.x).toBeGreaterThan(0.85);
     expect(s.y).toBeGreaterThan(5.8);
+  });
+});
+
+describe("실내 소품", () => {
+  test("라운지 테이블 앞에서 몸 반지름만큼 떨어져 멈춤", () => {
+    // 테이블 동쪽 끝 x = -13.59
+    const s = walkTo(floorAt(-12.5, 0), -16, 0, 5);
+    expect(s.x).toBeGreaterThan(-13.59 + physics.BODY_RADIUS - 0.06);
+    expect(s.y).toBeCloseTo(0);
+  });
+
+  test("곡선 소파와 테이블 사이를 지나갈 수 있음", () => {
+    // 소파 앞(테이블 서쪽) 호를 따라 남 → 북
+    // 소파 호 중심(-14.26, 0)에서 반지름 1.28: 테이블(0.71)과 좌석 앞(1.85) 사이, 몸 반지름 0.4씩 띄움
+    const at = (deg: number) => [-14.26 + 1.28 * Math.cos((deg * Math.PI) / 180), 1.28 * Math.sin((deg * Math.PI) / 180)];
+    let s = floorAt(at(60)[0], at(60)[1]);
+    for (const [x, z] of [90, 135, 180, 225, 270, 300].map(at)) {
+      s = walkTo(s, x, z, 5);
+      expect(Math.hypot(s.x - x, s.z - z)).toBeLessThan(0.15);
+    }
+  });
+
+  test("소파 등받이 쪽에서는 막힘", () => {
+    const s = walkTo(floorAt(-17.2, 0), -14.3, 0, 5);
+    expect(s.x).toBeLessThan(-16.79 + 0.01);
+  });
+
+  test("돌려 놓은 허브 벤치도 막음", () => {
+    // 북동 벤치 중심 (4.15, -2.16), 허브 중심에서 다가감
+    const s = walkTo(floorAt(1.5, -0.8), 4.15, -2.16, 5);
+    expect(Math.hypot(s.x - 4.15, s.z + 2.16)).toBeGreaterThan(0.6);
+  });
+
+  test("러그는 막지 않고, 벤치 위에는 내려앉을 수 있음", () => {
+    expect(canMoveTo(flat, 0, 1.9, 0, 1.95, 0)).toBe(true);
+    expect(dropAt(4.15, 2, -2.16).y).toBeCloseTo(0.45, 2);
+  });
+
+  test("출입구·통로·에어록 걷는 폭 안에 소품이 없음", () => {
+    // 천장(2.3m) 아래 1.9m까지 설 곳이 바닥(0)뿐이어야 함
+    const h = 1.25 - physics.BODY_RADIUS;
+    const floor = (x: number, z: number) => getSurfaceHeight(flat, x, z, 1.9);
+    for (let t = -h; t <= h; t += 0.05) {
+      for (let x = 5; x <= 11; x += 0.05) {
+        expect(floor(x, t)).toBe(0); // 허브 ↔ 열람실
+        expect(floor(-x, t)).toBe(0); // 허브 ↔ 라운지
+      }
+      for (let z = 5; z <= 15; z += 0.05) expect(floor(t, z)).toBe(0); // 허브 ↔ 에어록 ↔ 해치
+    }
   });
 });
 

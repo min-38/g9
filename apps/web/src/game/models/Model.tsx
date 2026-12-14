@@ -2,7 +2,7 @@
 
 import { use, useMemo, type ReactNode, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AnimationMixer, type Mesh } from "three";
+import { AnimationMixer, type Mesh, type PointLight } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { createAnimator, type AnimRequest } from "./animator";
 import { loadModel } from "./loadModel";
@@ -32,6 +32,8 @@ export function Model({
     const copy = clone(model.scene);
     copy.traverse((o) => {
       if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true;
+      // Blender 내보내기 범위(돔 반지름의 절반 남짓)에서 빛이 끊겨 벽이 어두움. 거리 제곱 감쇠만 씀
+      if ((o as PointLight).isPointLight) (o as PointLight).distance = 0;
     });
     return copy;
   }, [model]);
