@@ -44,6 +44,7 @@
 | MVP1-04 | specs/mvp1-movement.md | 02, 03 |
 | MVP1-05 | specs/mvp1-camera.md | 04 |
 | G9-15 | specs/g9-15-club.md | MVP1-03 |
+| G9-16 | [system/interaction.md 화면 배치](system/interaction.md#화면-배치-구석-분산형) | - |
 
 ## 아직 정하지 않은 것
 

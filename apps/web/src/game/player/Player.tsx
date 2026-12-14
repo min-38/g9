@@ -15,6 +15,7 @@ import {
   ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
   CLUB,
+  LIBRARY,
   SPAWN,
   TICK_HZ,
   clubDoor,
@@ -43,11 +44,15 @@ import { useHeightmap } from "../terrain/useHeightmap";
 import { takeGesture, useGestureKeys } from "./gestureInput";
 import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
+import { anchors, setInLibrary } from "../ui/store";
 
 const DT = 1 / TICK_HZ;
 const LOW_FUEL = 0.2;
 /** 이동 방향으로 도는 빠르기 (/s). 문서에 값 없음 */
 const TURN_RATE = 10;
+/** 머리 위 닉네임과 헬멧 윗면 사이 화면 간격 (px). 거리와 상관없이 같은 틈. 문서에 값 없음 */
+const TAG_GAP_PX = 6;
+const tagPos = new Vector3();
 
 interface Props {
   /** 카메라가 따라갈 위치(렌더링 보간된 캐릭터 위치) */
@@ -81,6 +86,7 @@ export default function Player({
   const prev = useRef(spawn);
   const acc = useRef(0);
   const outside = useRef(false);
+  const inLibrary = useRef(false);
   const sit = useRef<SitState | null>(null);
   const hint = useRef<MessageKey | null>(null);
 
@@ -257,6 +263,22 @@ export default function Player({
     if (nextHint !== hint.current) {
       hint.current = nextHint;
       onHintChange(nextHint);
+    }
+
+    // 머리 위 닉네임·말풍선: 화면 좌표로 옮김. 카메라 뒤면 숨김
+    const tag = anchors.get("me");
+    if (tag) {
+      tagPos.set(x, y + physics.BODY_HEIGHT, z).project(camera);
+      const { width, height } = state.size;
+      tag.style.visibility = tagPos.z < 1 ? "visible" : "hidden";
+      tag.style.transform = `translate(${((tagPos.x + 1) / 2) * width}px, ${((1 - tagPos.y) / 2) * height - TAG_GAP_PX}px) translate(-50%, -100%)`;
+    }
+
+    // 열람실에 들어가면 자동 집중. focus-music.md '집중 기록'
+    const libNow = Math.hypot(s.x - LIBRARY.x, s.z - LIBRARY.z) < LIBRARY.radius;
+    if (libNow !== inLibrary.current) {
+      inLibrary.current = libNow;
+      setInLibrary(libNow);
     }
 
     const isOutside = Math.hypot(s.x, s.z) > BOUNDARY_PUSH_RADIUS;

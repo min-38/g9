@@ -2,27 +2,24 @@ import { useEffect, useRef } from "react";
 import type { Camera } from "three";
 import { Vector3 } from "three";
 import type { MoveInput } from "@g9/shared";
+import { matchKey } from "../ui/store";
 
-const KEYS = [
-  "KeyW",
-  "KeyA",
-  "KeyS",
-  "KeyD",
-  "Space",
-  "ShiftLeft",
-  "ShiftRight",
-] as const;
+/** 글자를 넣는 칸이 아닌 입력(슬라이더·체크박스)은 게임 키를 막지 않음 */
+const NON_TEXT = new Set(["range", "checkbox", "radio", "button", "submit"]);
 
-/** 입력 요소(채팅 등)에 포커스가 있으면 게임 입력을 받지 않음 */
+/** 텍스트 입력(채팅 등)이나 새 단축키 입력에 포커스가 있으면 게임 입력을 받지 않음 */
 export function isTyping(): boolean {
   const el = document.activeElement as HTMLElement | null;
+  if (!el) return false;
+  if (el.tagName === "INPUT") return !NON_TEXT.has((el as HTMLInputElement).type);
   return (
-    !!el &&
-    (el.tagName === "INPUT" ||
-      el.tagName === "TEXTAREA" ||
-      el.isContentEditable)
+    el.tagName === "TEXTAREA" ||
+    el.isContentEditable ||
+    el.dataset.keycapture !== undefined
   );
 }
+
+const MOVE_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD"]);
 
 const forward = new Vector3();
 
@@ -33,8 +30,11 @@ export function useMoveInput() {
   useEffect(() => {
     const keys = down.current;
     const onDown = (e: KeyboardEvent) => {
-      if (isTyping() || !(KEYS as readonly string[]).includes(e.code)) return;
-      if (e.code === "Space") e.preventDefault(); // 페이지 스크롤 방지
+      if (isTyping()) return;
+      const jump = matchKey("jump", e.code);
+      if (!jump && !MOVE_KEYS.has(e.code) && !matchKey("descend", e.code))
+        return;
+      if (jump) e.preventDefault(); // Space 페이지 스크롤 방지
       keys.add(e.code);
     };
     const onUp = (e: KeyboardEvent) => keys.delete(e.code);
@@ -68,8 +68,8 @@ export function useMoveInput() {
     return {
       moveX: x,
       moveZ: z,
-      jump: k.has("Space"),
-      descend: k.has("ShiftLeft") || k.has("ShiftRight"),
+      jump: [...k].some((c) => matchKey("jump", c)),
+      descend: [...k].some((c) => matchKey("descend", c)),
     };
   };
 }
