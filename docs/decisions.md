@@ -4,6 +4,7 @@
 
 - 2026-12-14 · UI 기본 언어는 영어(언어 선택이 생기기 전까지 en 고정) · concept/overview.md
 - 2026-12-14 · Vercel 연결은 MVP 1이 모두 끝난 뒤에 함(MVP1-01에서 뺌). 실시간 서버는 colyseus 메타 패키지 대신 @colyseus/core + @colyseus/ws-transport(메타 패키지의 git 의존성 uWebSockets.js를 pnpm이 막음) · specs/mvp1-setup.md, tech/architecture.md
+- 2026-12-14 · Jira 기능 레이블(area:*)은 작업마다 하나만. Jira가 레이블을 알파벳순으로 정렬해서 '첫 번째 = 커밋 area' 규칙이 성립하지 않음 · process/jira.md, process/git.md
 - 2026-12-14 · 저장소 첫 커밋만 작업 키 없이 main에 커밋·직접 푸시, 이후는 Git 작업 규칙대로. @design/은 저장소에 올리지 않음 · process/git.md
 - 2026-12-14 · Jira·Git 규칙을 Confluence에서 docs/process/로 옮겨 g9는 Confluence를 거치지 않음. 작업 영역 레이블은 g9 목록(design·3d·animation·frontend·backend·infra·qa), 기능 레이블 area:*는 공통 규칙대로 · process/jira.md, process/git.md
 - 2026-12-14 · 기지 돔 충돌은 겉모양(반타원체) 높이 그대로, 돔 위에 설 수 있음. 원기둥 충돌은 허공에 서게 돼서 기각 · specs/mvp1-scene.md
