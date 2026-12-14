@@ -185,9 +185,15 @@ importers:
 
   .:
     devDependencies:
+      '@types/node':
+        specifier: ^20
+        version: 20.19.43
       prettier:
         specifier: ^3.10.2
         version: 3.10.2
+      typescript:
+        specifier: ^5
+        version: 5.9.3
 
   apps/server:
     dependencies:
@@ -261,7 +267,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(vite@8.4.2(esbuild@0.28.2)(tsx@4.23.16))
+        version: 5.1.2(@types/node@20.19.43)(vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16))
 
 packages:
 
@@ -4369,14 +4375,14 @@ snapshots:
       '@use-gesture/core': 10.3.1
       react: 19.3.1
 
-  '@vitest/mocker@5.1.2(vite@8.4.2(esbuild@0.28.2)(tsx@4.23.16))':
+  '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.2
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.4.2(esbuild@0.28.2)(tsx@4.23.16)
+      vite: 8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16)
 
   '@vitest/spy@5.1.2': {}
 
@@ -6260,7 +6266,7 @@ snapshots:
 
   vary@1.1.2: {}
 
-  vite@8.4.2(esbuild@0.28.2)(tsx@4.23.16):
+  vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -6268,15 +6274,16 @@ snapshots:
       rolldown: 1.4.0
       tinyglobby: 0.2.17
     optionalDependencies:
+      '@types/node': 20.19.43
       esbuild: 0.28.2
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
       tsx: 4.23.16
 
-  vitest@5.1.2(vite@8.4.2(esbuild@0.28.2)(tsx@4.23.16)):
+  vitest@5.1.2(@types/node@20.19.43)(vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.2(vite@8.4.2(esbuild@0.28.2)(tsx@4.23.16))
+      '@vitest/mocker': 5.1.2(vite@8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -6287,8 +6294,10 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.5.1
       tinyglobby: 0.2.17
-      vite: 8.4.2(esbuild@0.28.2)(tsx@4.23.16)
+      vite: 8.4.2(@types/node@20.19.43)(esbuild@0.28.2)(tsx@4.23.16)
       why-is-node-running: 3.2.1
+    optionalDependencies:
+      '@types/node': 20.19.43
     transitivePeerDependencies:
       - msw
 
