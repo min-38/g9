@@ -28,6 +28,30 @@ export function getSurfaceHeight(hm: Heightmap, x: number, z: number): number {
   return h;
 }
 
+/**
+ * (x, y, z)에서 단위 방향 (dx, dy, dz)로 maxDist까지 갈 때 지형·구조물 표면에 margin보다 가까워지기 전 거리.
+ * 카메라가 벽·지형 속으로 들어가지 않게 캐릭터 쪽으로 당길 때 씀. 0.1m 간격으로 표본 조사.
+ */
+export function clearDistance(
+  hm: Heightmap,
+  x: number,
+  y: number,
+  z: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  maxDist: number,
+  margin: number,
+): number {
+  const stepLen = 0.1;
+  for (let d = stepLen; d <= maxDist; d += stepLen) {
+    if (y + dy * d < getSurfaceHeight(hm, x + dx * d, z + dz * d) + margin) {
+      return Math.max(0, d - stepLen);
+    }
+  }
+  return maxDist;
+}
+
 /** 표면 법선(단위 벡터, y가 위). 구조물 포함. 미끄러짐 판단용 */
 export function getSurfaceNormal(
   hm: Heightmap,
