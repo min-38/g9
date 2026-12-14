@@ -1,0 +1,148 @@
+"use client";
+
+import { useEffect, useRef, type RefObject } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
+import { Vector3 } from "three";
+import {
+  cameraSettings as C,
+  clearDistance,
+  getSurfaceHeight,
+  physics,
+} from "@g9/shared";
+import { useHeightmap } from "../terrain/useHeightmap";
+import { isTyping } from "../player/useMoveInput";
+
+const DEG = Math.PI / 180;
+/** 마우스 회전 감도 (라디안/px) */
+const ROTATE_SPEED = 0.005;
+/** 휠 줌 감도 (배율/px) */
+const ZOOM_SPEED = 0.001;
+/** 부드럽게 따라가는 빠르기 (/s). 클수록 빨리 붙음 */
+const FOLLOW_RATE = 12;
+
+const goalTarget = new Vector3();
+const smooth = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
+
+/**
+ * 캐릭터 뒤쪽 위에서 따라가는 3인칭 자유 시점.
+ * 오른쪽 드래그 회전(포인터 락 없음, 왼쪽 클릭은 비워 둠), 휠 줌, 고도에 따라 거리 증가, 가리면 당김.
+ */
+export default function ThirdPersonCamera({
+  followRef,
+}: {
+  followRef: RefObject<Vector3>;
+}) {
+  const hm = useHeightmap();
+  const camera = useThree((s) => s.camera);
+  const dom = useThree((s) => s.gl.domElement);
+
+  // 목표값(입력이 바꿈)과 화면에 쓰는 값(목표로 부드럽게 다가감)
+  const goal = useRef({
+    yaw: 0,
+    pitch: C.PITCH_DEFAULT_DEG * DEG,
+    zoom: C.DISTANCE,
+  });
+  const view = useRef({
+    yaw: 0,
+    pitch: C.PITCH_DEFAULT_DEG * DEG,
+    distance: C.DISTANCE,
+  });
+  const target = useRef(new Vector3());
+  const started = useRef(false);
+
+  useEffect(() => {
+    let dragging = false;
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 2 || isTyping()) return;
+      dragging = true;
+      dom.setPointerCapture(e.pointerId);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!dragging) return;
+      const g = goal.current;
+      g.yaw -= e.movementX * ROTATE_SPEED;
+      g.pitch = Math.min(
+        C.PITCH_MAX_DEG * DEG,
+        Math.max(C.PITCH_MIN_DEG * DEG, g.pitch + e.movementY * ROTATE_SPEED),
+      );
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.button !== 2) return;
+      dragging = false;
+      if (dom.hasPointerCapture(e.pointerId))
+        dom.releasePointerCapture(e.pointerId);
+    };
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      if (isTyping()) return;
+      const g = goal.current;
+      g.zoom = Math.min(
+        C.DISTANCE_MAX,
+        Math.max(C.DISTANCE_MIN, g.zoom * Math.exp(e.deltaY * ZOOM_SPEED)),
+      );
+    };
+    const noMenu = (e: Event) => e.preventDefault(); // 오른쪽 드래그용
+    dom.addEventListener("pointerdown", onDown);
+    dom.addEventListener("pointermove", onMove);
+    dom.addEventListener("pointerup", onUp);
+    dom.addEventListener("wheel", onWheel, { passive: false });
+    dom.addEventListener("contextmenu", noMenu);
+    return () => {
+      dom.removeEventListener("pointerdown", onDown);
+      dom.removeEventListener("pointermove", onMove);
+      dom.removeEventListener("pointerup", onUp);
+      dom.removeEventListener("wheel", onWheel);
+      dom.removeEventListener("contextmenu", noMenu);
+    };
+  }, [dom]);
+
+  useFrame((_, delta) => {
+    const f = followRef.current;
+    const g = goal.current;
+    const v = view.current;
+    const k = started.current ? smooth(FOLLOW_RATE, delta) : 1;
+    started.current = true;
+
+    target.current.lerp(goalTarget.set(f.x, f.y + C.TARGET_HEIGHT, f.z), k);
+    const t = target.current;
+    // 각도는 짧은 쪽으로 보간
+    v.yaw += Math.atan2(Math.sin(g.yaw - v.yaw), Math.cos(g.yaw - v.yaw)) * k;
+    v.pitch += (g.pitch - v.pitch) * k;
+
+    // 고도가 높을수록 멀리: 지면 + ALTITUDE_CAP에서 +ALTITUDE_EXTRA_MAX
+    const altitude = Math.max(0, f.y - getSurfaceHeight(hm, f.x, f.z));
+    const want =
+      g.zoom +
+      C.ALTITUDE_EXTRA_MAX * Math.min(1, altitude / physics.ALTITUDE_CAP);
+
+    // 카메라 방향(캐릭터에서 카메라 쪽 단위 벡터)
+    const cp = Math.cos(v.pitch);
+    const dx = cp * Math.sin(v.yaw);
+    const dy = Math.sin(v.pitch);
+    const dz = cp * Math.cos(v.yaw);
+
+    // 가리면 바로 당기고, 풀리면 부드럽게 물러남
+    const free = clearDistance(
+      hm,
+      t.x,
+      t.y,
+      t.z,
+      dx,
+      dy,
+      dz,
+      want,
+      C.SURFACE_MARGIN,
+    );
+    v.distance =
+      free < v.distance ? free : v.distance + (free - v.distance) * k;
+
+    camera.position.set(
+      t.x + dx * v.distance,
+      t.y + dy * v.distance,
+      t.z + dz * v.distance,
+    );
+    camera.lookAt(t);
+  });
+
+  return null;
+}
