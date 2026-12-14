@@ -28,6 +28,21 @@ export function getSurfaceHeight(hm: Heightmap, x: number, z: number): number {
   return h;
 }
 
+/** 표면 법선(단위 벡터, y가 위). 구조물 포함. 미끄러짐 판단용 */
+export function getSurfaceNormal(
+  hm: Heightmap,
+  x: number,
+  z: number,
+): [number, number, number] {
+  const d = 0.1;
+  const dx =
+    (getSurfaceHeight(hm, x + d, z) - getSurfaceHeight(hm, x - d, z)) / (2 * d);
+  const dz =
+    (getSurfaceHeight(hm, x, z + d) - getSurfaceHeight(hm, x, z - d)) / (2 * d);
+  const len = Math.hypot(dx, 1, dz);
+  return [-dx / len, 1 / len, -dz / len];
+}
+
 /**
  * 발 높이 footY에서 (fromX, fromZ) → (toX, toZ)로 갈 수 있는지.
  * 오르막이 MAX_SLOPE_DEG보다 가파르면 막힘: 돔 옆면·박스 벽이 벽이 되고, 위에서는 설 수 있다.

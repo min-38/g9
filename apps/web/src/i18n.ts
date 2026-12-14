@@ -2,8 +2,16 @@
 // 기본 언어는 영어.
 // shortcut: 언어 고르기 없이 en 고정, 다국어 범위가 정해지면(docs/README.md '아직 정하지 않은 것') 언어 선택 추가
 const messages = {
-  ko: { title: "g9", enter: "들어가기" },
-  en: { title: "g9", enter: "Enter" },
+  ko: {
+    title: "g9",
+    enter: "들어가기",
+    boundaryWarning: "신호가 약해요. 기지 쪽으로 돌아가세요",
+  },
+  en: {
+    title: "g9",
+    enter: "Enter",
+    boundaryWarning: "The signal is weak. Head back toward the base.",
+  },
 } as const;
 
 export type Locale = keyof typeof messages;
