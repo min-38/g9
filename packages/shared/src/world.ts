@@ -97,7 +97,57 @@ export type Structure =
       maxZ: number;
       height: number;
     }
-  | { kind: "cylinder"; x: number; z: number; radius: number; height: number };
+  | { kind: "cylinder"; x: number; z: number; radius: number; height: number }
+  | {
+      /** 실내 소품. 원점 중심 상자를 rotationY만큼 돌린 것. 디딤 높이 없이 막힘 */
+      kind: "prop";
+      x: number;
+      y: number;
+      z: number;
+      rotationY: number;
+      halfX: number;
+      halfZ: number;
+      height: number;
+      arc?: PropArc;
+    };
+
+/** 곡선 소품의 고리 조각 모양(소품 로컬 좌표). 중심 (0, cz)에서 inner~outer 반지름, z ≤ maxZ 부분만 */
+export interface PropArc {
+  cz: number;
+  inner: number;
+  outer: number;
+  maxZ: number;
+}
+
+/**
+ * 소품 충돌 크기(모델 경계 상자, m). public/models/prop_*.glb에서 잰 값.
+ * 없는 소품(러그)은 충돌 없이 밟고 지나감
+ */
+export const PROP_SIZES: Record<
+  string,
+  { width: number; depth: number; height: number; arc?: PropArc }
+> = {
+  prop_hub_bench: { width: 1.62, depth: 0.6, height: 0.42 },
+  prop_hub_info_board: { width: 1.42, depth: 0.48, height: 1.35 },
+  prop_library_desk: { width: 1.08, depth: 0.66, height: 0.93 },
+  prop_library_bookshelf: { width: 0.76, depth: 0.34, height: 1.07 },
+  // 곡선 소파: 등받이 바깥 반지름 2.55, 좌석 앞 끝 1.85, 중심은 앞쪽(로컬 z 1.5) 테이블 자리
+  prop_lounge_sofa: {
+    width: 4.86,
+    depth: 2.06,
+    height: 0.79,
+    arc: { cz: 1.5, inner: 1.85, outer: 2.55, maxZ: 1.03 },
+  },
+  prop_lounge_table: {
+    width: 1.42,
+    depth: 1.42,
+    height: 0.36,
+    arc: { cz: 0, inner: 0, outer: 0.71, maxZ: 0.71 }, // 원형
+  },
+  prop_lounge_plant: { width: 0.96, depth: 1.02, height: 1.17 },
+  prop_airlock_lockers: { width: 2.34, depth: 0.44, height: 1.5 },
+  prop_airlock_bench: { width: 2.26, depth: 0.38, height: 0.46 },
+};
 
 /** 기지 껍데기 충돌 두께 (m). 모델 벽·지붕 두께 약 0.2~0.23m */
 export const WALL_THICKNESS = 0.2;

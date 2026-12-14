@@ -1,6 +1,9 @@
 import { physics } from "./physics";
 import { getGroundHeight, type Heightmap } from "./terrain";
+import { PROP_STRUCTURES } from "./props";
 import { DOOR_SIZE, STRUCTURES, WALL_THICKNESS, type Structure } from "./world";
+
+const SOLIDS = [...STRUCTURES, ...PROP_STRUCTURES];
 
 /** 한 기둥(x, z)에서 막힌 높이 구간 [아래, 위] */
 type Span = [number, number];
@@ -75,11 +78,26 @@ function spansAt(s: Structure, x: number, z: number): Span[] {
       return (x - s.x) ** 2 + (z - s.z) ** 2 <= s.radius ** 2
         ? [[-Infinity, s.height]]
         : [];
+    case "prop": {
+      // 월드 → 소품 로컬 (three.js rotation.y의 역회전)
+      const dx = x - s.x;
+      const dz = z - s.z;
+      const c = Math.cos(s.rotationY);
+      const n = Math.sin(s.rotationY);
+      const lx = dx * c - dz * n;
+      const lz = dx * n + dz * c;
+      if (Math.abs(lx) > s.halfX || Math.abs(lz) > s.halfZ) return [];
+      if (s.arc) {
+        const r = Math.hypot(lx, lz - s.arc.cz);
+        if (r < s.arc.inner || r > s.arc.outer || lz > s.arc.maxZ) return [];
+      }
+      return [[-Infinity, s.y + s.height]];
+    }
   }
 }
 
 function allSpans(x: number, z: number): Span[] {
-  return STRUCTURES.flatMap((s) => spansAt(s, x, z));
+  return SOLIDS.flatMap((s) => spansAt(s, x, z));
 }
 
 /**
@@ -174,9 +192,12 @@ export function canMoveTo(
   const tan = Math.tan((physics.MAX_SLOPE_DEG * Math.PI) / 180);
   if (getGroundHeight(hm, toX, toZ) - footY > run * tan) return false;
   const solid = (px: number, pz: number, dist: number) => {
-    const climb = footY + dist * tan;
-    for (const [b, t] of allSpans(px, pz))
-      if (t > climb && b < footY + physics.BODY_HEIGHT) return true;
+    for (const s of SOLIDS) {
+      // 소품은 경사가 아니라 턱이라 몸 둘레에서 디딤 여유를 주지 않음
+      const climb = footY + (s.kind === "prop" ? run : dist) * tan;
+      for (const [b, t] of spansAt(s, px, pz))
+        if (t > climb && b < footY + physics.BODY_HEIGHT) return true;
+    }
     return false;
   };
   if (solid(toX, toZ, run)) return false;

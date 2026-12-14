@@ -18,6 +18,7 @@
 - 재질 이름: `suit_main`, `suit_accent`, `visor`, `glove`, `jetpack`, `window_glass`
 - 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `dance_02`, `num_1`~`num_10`
 - 기지 모듈: 원점 바닥 중심, 내부 포함, 통로 연결 구멍 폭·높이 2.5m를 평면도 위치에 정확히
+- 열람실은 북·동·남을 잇는 곡면 통창을 두고, 다섯 책상의 착석 시야를 확보함
 - 용량(압축 후): 캐릭터 1MB, 모듈·클럽 각 2MB 이하
 - 모든 방향에서 보이게(뒷면·윗면 생략 금지), 로고·글자 없음
 - 지형 높이맵: `public/terrain/moon_heightmap.png` + 같은 값의 `.bin`(raw Uint16) + `.json`. 형식은 `docs/tech/assets.md`
