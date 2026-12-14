@@ -23,7 +23,7 @@
 
 ## 완료 기준
 
-- [ ] `pnpm dev`로 웹이 뜨고 `/play`에서 검은 화면 + 테스트용 바닥 평면이 보임
-- [ ] `packages/shared` 상수를 `apps/web`에서 import해서 씀
-- [ ] `pnpm build`와 `pnpm lint` 통과
-- [ ] 디버그 패널이 개발 모드에서만 보임
+- [x] `pnpm dev`로 웹이 뜨고 `/play`에서 검은 화면 + 테스트용 바닥 평면이 보임
+- [x] `packages/shared` 상수를 `apps/web`에서 import해서 씀
+- [x] `pnpm build`와 `pnpm lint` 통과
+- [x] 디버그 패널이 개발 모드에서만 보임

@@ -2,6 +2,7 @@
 
 import { use, useMemo, type ReactNode } from "react";
 import type { Mesh } from "three";
+import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { loadModel } from "./loadModel";
 import { Placeholder } from "./Placeholder";
 
@@ -16,7 +17,8 @@ export function Model({ name, position, rotationY = 0 }: Props): ReactNode {
   const scene = use(loadModel(name));
   const object = useMemo(() => {
     if (!scene) return null;
-    const copy = scene.clone();
+    // scene.clone()은 스킨 메시를 원본 뼈에 묶어 둬서 복제본이 움직이지 않음
+    const copy = clone(scene);
     copy.traverse((o) => {
       if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true;
     });
