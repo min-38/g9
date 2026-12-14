@@ -12,6 +12,7 @@ import {
 } from "./animation";
 import { physics } from "./physics";
 import { PROP_PLACEMENTS } from "./props";
+import library from "../../../assets/lunar_library_seats.json";
 import { PROP_SEATS } from "./world";
 
 export interface Seat {
@@ -28,9 +29,11 @@ export interface Seat {
   standZ: number;
   /** 열람실 책상 의자: 공부 자세 */
   study: boolean;
+  /** 앉기 탐색에 원점 말고도 쓰는 진입점(열람실 의자 옆·뒤). 가구 충돌 때문에 원점 가까이 못 가는 자리 */
+  entry?: { x: number; z: number };
 }
 
-export const SEATS: Seat[] = PROP_PLACEMENTS.flatMap((p, i) =>
+const PROP_SEAT_LIST: Seat[] = PROP_PLACEMENTS.flatMap((p, i) =>
   (PROP_SEATS[p.model] ?? []).map((s, n) => {
     // 소품 로컬 → 월드 (three.js rotation.y)
     const c = Math.cos(p.rotationY);
@@ -55,7 +58,25 @@ export const SEATS: Seat[] = PROP_PLACEMENTS.flatMap((p, i) =>
 );
 
 /**
- * 발 위치 (x, y, z)에서 SIT_RANGE 안의 가장 가까운 빈 자리. 없으면 null.
+ * 열람실 11자리(창가 5, 공용 테이블 6). Codex가 lunar_library.blend에서 잰 공부 자세 원점·방향과 일어설 곳.
+ * 앞으로 일어서면 책상·테이블 안이라 의자 옆·뒤 stand 좌표를 일어설 곳이자 진입점으로 씀
+ */
+const LIBRARY_SEATS: Seat[] = library.places.map((p) => ({
+  id: `library:${p.id}`,
+  x: p.avatar.x,
+  y: p.avatar.y,
+  z: p.avatar.z,
+  rotationY: p.avatar.rotationY,
+  standX: p.stand.x,
+  standZ: p.stand.z,
+  study: p.pose === "sit_study",
+  entry: { x: p.stand.x, z: p.stand.z },
+}));
+
+export const SEATS: Seat[] = [...PROP_SEAT_LIST, ...LIBRARY_SEATS];
+
+/**
+ * 발 위치 (x, y, z)에서 SIT_RANGE 안의 가장 가까운 빈 자리(원점이나 진입점까지 거리). 없으면 null.
  * 발이 좌면보다 높으면(벤치 위·지붕 위) 앉지 않음
  */
 export function nearestSeat(
@@ -68,7 +89,8 @@ export function nearestSeat(
   let bestD = physics.SIT_RANGE;
   for (const s of SEATS) {
     if (taken.has(s.id) || Math.abs(y - s.y) > SIT_HIP_HEIGHT) continue;
-    const d = Math.hypot(x - s.x, z - s.z);
+    let d = Math.hypot(x - s.x, z - s.z);
+    if (s.entry) d = Math.min(d, Math.hypot(x - s.entry.x, z - s.entry.z));
     if (d <= bestD) {
       best = s;
       bestD = d;

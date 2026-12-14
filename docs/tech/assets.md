@@ -22,13 +22,18 @@
 | --- | --- |
 | `public/models/astronaut.glb` | 캐릭터 |
 | `public/models/base_hub.glb` | 허브 돔 |
-| `public/models/base_library.glb` | 북·동·남 곡면 통창이 있는 열람실 돔 |
+| `public/models/base_library.glb` | 북·동·남 곡면 통창이 있는 열람실 돔. 외경 10, 높이 4.5, 서쪽 출입구 2.5 x 2.5 |
+| `public/models/prop_library_desk.glb` | 창가 1인 책상. 1.08 x 0.66, 상판 0.6605, 뒤 턱 포함 0.6815 |
+| `public/models/prop_library_shared_table.glb` | 6인 공용 테이블. 2.30 x 0.90, 상판 0.6605 |
+| `public/models/prop_library_chair.glb` | 열람실 의자. 폭 0.50, 깊이 0.41, 등받이 포함 0.729, 로컬 +Z 정면, 좌면 0.415, 좌면 앞 z 0.13 |
 | `public/models/base_lounge.glb` | 라운지 돔 |
 | `public/models/base_airlock.glb` | 에어록 |
 | `public/models/base_corridor_4m.glb`, `base_corridor_3m.glb` | 통로 |
 | `public/models/club_outdoor.glb` | 실내 클럽. 배치 코드에서 쓰는 에셋 키를 유지함 |
 | `public/models/landing_pad.glb`, `lander.glb` | 착륙장, 착륙선 |
-| `public/models/prop_*.glb` | 소품(책상, 소파, 탐사선 등) |
+| `public/models/prop_*.glb` | 그 밖의 소품(소파, 탐사선 등) |
+| `assets/lunar_base_prop_placements.json` | 실내 소품 배치(모델, 방, 위치, rotationY). 코드가 그대로 읽어 그림·충돌에 씀 |
+| `assets/lunar_library_seats.json` | 열람실 11자리의 공부 자세 원점·방향(`avatar`)과 일어설 곳(`stand`). 원본 `assets/lunar_library.blend` |
 | `public/terrain/moon_heightmap.png` | 400 x 400m 높이맵(16bit 회색조), 높이 범위는 파일 옆 json에 기록. 원본·미리보기용 |
 | `public/terrain/moon_heightmap.bin` | PNG와 같은 값의 raw Uint16(little-endian). 코드는 이 파일을 읽음(브라우저는 PNG를 8bit로 디코딩해 정밀도가 깨짐) |
 | `public/terrain/moon_heightmap.json` | `{ sizeM: 400, minH, maxH }` |
@@ -59,7 +64,7 @@
 - `sit_down`과 `stand_up`은 각 0.8초 동안 한 번 재생. `sit`과 `sit_study`는 반복 재생.
 - `sit_down` 끝, `sit`과 `sit_study`의 처음과 끝, `stand_up` 시작은 같은 자세. `stand_up` 끝은 `idle` 시작 자세.
 - 착석 클립의 원점은 서 있을 때 발 사이 바닥. 기본 자세의 엉덩이 접촉 높이는 원점에서 약 0.415m.
-- 공부 자세는 `prop_library_desk.glb`의 상판(소품 원점 기준 높이 0.6605m)에 맞춤. 캐릭터 원점은 책상 중심에서 책상 정면 쪽으로 0.50m 떨어진 바닥에 두고, 책상을 바라보게 배치해 검수함.
+- 공부 자세는 `prop_library_desk.glb`의 상판(소품 원점 기준 높이 0.6605m)에 맞춤. 캐릭터 원점은 책상 중심에서 책상 정면 쪽으로 0.50m 떨어진 바닥에 두고, 책상을 바라보게 배치해 검수함. 실제 열람실 자리는 `assets/lunar_library_seats.json`의 `avatar` 좌표를 씀.
 
 ## 용량 (압축 후)
 

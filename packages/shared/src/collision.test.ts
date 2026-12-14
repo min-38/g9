@@ -13,6 +13,9 @@ import {
   type MoveInput,
   type PlayerState,
 } from "./movement";
+import { cameraSettings, physics } from "./physics";
+import { SEATS } from "./seats";
+import type { Heightmap } from "./terrain";
 
 // 충돌 검사는 땅에 붙어 걷는 기준(뛰듯 걷기 비행 중 높이로 흔들리지 않게)
 const HOP = physics.WALK_HOP_PHYSICS;
@@ -22,8 +25,6 @@ beforeAll(() => {
 afterAll(() => {
   physics.WALK_HOP_PHYSICS = HOP;
 });
-import { physics } from "./physics";
-import type { Heightmap } from "./terrain";
 
 // 평평한 지형(높이 0)만 두고 구조물만 본다
 const flat: Heightmap = {
@@ -71,7 +72,7 @@ describe("돔 지붕 높이(위에서 볼 때)", () => {
   });
 
   test("열람실·라운지 중심 4.5m, 에어록 3m, 통로 2.5m", () => {
-    expect(getSurfaceHeight(flat, 14, 0)).toBeCloseTo(4.5);
+    expect(getSurfaceHeight(flat, 15, 0)).toBeCloseTo(4.5);
     expect(getSurfaceHeight(flat, -14, 0)).toBeCloseTo(4.5);
     expect(getSurfaceHeight(flat, 0, 11)).toBe(3);
     expect(getSurfaceHeight(flat, 8, 0)).toBe(2.5);
@@ -93,7 +94,7 @@ describe("남쪽 해치에서 열람실·라운지까지 걸어감", () => {
       [0, 11], // 에어록
       [0, 7.5], // 통로
       [0, 0], // 허브
-      [14, 0], // 열람실
+      [12.4, 0], // 열람실 입구 안쪽 (가운데는 공용 테이블)
       [0, 0],
       [-12.8, 0], // 라운지 (중앙은 테이블)
     ]) {
@@ -116,8 +117,8 @@ describe("기지 외벽을 뚫지 못함", () => {
     {
       name: "동쪽에서 열람실로",
       from: [40, 0],
-      to: [14, 0],
-      stop: (x: number) => x > 18,
+      to: [15, 0],
+      stop: (x: number) => x > 20,
     },
     {
       name: "서쪽에서 라운지로",
@@ -157,10 +158,10 @@ describe("기지 외벽을 뚫지 못함", () => {
       stop: (x: number, z: number) => z > -5.8,
     },
     {
-      name: "열람실에서 동쪽 벽으로",
-      from: [14, 0],
-      to: [20, 0],
-      stop: (x: number) => x < 17.8,
+      name: "열람실에서 남쪽 벽으로",
+      from: [11.5, 0],
+      to: [11.5, 10],
+      stop: (x: number, z: number) => z < 3.6,
     },
     {
       name: "라운지에서 서쪽 벽으로",
@@ -239,7 +240,7 @@ describe("천장에 머리가 닿음", () => {
 describe("지붕 위에 설 수 있음", () => {
   test.each([
     { name: "허브", x: 0.5, z: 0.5, y: 5.9 },
-    { name: "열람실", x: 14, z: 0, y: 4.5 },
+    { name: "열람실", x: 15, z: 0, y: 4.5 },
     { name: "라운지", x: -14, z: 0, y: 4.5 },
     { name: "에어록", x: 0, z: 11, y: 3 },
     { name: "열람실 통로", x: 8, z: 0, y: 2.5 },
@@ -325,6 +326,28 @@ describe("통로와 돔 사이 지붕에 틈이 없음", () => {
 });
 
 describe("clearDistance", () => {
+  test("가구는 무시함: 모든 자리에서 앉아 어느 쪽으로 돌려도 머리 속으로 당겨지지 않음", () => {
+    const C = cameraSettings;
+    for (const s of SEATS)
+      for (const pd of [C.PITCH_MIN_DEG, 0, C.PITCH_DEFAULT_DEG])
+        for (let yd = 0; yd < 360; yd += 30) {
+          const p = (pd * Math.PI) / 180;
+          const y = (yd * Math.PI) / 180;
+          const d = clearDistance(
+            flat,
+            s.x,
+            s.y + C.TARGET_HEIGHT,
+            s.z,
+            Math.cos(p) * Math.sin(y),
+            Math.sin(p),
+            Math.cos(p) * Math.cos(y),
+            C.DISTANCE,
+            C.SURFACE_MARGIN,
+          );
+          expect(d, `${s.id} ${pd}/${yd}`).toBeGreaterThan(0.5);
+        }
+  });
+
   test("막힌 것이 없으면 maxDist", () => {
     expect(clearDistance(flat, 100, 2, 50, 0, 0, 1, 10, 0.3)).toBe(10);
   });

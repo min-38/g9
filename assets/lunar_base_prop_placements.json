@@ -1,21 +1,234 @@
 [
-  {"model": "prop_hub_bench", "room": "hub", "x": 4.15121, "y": 0.03, "z": -2.16098, "rotationY": -1.0908308},
-  {"model": "prop_hub_bench", "room": "hub", "x": -4.15121, "y": 0.03, "z": -2.16098, "rotationY": 1.0908308},
-  {"model": "prop_hub_bench", "room": "hub", "x": -4.15121, "y": 0.03, "z": 2.16098, "rotationY": 2.0507619},
-  {"model": "prop_hub_bench", "room": "hub", "x": 4.15121, "y": 0.03, "z": 2.16098, "rotationY": -2.0507619},
-  {"model": "prop_hub_rug", "room": "hub", "x": 0.0, "y": 0.03, "z": -0.0, "rotationY": 0.0},
-  {"model": "prop_hub_info_board", "room": "hub", "x": 2.87, "y": 0.03, "z": 4.38, "rotationY": -2.5615348},
-  {"model": "prop_library_desk", "room": "library", "x": 15.2, "y": 0.03, "z": -2.26, "rotationY": -0.4881182},
-  {"model": "prop_library_desk", "room": "library", "x": 16.28, "y": 0.03, "z": -1.1, "rotationY": -1.1212821},
-  {"model": "prop_library_desk", "room": "library", "x": 16.55, "y": 0.03, "z": 0.4, "rotationY": -1.7263912},
-  {"model": "prop_library_desk", "room": "library", "x": 15.82, "y": 0.03, "z": 1.83, "rotationY": -2.3589342},
-  {"model": "prop_library_desk", "room": "library", "x": 14.43, "y": 0.03, "z": 2.53, "rotationY": -2.9732409},
-  {"model": "prop_library_bookshelf", "room": "library", "x": 11.34, "y": 0.03, "z": 2.22, "rotationY": 2.2662737},
-  {"model": "prop_library_bookshelf", "room": "library", "x": 11.34, "y": 0.03, "z": -2.22, "rotationY": 0.875319},
-  {"model": "prop_lounge_sofa", "room": "lounge", "x": -15.76, "y": 0.03, "z": -0.0, "rotationY": 1.5707963},
-  {"model": "prop_lounge_table", "room": "lounge", "x": -14.3, "y": 0.03, "z": -0.0, "rotationY": 0.0},
-  {"model": "prop_lounge_plant", "room": "lounge", "x": -11.89, "y": 0.03, "z": -2.1, "rotationY": 0.77},
-  {"model": "prop_lounge_plant", "room": "lounge", "x": -11.89, "y": 0.03, "z": 2.1, "rotationY": -1.86},
-  {"model": "prop_airlock_lockers", "room": "airlock", "x": -1.527, "y": 0.035, "z": 11.02, "rotationY": 1.5707963},
-  {"model": "prop_airlock_bench", "room": "airlock", "x": 1.48, "y": 0.035, "z": 11.02, "rotationY": -1.5707963}
+  {
+    "model": "prop_hub_bench",
+    "room": "hub",
+    "x": 4.15121,
+    "y": 0.03,
+    "z": -2.16098,
+    "rotationY": -1.0908308
+  },
+  {
+    "model": "prop_hub_bench",
+    "room": "hub",
+    "x": -4.15121,
+    "y": 0.03,
+    "z": -2.16098,
+    "rotationY": 1.0908308
+  },
+  {
+    "model": "prop_hub_bench",
+    "room": "hub",
+    "x": -4.15121,
+    "y": 0.03,
+    "z": 2.16098,
+    "rotationY": 2.0507619
+  },
+  {
+    "model": "prop_hub_bench",
+    "room": "hub",
+    "x": 4.15121,
+    "y": 0.03,
+    "z": 2.16098,
+    "rotationY": -2.0507619
+  },
+  {
+    "model": "prop_hub_rug",
+    "room": "hub",
+    "x": 0,
+    "y": 0.03,
+    "z": 0,
+    "rotationY": 0
+  },
+  {
+    "model": "prop_hub_info_board",
+    "room": "hub",
+    "x": 2.87,
+    "y": 0.03,
+    "z": 4.38,
+    "rotationY": -2.5615348
+  },
+  {
+    "model": "prop_library_desk",
+    "room": "library",
+    "x": 16.668965,
+    "y": 0.03,
+    "z": -3.143217,
+    "rotationY": -0.4881182
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 16.351475,
+    "y": 0.03,
+    "z": -2.545279,
+    "rotationY": 2.65347457
+  },
+  {
+    "model": "prop_library_desk",
+    "room": "library",
+    "x": 18.180658,
+    "y": 0.03,
+    "z": -1.534528,
+    "rotationY": -1.1212821
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 17.570913,
+    "y": 0.03,
+    "z": -1.240352,
+    "rotationY": 2.02031064
+  },
+  {
+    "model": "prop_library_desk",
+    "room": "library",
+    "x": 18.53792,
+    "y": 0.03,
+    "z": 0.554968,
+    "rotationY": -1.7263912
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 17.869098,
+    "y": 0.03,
+    "z": 0.450055,
+    "rotationY": 1.41520143
+  },
+  {
+    "model": "prop_library_desk",
+    "room": "library",
+    "x": 17.525167,
+    "y": 0.03,
+    "z": 2.539041,
+    "rotationY": -2.35893416
+  },
+  {
+    "model": "prop_lounge_sofa",
+    "room": "lounge",
+    "x": -15.76,
+    "y": 0.03,
+    "z": 0,
+    "rotationY": 1.5707963
+  },
+  {
+    "model": "prop_lounge_table",
+    "room": "lounge",
+    "x": -14.3,
+    "y": 0.03,
+    "z": 0,
+    "rotationY": 0
+  },
+  {
+    "model": "prop_lounge_plant",
+    "room": "lounge",
+    "x": -11.89,
+    "y": 0.03,
+    "z": -2.1,
+    "rotationY": 0.77
+  },
+  {
+    "model": "prop_lounge_plant",
+    "room": "lounge",
+    "x": -11.89,
+    "y": 0.03,
+    "z": 2.1,
+    "rotationY": -1.86
+  },
+  {
+    "model": "prop_airlock_lockers",
+    "room": "airlock",
+    "x": -1.527,
+    "y": 0.035,
+    "z": 11.02,
+    "rotationY": 1.5707963
+  },
+  {
+    "model": "prop_airlock_bench",
+    "room": "airlock",
+    "x": 1.48,
+    "y": 0.035,
+    "z": 11.02,
+    "rotationY": -1.5707963
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 17.047769,
+    "y": 0.03,
+    "z": 2.05902,
+    "rotationY": 0.78265846
+  },
+  {
+    "model": "prop_library_desk",
+    "room": "library",
+    "x": 15.597558,
+    "y": 0.03,
+    "z": 3.515862,
+    "rotationY": -2.97324085
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 15.484121,
+    "y": 0.03,
+    "z": 2.848434,
+    "rotationY": 0.16835175
+  },
+  {
+    "model": "prop_library_shared_table",
+    "room": "library",
+    "x": 14.4,
+    "y": 0.03,
+    "z": 0,
+    "rotationY": 1.57079637
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 13.603,
+    "y": 0.03,
+    "z": 0.766667,
+    "rotationY": 1.57079637
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 13.603,
+    "y": 0.03,
+    "z": 0,
+    "rotationY": 1.57079637
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 13.603,
+    "y": 0.03,
+    "z": -0.766667,
+    "rotationY": 1.57079637
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 15.197,
+    "y": 0.03,
+    "z": 0.766667,
+    "rotationY": -1.57079637
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 15.197,
+    "y": 0.03,
+    "z": 0,
+    "rotationY": -1.57079637
+  },
+  {
+    "model": "prop_library_chair",
+    "room": "library",
+    "x": 15.197,
+    "y": 0.03,
+    "z": -0.766667,
+    "rotationY": -1.57079637
+  }
 ]
