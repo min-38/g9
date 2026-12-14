@@ -16,7 +16,7 @@
 - 크기·회전 적용(Apply Transform) 후 `.glb`로 내보내기, `public/models/`에 규격 파일 이름 그대로
 - 캐릭터: 키 약 1.2m, 원점 발밑, +Z를 바라봄, 손가락 뼈 포함 리그
 - 재질 이름: `suit_main`, `suit_accent`, `visor`, `glove`, `jetpack`, `window_glass`
-- 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `num_1`~`num_10`
+- 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `dance_02`, `num_1`~`num_10`
 - 기지 모듈: 원점 바닥 중심, 내부 포함, 통로 연결 구멍 폭·높이 2.5m를 평면도 위치에 정확히
 - 용량(압축 후): 캐릭터 1MB, 모듈·클럽 각 2MB 이하
 - 모든 방향에서 보이게(뒷면·윗면 생략 금지), 로고·글자 없음

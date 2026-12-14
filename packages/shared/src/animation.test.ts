@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickAnim } from "./animation";
+import { ANIM_ONCE, gestureDuration, pickAnim } from "./animation";
 import type { PlayerState } from "./movement";
 
 const base: PlayerState = {
@@ -42,6 +42,17 @@ describe("pickAnim", () => {
     expect(pickAnim(at({ vx: 2 }), 0.3)).toBe("land");
   });
   it("착석이 가장 우선", () => {
-    expect(pickAnim(at({ vx: 2 }), 0.3, true)).toBe("sit");
+    expect(pickAnim(at({ vx: 2 }), 0.3, "wave", true)).toBe("sit");
+  });
+  it("지상 제스처는 착지·대기보다 우선, 공중이면 무시", () => {
+    expect(pickAnim(base, 0.3, "num_3")).toBe("num_3");
+    expect(pickAnim(at({ grounded: false }), 0, "num_3")).toBe("jump");
+  });
+  it("제스처 유지 시간: 기본 3초, 하이파이브 1회, 춤은 무한", () => {
+    expect(gestureDuration("num_10", 3)).toBe(3);
+    expect(gestureDuration("high_five", 1.2)).toBe(1.2);
+    expect(gestureDuration("dance_01", 2.4)).toBe(Infinity);
+    expect(gestureDuration("dance_02", 2.4)).toBe(Infinity);
+    expect(ANIM_ONCE.has("dance_02")).toBe(false);
   });
 });
