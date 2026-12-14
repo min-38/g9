@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ANIM_ONCE, gestureDuration, pickAnim } from "./animation";
+import {
+  ANIM_ONCE,
+  gestureDuration,
+  hopPeriod,
+  pickAnim,
+  walkHop,
+} from "./animation";
+import { physics } from "./physics";
 import type { PlayerState } from "./movement";
 
 const base: PlayerState = {
@@ -54,5 +61,25 @@ describe("pickAnim", () => {
     expect(gestureDuration("dance_01", 2.4)).toBe(Infinity);
     expect(gestureDuration("dance_02", 2.4)).toBe(Infinity);
     expect(ANIM_ONCE.has("dance_02")).toBe(false);
+  });
+});
+
+describe("walkHop", () => {
+  it("걸음 시작·끝은 땅, 가운데에서 WALK_HOP_HEIGHT", () => {
+    const T = hopPeriod();
+    expect(walkHop(0, physics.WALK_SPEED)).toBe(0);
+    expect(walkHop(T / 2, physics.WALK_SPEED)).toBeCloseTo(physics.WALK_HOP_HEIGHT);
+    expect(walkHop(T * 1.999, physics.WALK_SPEED)).toBeCloseTo(0, 2);
+  });
+
+  it("한 걸음은 달 중력 포물선 비행 시간", () => {
+    // 0.05m: 2·√(2·0.05/1.62) ≈ 0.5s
+    expect(hopPeriod()).toBeCloseTo(0.497, 2);
+  });
+
+  it("느리면 낮게, 멈추면 안 뜸", () => {
+    const T = hopPeriod();
+    expect(walkHop(T / 2, physics.WALK_SPEED / 2)).toBeCloseTo(physics.WALK_HOP_HEIGHT / 2);
+    expect(walkHop(T / 2, 0)).toBe(0);
   });
 });

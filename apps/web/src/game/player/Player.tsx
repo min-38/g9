@@ -26,6 +26,7 @@ import {
   nearestSeat,
   physics,
   pickAnim,
+  walkHop,
   sitAnim,
   sitPose,
   sitStep,
@@ -95,6 +96,8 @@ export default function Player({
   const landDuration =
     astronaut?.animations.find((c) => c.name === "land")?.duration ?? 0;
   const landLeft = useRef(0);
+  // 뛰듯 걷기 걸음 진행 시간 (s). 멈추면 0부터
+  const hopPhase = useRef(0);
   const gesture = useRef<{ name: GestureName; left: number } | null>(null);
   const anim = useRef<AnimRequest>({ name: "idle", seq: 0, once: false });
 
@@ -190,7 +193,12 @@ export default function Player({
     const x = p.x + (s.x - p.x) * a;
     const y = p.y + (s.y - p.y) * a;
     const z = p.z + (s.z - p.z) * a;
-    body.current?.position.set(x, y, z);
+    // 걸을 때 모델만 붕붕 뜸(물리 위치·카메라는 땅 기준)
+    const hSpeed = Math.hypot(s.vx, s.vz);
+    const walking = s.grounded && !sit.current && hSpeed > 0.05;
+    hopPhase.current = walking ? hopPhase.current + delta : 0;
+    const hop = walking ? walkHop(hopPhase.current, hSpeed) : 0;
+    body.current?.position.set(x, y + hop, z);
     followRef.current.set(x, y, z);
 
     // 앉기 중에는 자리 방향, 아니면 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전

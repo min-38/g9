@@ -31,6 +31,8 @@ export const physics = {
   FLOAT_BOB_AMPLITUDE: 0.1,
   /** 부유 흔들림 주기 (s) */
   FLOAT_BOB_PERIOD: 3,
+  /** 뛰듯 걷기 한 걸음에 뜨는 높이 (m, 시각 효과만). 아폴로 영상 기준 5~10cm 추정. 한 걸음 시간은 이 높이의 포물선 비행 시간 */
+  WALK_HOP_HEIGHT: 0.05,
   /** 지면 기준 최대 고도, 실외 (m) */
   ALTITUDE_CAP: 15,
   /** 캐릭터 키 (m). 천장·출입구 높이 판단. docs/tech/assets.md '좌표와 원점' */
