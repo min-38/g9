@@ -46,7 +46,7 @@ fix(render): 지형이 계단처럼 보이던 문제 수정 (G9-20)
 **규칙**
 
 - `type`은 영어 소문자, 제목은 한글로 쓴다
-- `area`는 작업의 첫 번째 기능 레이블에서 `area:`를 뗄 것 (`area:engine` → `engine`). 레이블은 [jira.md](jira.md)
+- `area`는 작업의 기능 레이블(하나)에서 `area:`를 뗄 것 (`area:engine` → `engine`). 레이블은 [jira.md](jira.md)
 - 작업 브랜치에만 커밋한다. 커밋마다 빌드가 되게 작게 나눈다
 
 | 유형 | 의미 |

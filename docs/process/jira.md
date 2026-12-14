@@ -7,7 +7,7 @@
 ## g9에서 다른 점
 
 - Jira 스페이스 키 `G9`, 칸반 + 백로그
-- 작업 영역 레이블은 공통 목록(BE·FE·DESIGN·PM·DOC) 대신 `design`, `3d`, `animation`, `frontend`, `backend`, `infra`, `qa`. 기능 레이블(`area:*`)은 공통 그대로
+- 작업 영역 레이블은 공통 목록(BE·FE·DESIGN·PM·DOC) 대신 `design`, `3d`, `animation`, `frontend`, `backend`, `infra`, `qa`. 기능 레이블(`area:*`)은 공통 목록에서 하나만 단다(Jira가 레이블을 알파벳순으로 정렬해서 '첫 번째'로 고를 수 없음)
 - 기획서 링크는 Confluence가 아니라 `docs/` 경로. 명세가 있는 작업은 `docs/specs/` 파일(작업 1개 = 파일 1개)
 
 ## 작업 키
@@ -37,7 +37,7 @@
 ## 필드
 
 1. **레이블: 작업 영역** (하나 이상): `design`, `3d`, `animation`, `frontend`, `backend`, `infra`, `qa`
-2. **레이블: 기능** (해당하는 것. 첫 번째가 커밋의 `area`가 된다)
+2. **레이블: 기능** (가장 맞는 것 하나. 커밋의 `area`가 된다)
    - `area:render`, `area:sound`, `area:ui`, `area:net`, `area:engine`, `area:infra`, `area:account`
 3. **우선순위**
    - `가장 높음` (P0) 지금 다른 작업을 막음
