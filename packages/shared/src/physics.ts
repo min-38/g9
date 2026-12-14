@@ -39,6 +39,15 @@ export const physics = {
   PUSH_RADIUS: 0.5,
   /** 이보다 가파르면 오르지 못하고 미끄러짐 (도). movement.md '물리 규칙', specs/mvp1-scene.md */
   MAX_SLOPE_DEG: 45,
+  /** 공중 두 번 탭으로 자동 착지하는 간격 (s). movement.md '조작' */
+  DOUBLE_TAP_WINDOW: 0.3,
+  /** 부유에서 수직 속도가 0으로 줄어드는 비율 (/s). 문서에 값 없음, 플레이 테스트로 조정 */
+  FLOAT_DAMPING: 4,
+  /** 경계(반지름 200m)에서 중심 쪽으로 밀어내는 속도 (m/s). 180m에서 0부터 늘어남. 문서에 값 없음, WALK_SPEED보다 커야 200m에 닿지 않음 */
+  BOUNDARY_PUSH_SPEED: 4,
 };
 
 export type Physics = typeof physics;
+
+/** 이동 계산 주기 (Hz). 클라이언트 예측과 서버 검증이 같은 간격으로 계산 */
+export const TICK_HZ = 60;
