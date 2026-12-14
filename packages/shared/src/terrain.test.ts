@@ -59,9 +59,15 @@ describe("오래된 탐사선 배치", () => {
     expect(dist - walked).toBeLessThan(1.5);
   });
 
-  test("착륙장 불빛 길(해치→착륙장 직선)에서 20m 넘게 떨어짐", () => {
-    expect(LANDING_PAD.x).toBe(AIRLOCK_HATCH.x);
-    expect(Math.abs(x - LANDING_PAD.x)).toBeGreaterThan(20);
+  test("착륙장 불빛 길(해치→착륙장 중심 선분)에서 20m 넘게 떨어짐", () => {
+    const ax = LANDING_PAD.x - AIRLOCK_HATCH.x;
+    const az = LANDING_PAD.z - AIRLOCK_HATCH.z;
+    const t = Math.min(
+      1,
+      Math.max(0, ((x - AIRLOCK_HATCH.x) * ax + (z - AIRLOCK_HATCH.z) * az) / (ax * ax + az * az)),
+    );
+    const d = Math.hypot(x - (AIRLOCK_HATCH.x + ax * t), z - (AIRLOCK_HATCH.z + az * t));
+    expect(d).toBeGreaterThan(20);
   });
 });
 

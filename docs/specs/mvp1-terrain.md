@@ -14,7 +14,7 @@
 - `scripts/gen-placeholder-heightmap.ts` → `public/terrain/moon_heightmap.png` + `moon_heightmap.bin` + `moon_heightmap.json`
 - 401 x 401 px, 1px = 1m, 16bit 회색조. json에 `{ sizeM: 400, minH, maxH }`. `.bin` 형식은 [assets.md](../tech/assets.md)
 - 내용: 완만한 기복 + 작은 크레이터 여러 개 + [world.md](../concept/world.md)의 큰 크레이터(-115, -45, 지름 56m, 깊이 8m)와 능선(-80, 120, +10m)
-- 평탄 구역: 기지 광장 반경 20m(0, 0), 클럽 반경 10m(70, 25), 착륙장 반경 6m(0, -115)는 높이 0으로 평평하게
+- 평탄 구역: 기지 광장 반경 20m(0, 0), 클럽 반경 10m(70, 25), 착륙장 반경 6m(-12, -36)는 높이 0으로 평평하게
 - 테두리: 중심에서 반지름 180~200m는 바깥으로 갈수록 높아지는 언덕(최대 +15m). 200m 밖 모서리는 +15m 유지
 
 **지형 렌더링**
