@@ -15,7 +15,7 @@ export const RIM_HEIGHT = 15;
 export const FLAT_ZONES = [
   { name: "base", x: 0, z: 0, radius: 20 },
   { name: "club", x: 70, z: -25, radius: 10 },
-  { name: "landing_pad", x: 0, z: 115, radius: 6 },
+  { name: "landing_pad", x: -12, z: 36, radius: 6 },
 ] as const;
 
 /** 큰 크레이터: 지름 56m, 깊이 8m */
@@ -37,10 +37,48 @@ export const CORRIDOR_SIZE = 2.5; // 폭·높이
  */
 export const CORRIDOR_OVERLAP = 1.5;
 export const CLUB = { x: 70, z: -25, radius: 7 };
-export const LANDING_PAD = { x: 0, z: 115, radius: 4 };
+/** 기지 남남서. 중심에서 에어록 외부 해치까지 약 26m */
+export const LANDING_PAD = { x: -12, z: 36, radius: 4 };
+/** 착륙장 상판 높이 (m). landing_pad.glb 상판 윗면 */
+export const LANDING_PAD_HEIGHT = 0.1;
+/**
+ * 착륙선 경계(m). lander.glb에서 잰 값: 동체·다리 반지름 1.9, 높이 3.87, 원점은 발 바닥.
+ * 계단이 로컬 +Z(끝 z 2.61)
+ */
+export const LANDER = { radius: 1.9, height: 3.87, stairEnd: 2.61 };
+/** 에어록 외부 해치(기지 정문) 가운데 */
+export const AIRLOCK_HATCH = { x: AIRLOCK.x, z: AIRLOCK.z + AIRLOCK.depth / 2 };
+/** 착륙선 rotationY: 계단(로컬 +Z)이 외부 해치를 향함. three.js에서 로컬 +Z는 (sin, cos)로 돔 */
+export const LANDER_ROTATION_Y = Math.atan2(
+  AIRLOCK_HATCH.x - LANDING_PAD.x,
+  AIRLOCK_HATCH.z - LANDING_PAD.z,
+);
+const STAIR_DIR = [
+  Math.sin(LANDER_ROTATION_Y),
+  Math.cos(LANDER_ROTATION_Y),
+] as const;
+/**
+ * 착륙선 계단 디딤판(착륙선 로컬). lander.glb Exit tread·Stair stringer에서 잰 값.
+ * front: 디딤판 바깥 끝 z, top: 윗면 높이. 디딤판마다 상자 하나라 디딤판 높이에 섬(난간은 충돌 없음)
+ */
+export const LANDER_STAIR = {
+  halfWidth: 0.55,
+  start: 1.6,
+  steps: [
+    { front: 2.61, top: 0.18 },
+    { front: 2.42, top: 0.36 },
+    { front: 2.23, top: 0.54 },
+    { front: 2.05, top: 0.73 },
+    { front: 1.86, top: 0.91 },
+  ],
+};
 
-/** 첫 접속 스폰: 착륙장 */
-export const SPAWN = { x: LANDING_PAD.x, z: LANDING_PAD.z } as const;
+/** 첫 접속 스폰: 착륙장 상판 위, 착륙선 계단 앞. 계단 끝에서 몸 반지름 0.4 + 여유만큼 띄움 */
+const SPAWN_DIST = LANDER.stairEnd + 0.9;
+export const SPAWN = {
+  x: LANDING_PAD.x + STAIR_DIR[0] * SPAWN_DIST,
+  z: LANDING_PAD.z + STAIR_DIR[1] * SPAWN_DIST,
+} as const;
 
 /** 모델 배치. 모델 원점 규칙은 docs/tech/assets.md '좌표와 원점'. rotationY는 라디안 */
 export const PLACEMENTS = [
@@ -54,6 +92,14 @@ export const PLACEMENTS = [
   { model: "base_corridor_3m", x: 0, z: HUB.radius, rotationY: -Math.PI / 2 },
   { model: "club_outdoor", x: CLUB.x, z: CLUB.z, rotationY: 0 },
   { model: "landing_pad", x: LANDING_PAD.x, z: LANDING_PAD.z, rotationY: 0 },
+  // 착륙을 마친 착륙선: 착륙장 중심 상판 위
+  {
+    model: "lander",
+    x: LANDING_PAD.x,
+    y: LANDING_PAD_HEIGHT,
+    z: LANDING_PAD.z,
+    rotationY: LANDER_ROTATION_Y,
+  },
 ] as const;
 
 /**
@@ -225,8 +271,6 @@ export const CLUB_SCREEN_SUPPORT = {
   maxZ: -5.33,
   height: 4.34,
 };
-export const LANDING_PAD_HEIGHT = 0.1;
-
 const half = CORRIDOR_SIZE / 2;
 const E: [number, number] = [1, 0];
 const W: [number, number] = [-1, 0];
@@ -298,4 +342,26 @@ export const STRUCTURES: Structure[] = [
     z: CLUB.z + t.z,
   })),
   { kind: "cylinder", ...LANDING_PAD, height: LANDING_PAD_HEIGHT },
+  {
+    kind: "cylinder",
+    x: LANDING_PAD.x,
+    z: LANDING_PAD.z,
+    radius: LANDER.radius,
+    height: LANDING_PAD_HEIGHT + LANDER.height,
+  },
+  // 계단은 외부 해치 쪽으로 돌아 있음. 디딤판 하나 = 바깥 끝부터 다음 디딤판 바깥 끝까지
+  ...LANDER_STAIR.steps.map((s, i, all): Structure => {
+    const back = all[i + 1]?.front ?? LANDER_STAIR.start;
+    const mid = (s.front + back) / 2;
+    return {
+      kind: "prop",
+      x: LANDING_PAD.x + STAIR_DIR[0] * mid,
+      y: LANDING_PAD_HEIGHT,
+      z: LANDING_PAD.z + STAIR_DIR[1] * mid,
+      rotationY: LANDER_ROTATION_Y,
+      halfX: LANDER_STAIR.halfWidth,
+      halfZ: (s.front - back) / 2,
+      height: s.top,
+    };
+  }),
 ];

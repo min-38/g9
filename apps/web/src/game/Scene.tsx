@@ -45,7 +45,7 @@ export default function Scene({
           <Model
             key={i}
             name={p.model}
-            position={[p.x, 0, p.z]}
+            position={[p.x, "y" in p ? p.y : 0, p.z]}
             rotationY={p.rotationY}
           />
         ))}

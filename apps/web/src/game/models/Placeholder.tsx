@@ -10,6 +10,7 @@ import {
   CORRIDOR_OVERLAP,
   CORRIDOR_SIZE,
   HUB,
+  LANDER,
   LANDING_PAD,
   LANDING_PAD_HEIGHT,
   LIBRARY,
@@ -127,6 +128,17 @@ function LandingPad() {
   );
 }
 
+function Lander() {
+  return (
+    <mesh position-y={LANDER.height / 2} castShadow receiveShadow>
+      <cylinderGeometry
+        args={[LANDER.radius, LANDER.radius, LANDER.height, 24]}
+      />
+      <meshStandardMaterial color={GRAY} />
+    </mesh>
+  );
+}
+
 /** 소품 임시 모델. shortcut: 소품마다 크기가 달라 0.5m 상자 하나로 대신함, 소품 규격이 문서에 생기면 맞춤 */
 function Prop() {
   return (
@@ -158,6 +170,8 @@ export function Placeholder({ name }: { name: string }): ReactNode {
       return <Club />;
     case "landing_pad":
       return <LandingPad />;
+    case "lander":
+      return <Lander />;
     default:
       if (name.startsWith("prop_")) return <Prop />;
       throw new Error(`no placeholder for model "${name}"`);
