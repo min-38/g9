@@ -10,3 +10,4 @@ export * from "./animation";
 export * from "./seats";
 export * from "./smoke";
 export * from "./social";
+export * from "./sky";

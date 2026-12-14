@@ -39,6 +39,12 @@ export const CORRIDOR_OVERLAP = 1.5;
 export const CLUB = { x: 70, z: -25, radius: 7 };
 export const LANDING_PAD = { x: 0, z: 115, radius: 4 };
 
+/**
+ * 기지가 놓인 달 표면 위치 (셀레노그래픽 도, 동경 +). 지구가 북쪽 하늘 고도 약 40°에 오도록 고름(G9-27).
+ * 지형 구역(G9-19)이 정해지면 그 위치로 바꿈
+ */
+export const BASE_SITE = { lat: -50, lon: 0 } as const;
+
 /** 첫 접속 스폰: 착륙장 */
 export const SPAWN = { x: LANDING_PAD.x, z: LANDING_PAD.z } as const;
 
