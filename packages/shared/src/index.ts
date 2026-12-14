@@ -6,3 +6,4 @@ export * from "./props";
 export * from "./collision";
 export * from "./movement";
 export * from "./animation";
+export * from "./seats";

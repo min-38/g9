@@ -6,11 +6,13 @@ const messages = {
     title: "g9",
     enter: "들어가기",
     boundaryWarning: "신호가 약해요. 기지 쪽으로 돌아가세요",
+    sitHint: "E 앉기",
   },
   en: {
     title: "g9",
     enter: "Enter",
     boundaryWarning: "The signal is weak. Head back toward the base.",
+    sitHint: "E  Sit",
   },
 } as const;
 

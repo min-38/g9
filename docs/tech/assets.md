@@ -53,7 +53,12 @@
 ## 캐릭터
 
 - 손가락 뼈 포함 휴머노이드 리그 하나
-- 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `dance_02`, `num_1`~`num_10`
+- 애니메이션 이름: `idle`, `walk`, `jump`, `float`, `ascend`, `land`, `sit_down`, `sit`, `stand_up`, `sit_study`, `wave`, `v_sign`, `high_five`, `thumbs_up`, `clap`, `dance_01`, `dance_02`, `num_1`~`num_10`
+
+- `sit_down`과 `stand_up`은 각 0.8초 동안 한 번 재생. `sit`과 `sit_study`는 반복 재생.
+- `sit_down` 끝, `sit`과 `sit_study`의 처음과 끝, `stand_up` 시작은 같은 자세. `stand_up` 끝은 `idle` 시작 자세.
+- 착석 클립의 원점은 서 있을 때 발 사이 바닥. 기본 자세의 엉덩이 접촉 높이는 원점에서 약 0.415m.
+- 공부 자세는 `prop_library_desk.glb`의 상판(소품 원점 기준 높이 0.6605m)에 맞춤. 캐릭터 원점은 책상 중심에서 책상 정면 쪽으로 0.50m 떨어진 바닥에 두고, 책상을 바라보게 배치해 검수함.
 
 ## 용량 (압축 후)
 

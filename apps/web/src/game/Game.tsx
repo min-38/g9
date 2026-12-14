@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { t } from "@/i18n";
+import { t, type MessageKey } from "@/i18n";
 
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 const isDev = process.env.NODE_ENV === "development";
@@ -13,12 +13,14 @@ const DebugPanel = isDev
 
 export default function Game() {
   const [outside, setOutside] = useState(false);
+  const [hint, setHint] = useState<MessageKey | null>(null);
   const debugRef = useRef<HTMLPreElement>(null);
 
   return (
     <div style={{ position: "fixed", inset: 0 }}>
       <Scene
         onOutsideChange={setOutside}
+        onHintChange={setHint}
         debugRef={isDev ? debugRef : undefined}
       />
       {outside && (
@@ -35,6 +37,22 @@ export default function Game() {
           }}
         >
           {t("boundaryWarning")}
+        </div>
+      )}
+      {hint && (
+        <div
+          role="status"
+          style={{
+            position: "absolute",
+            bottom: "22%",
+            width: "100%",
+            textAlign: "center",
+            fontSize: 16,
+            textShadow: "0 0 6px #000",
+            pointerEvents: "none",
+          }}
+        >
+          {t(hint)}
         </div>
       )}
       {isDev && (
