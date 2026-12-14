@@ -37,6 +37,8 @@ export const physics = {
   ALTITUDE_CAP: 15,
   /** 다른 플레이어와 겹치면 밀어내는 반경 (m) */
   PUSH_RADIUS: 0.5,
+  /** 이보다 가파르면 오르지 못하고 미끄러짐 (도). movement.md '물리 규칙', specs/mvp1-scene.md */
+  MAX_SLOPE_DEG: 45,
 };
 
 export type Physics = typeof physics;
