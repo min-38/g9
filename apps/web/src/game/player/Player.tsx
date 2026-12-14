@@ -18,6 +18,8 @@ import {
   LIBRARY,
   SPAWN,
   TICK_HZ,
+  cameraFadeOpacity,
+  cameraSettings,
   clubDoor,
   createPlayerState,
   type PlayerState,
@@ -101,6 +103,7 @@ export default function Player({
   const hopPhase = useRef(0);
   const gesture = useRef<{ name: GestureName; left: number } | null>(null);
   const anim = useRef<AnimRequest>({ name: "idle", seq: 0, once: false });
+  const opacity = useRef(1);
 
   const body = useRef<Group>(null);
   const facing = useRef<Group>(null);
@@ -205,6 +208,12 @@ export default function Player({
     const hop = walking ? walkHop(hopPhase.current, hSpeed) : 0;
     body.current?.position.set(x, y + hop, z);
     followRef.current.set(x, y, z);
+    // 카메라가 벽에 막혀 가까이 붙으면 반투명(헬멧이 화면을 가리지 않게)
+    opacity.current = cameraFadeOpacity(
+      camera.position.distanceTo(
+        tagPos.set(x, y + cameraSettings.TARGET_HEIGHT, z),
+      ),
+    );
 
     // 앉기 중에는 자리 방향, 아니면 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전
     if (facing.current && sit.current) {
@@ -288,7 +297,8 @@ export default function Player({
     }
 
     // 열람실에 들어가면 자동 집중. focus-music.md '집중 기록'
-    const libNow = Math.hypot(s.x - LIBRARY.x, s.z - LIBRARY.z) < LIBRARY.radius;
+    const libNow =
+      Math.hypot(s.x - LIBRARY.x, s.z - LIBRARY.z) < LIBRARY.radius;
     if (libNow !== inLibrary.current) {
       inLibrary.current = libNow;
       setInLibrary(libNow);
@@ -317,7 +327,7 @@ export default function Player({
     <>
       <group ref={body}>
         <group ref={facing}>
-          <Model name="astronaut" animation={anim} />
+          <Model name="astronaut" animation={anim} opacity={opacity} />
         </group>
         {/* 연료 게이지: 캐릭터 옆, 항상 카메라를 향함 */}
         <group ref={gauge} position={[0.55, 0.9, 0]}>

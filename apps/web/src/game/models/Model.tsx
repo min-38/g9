@@ -2,7 +2,12 @@
 
 import { use, useMemo, type ReactNode, type RefObject } from "react";
 import { useFrame } from "@react-three/fiber";
-import { AnimationMixer, type Mesh, type PointLight } from "three";
+import {
+  AnimationMixer,
+  type Material,
+  type Mesh,
+  type PointLight,
+} from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { createAnimator, type AnimRequest } from "./animator";
 import { attachClubDoors } from "./clubDoors";
@@ -18,6 +23,8 @@ interface Props {
   rotationY?: number;
   /** 애니메이션이 있는 glb에서만 씀. 임시 모델·정적 모델은 무시 */
   animation?: RefObject<AnimRequest | null>;
+  /** 불투명도(0~1). 주면 재질을 이 인스턴스 전용으로 복제해 매 프레임 적용 */
+  opacity?: RefObject<number>;
 }
 
 /** 실제 glb가 있으면 그것을, 없으면 같은 크기·원점의 임시 모델을 그린다. Suspense 안에서 쓴다. */
@@ -26,6 +33,7 @@ export function Model({
   position,
   rotationY = 0,
   animation,
+  opacity,
 }: Props): ReactNode {
   const model = use(loadModel(name));
   const object = useMemo(() => {
@@ -56,6 +64,35 @@ export function Model({
     return mixer;
   }, [object, model, animation]);
 
+  // 같은 glb의 다른 인스턴스(다른 플레이어)는 재질을 공유하므로 처음 바꿀 때 복제해서 따로 바꿈.
+  // 복제는 memo 밖(첫 호출)에서: 개발 모드에서 memo가 두 번 돌면 다른 복제본을 잡게 됨
+  const setOpacity = useMemo(() => {
+    if (!object || !opacity) return null;
+    const meshes: Mesh[] = [];
+    object.traverse((o) => {
+      if ((o as Mesh).isMesh) meshes.push(o as Mesh);
+    });
+    let list: Material[] | null = null;
+    return (a: number) => {
+      if (!list && a === 1) return;
+      list ??= meshes.flatMap((m) => {
+        const own = (Array.isArray(m.material) ? m.material : [m.material]).map(
+          (x) => x.clone(),
+        );
+        m.material = Array.isArray(m.material) ? own : own[0];
+        return own;
+      });
+      for (const m of list) {
+        // 디더 투명(alphaHash): 겹친 면(헬멧·머리·몸)이 쌓여 불투명해지지 않고 정렬도 필요 없음
+        if (m.alphaHash !== a < 1) {
+          m.alphaHash = a < 1;
+          m.needsUpdate = true;
+        }
+        m.opacity = a;
+      }
+    };
+  }, [object, opacity]);
+
   const beams = useMemo(() => object && attachLightBeams(object), [object]);
   const doors = useMemo(() => object && attachClubDoors(object), [object]);
 
@@ -65,6 +102,7 @@ export function Model({
     const near = beams ? beams.update(camera) : true;
     if (loop && near) loop.update(delta);
     if (beams && near) beams.fit();
+    if (setOpacity && opacity) setOpacity(opacity.current);
     if (!animator) return;
     const req = animation?.current;
     if (req) animator.play(req);
