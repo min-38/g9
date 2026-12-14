@@ -11,6 +11,7 @@ import {
 } from "@g9/shared";
 import { useHeightmap } from "../terrain/useHeightmap";
 import { isTyping } from "../player/useMoveInput";
+import { ui } from "../ui/store";
 
 const DEG = Math.PI / 180;
 /** 마우스 회전 감도 (라디안/px) */
@@ -53,7 +54,8 @@ export default function ThirdPersonCamera({
   useEffect(() => {
     let dragging = false;
     const onDown = (e: PointerEvent) => {
-      if (e.button !== 2 || isTyping()) return;
+      // 상호작용 휠이 열린 동안에는 돌리지 않음
+      if (e.button !== 2 || isTyping() || ui.get().wheelOpen) return;
       dragging = true;
       dom.setPointerCapture(e.pointerId);
     };

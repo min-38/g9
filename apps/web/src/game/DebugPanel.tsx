@@ -1,11 +1,11 @@
 "use client";
 
-import { button, useControls } from "leva";
+import { Leva, button, useControls } from "leva";
 import { GESTURES, physics, type Physics } from "@g9/shared";
 import { requestGesture } from "./player/gestureInput";
 
 // 개발 모드 전용. 값을 바꾸면 공용 physics 객체에 바로 써서 다음 프레임부터 반영된다.
-export default function DebugPanel() {
+export default function DebugPanel({ hidden }: { hidden: boolean }) {
   useControls(
     "physics",
     Object.fromEntries(
@@ -30,5 +30,5 @@ export default function DebugPanel() {
       ]),
     ),
   );
-  return null;
+  return <Leva hidden={hidden} />;
 }

@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   experimental: { agentUpgrade: false },
   cacheComponents: true,
   partialPrefetching: true,
+  // dev 배지가 좌하단·좌상단 HUD를 가림
+  devIndicators: false,
 };
 
 export default nextConfig;
