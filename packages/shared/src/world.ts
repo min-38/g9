@@ -38,6 +38,27 @@ export const CORRIDOR_SIZE = 2.5; // 폭·높이
 export const CORRIDOR_OVERLAP = 1.5;
 export const CLUB = { x: 70, z: -25, radius: 7 };
 export const LANDING_PAD = { x: 0, z: 115, radius: 4 };
+/** 에어록 외부 해치(남쪽 벽 가운데) */
+export const AIRLOCK_HATCH = { x: AIRLOCK.x, z: AIRLOCK.z + AIRLOCK.depth / 2 };
+
+/**
+ * 오래된 탐사선(G9-18). 해치에서 동남쪽 약 28m, 탐사 카메라(모델 +Z)가 해치를 봄.
+ * y는 발판 네 개 자리의 getGroundHeight 중 가장 낮은 값(발판이 모두 지면에 닿음).
+ * 이 파일은 높이맵을 읽지 않으므로 값을 적어 두고 terrain.test.ts가 현재 높이맵과 맞는지 확인함
+ */
+export const OLD_PROBE = {
+  x: 26,
+  z: 24,
+  y: -0.237,
+  rotationY: Math.atan2(AIRLOCK_HATCH.x - 26, AIRLOCK_HATCH.z - 24),
+};
+/** 탐사선 발판 중심(모델 로컬 x, z). prop_old_probe.glb Dusty foot */
+export const OLD_PROBE_FEET: [number, number][] = [
+  [-0.94, 0.68],
+  [-0.94, -0.68],
+  [0.94, 0.68],
+  [0.94, -0.68],
+];
 
 /**
  * 기지가 놓인 달 표면 위치 (셀레노그래픽 도, 동경 +). 지구가 북쪽 하늘 고도 약 40°에 오도록 고름(G9-27).
@@ -158,6 +179,8 @@ export const PROP_SIZES: Record<
   prop_lounge_plant: { width: 0.96, depth: 1.02, height: 1.17 },
   prop_airlock_lockers: { width: 2.34, depth: 0.44, height: 1.5 },
   prop_airlock_bench: { width: 2.26, depth: 0.38, height: 0.46 },
+  // 탐사선은 몸체(전자 장비 상자 + 덮개)만 막음. 다리·태양 전지판·안테나는 통과
+  prop_old_probe: { width: 1.24, depth: 0.94, height: 1.26 },
 };
 
 /**
