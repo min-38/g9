@@ -46,6 +46,7 @@
 | G9-15 | specs/g9-15-club.md | MVP1-03 |
 | G9-16 | [system/interaction.md 화면 배치](system/interaction.md#화면-배치-구석-분산형) | - |
 | G9-27 | specs/g9-27-sky.md | MVP1-03 |
+| G9-28 | specs/g9-28-iss.md | G9-27 |
 
 ## 아직 정하지 않은 것
 

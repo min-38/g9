@@ -55,6 +55,15 @@ function localFrame(date: Date, site: { lat: number; lon: number }) {
   };
 }
 
+/** J2000 적도 좌표 방향을 기지의 게임 좌표 방향으로 */
+export function toLocal(
+  date: Date,
+  v: { x: number; y: number; z: number },
+  site: { lat: number; lon: number } = BASE_SITE,
+): Dir {
+  return localFrame(date, site)(v);
+}
+
 export function skyAt(date: Date, site: { lat: number; lon: number } = BASE_SITE): Sky {
   const moon: Vector = GeoMoon(date); // 지구 → 달
   const sunGeo = GeoVector(Body.Sun, date, false); // 지구 → 태양
