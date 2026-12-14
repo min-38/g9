@@ -36,7 +36,7 @@ function run(
 }
 
 describe("점프", () => {
-  test("짧게 누르면 약 1.5m 뛰고 약 2.7초 뒤 착지", () => {
+  test("짧게 누르면 약 0.5m 뛰고 약 1.6초 뒤 착지", () => {
     let s = createPlayerState(world, START.x, START.z);
     s = run(s, { ...IDLE, jump: true }, 0.1);
     let maxY = s.y;
@@ -58,16 +58,18 @@ describe("점프", () => {
 });
 
 describe("제트팩·연료", () => {
-  test("꾹 누르면 약 7.6m에서 연료가 다 떨어지고 낙하산 하강", () => {
+  test("꾹 누르면 약 7.4m에서 연료가 다 떨어지고 자유낙하로 착지", () => {
     let s = createPlayerState(world, START.x, START.z);
-    let maxY = 0;
-    s = run(s, { ...IDLE, jump: true }, 6, (t) => (maxY = Math.max(maxY, t.y)));
-    expect(maxY).toBeGreaterThan(7.5);
-    expect(maxY).toBeLessThan(7.7);
-    expect(s.fuel).toBe(0);
-    expect(s.moveState).toBe("descend");
-    expect(s.descendReason).toBe("parachute");
-    expect(s.vy).toBeCloseTo(-physics.PARACHUTE_SPEED);
+    while (s.fuel > 0) s = step(s, { ...IDLE, jump: true }, DT, world);
+    expect(s.y).toBeGreaterThan(7.3);
+    expect(s.y).toBeLessThan(7.5);
+    expect(s.moveState).toBe("ground");
+    expect(s.grounded).toBe(false);
+    const vy = s.vy;
+    s = step(s, { ...IDLE, jump: true }, DT, world);
+    expect(s.vy).toBeCloseTo(vy - physics.GRAVITY * DT);
+    s = run(s, { ...IDLE, jump: true }, 10);
+    expect(s.grounded).toBe(true);
   });
 
   test("상승 1초에 연료 1초분 사용", () => {
@@ -162,13 +164,35 @@ describe("수평 이동", () => {
     expect(max).toBeLessThanOrEqual(physics.WALK_SPEED + 1e-9);
   });
 
-  test("공중에서 입력을 놓으면 관성으로 천천히 멈춤", () => {
+  test("제트팩 공중에서 입력을 놓아도 수평 속도 유지(진공)", () => {
     let s = createPlayerState(world, START.x, START.z);
     s = run(s, { ...IDLE, jump: true }, 2);
     s = run(s, { ...IDLE, moveX: 1 }, 3);
+    const vx = s.vx;
     s = run(s, IDLE, 1);
-    expect(s.vx).toBeGreaterThan(0.5);
+    expect(vx).toBeGreaterThan(0.5);
+    expect(s.vx).toBeCloseTo(vx);
+  });
+
+  test("점프 중에는 WASD로 수평 속도가 바뀌지 않음", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, { ...IDLE, moveX: 1 }, 3);
+    const vx = s.vx;
+    s = step(s, { ...IDLE, jump: true, moveX: 1 }, DT, world);
+    s = run(s, { ...IDLE, moveZ: 1 }, 0.5);
+    expect(s.grounded).toBe(false);
+    expect(s.vx).toBeCloseTo(vx);
+    expect(s.vz).toBe(0);
+  });
+
+  test("지상: 정지에서 약 1.2초에 WALK_SPEED", () => {
+    let s = createPlayerState(world, START.x, START.z);
+    s = run(s, { ...IDLE, moveX: 1 }, 1);
     expect(s.vx).toBeLessThan(physics.WALK_SPEED);
+    s = run(s, { ...IDLE, moveX: 1 }, 0.3);
+    expect(s.vx).toBeCloseTo(physics.WALK_SPEED);
+    s = run(s, { ...IDLE, moveX: 1 }, 3);
+    expect(s.vx).toBeCloseTo(physics.WALK_SPEED);
   });
 });
 
@@ -218,7 +242,7 @@ describe("고도·경계", () => {
 describe("기지 벽·돔", () => {
   test("걸어서 허브 벽을 뚫지 못함", () => {
     let s = createPlayerState(world, 0, -20);
-    s = run(s, { ...IDLE, moveZ: 1 }, 10);
+    s = run(s, { ...IDLE, moveZ: 1 }, 20);
     expect(s.z).toBeLessThan(-5);
     expect(s.y).toBeLessThan(1);
   });
@@ -240,7 +264,7 @@ describe("기지 벽·돔", () => {
     expect(s.y).toBe(2.5);
     let minStepDrop = 0;
     let prevY = s.y;
-    s = run(s, { ...IDLE, moveZ: 1 }, 3, (t) => {
+    s = run(s, { ...IDLE, moveZ: 1 }, 6, (t) => {
       minStepDrop = Math.max(minStepDrop, prevY - t.y);
       prevY = t.y;
     });

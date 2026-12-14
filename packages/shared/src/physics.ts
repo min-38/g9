@@ -3,16 +3,16 @@
 export const physics = {
   /** 달 중력 (m/s²) */
   GRAVITY: 1.62,
-  /** 지상 최대 수평 속도 (m/s) */
-  WALK_SPEED: 3.0,
-  /** 지상 가속 (m/s²) */
-  GROUND_ACCEL: 12,
-  /** 공중 가속 (m/s²). 수평 속도는 WALK_SPEED까지만 */
+  /** 지상 최대 수평 속도 (m/s). 뛰듯 걷는 속도(아폴로 1~1.4 m/s) */
+  WALK_SPEED: 1.2,
+  /** 지상 가속 (m/s²). 마찰 한계 0.6 x GRAVITY */
+  GROUND_ACCEL: 1,
+  /** 제트팩 상태(ascend·float·descend) 수평 가속 (m/s²). 수평 속도는 WALK_SPEED까지만 */
   AIR_ACCEL: 4,
-  /** 공중 수평 감속 (/s). 이동 입력이 없을 때만 */
-  AIR_DRAG: 0.6,
-  /** 점프 높이 (m) */
-  JUMP_HEIGHT: 1.5,
+  /** 제트팩 상태 수평 감속 (/s). 이동 입력이 없을 때만. 진공이라 0 */
+  AIR_DRAG: 0,
+  /** 점프 높이 (m). 우주복 때문에 아폴로 기록 0.5m 안팎 */
+  JUMP_HEIGHT: 0.5,
   /** 이만큼 누르고 있으면 제트팩으로 전환 (s) */
   HOLD_THRESHOLD: 0.2,
   /** 제트팩 상승 속도 (m/s) */
@@ -25,8 +25,6 @@ export const physics = {
   FUEL_RECHARGE_TIME: 6,
   /** Shift 하강 (m/s) */
   DESCEND_SPEED: 1.0,
-  /** 연료 0 하강 (m/s) */
-  PARACHUTE_SPEED: 0.8,
   /** 두 번 탭·자리비움 착지 (m/s) */
   AUTOLAND_SPEED: 1.2,
   /** 부유 흔들림 폭 (±m, 시각 효과만) */
@@ -47,7 +45,7 @@ export const physics = {
   MAX_SLOPE_DEG: 45,
   /** 공중 두 번 탭으로 자동 착지하는 간격 (s). movement.md '조작' */
   DOUBLE_TAP_WINDOW: 0.3,
-  /** 부유에서 수직 속도가 0으로 줄어드는 비율 (/s). 문서에 값 없음, 플레이 테스트로 조정 */
+  /** 부유에서 수직 속도가 0으로 줄어드는 비율 (/s). 제트팩 추력으로 봄. 문서에 값 없음, 플레이 테스트로 조정 */
   FLOAT_DAMPING: 4,
   /** 경계(반지름 200m)에서 중심 쪽으로 밀어내는 속도 (m/s). 180m에서 0부터 늘어남. 문서에 값 없음, WALK_SPEED보다 커야 200m에 닿지 않음 */
   BOUNDARY_PUSH_SPEED: 4,

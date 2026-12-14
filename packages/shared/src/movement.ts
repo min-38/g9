@@ -21,7 +21,7 @@ export interface MoveInput {
   descend: boolean;
 }
 
-export type DescendReason = "shift" | "parachute" | "autoland";
+export type DescendReason = "shift" | "autoland";
 
 export interface PlayerState {
   x: number;
@@ -73,7 +73,6 @@ export function createPlayerState(
 
 const DESCEND_SPEED: Record<DescendReason, () => number> = {
   shift: () => physics.DESCEND_SPEED,
-  parachute: () => physics.PARACHUTE_SPEED,
   autoland: () => physics.AUTOLAND_SPEED,
 };
 
@@ -148,9 +147,9 @@ export function step(
       s.vy = P.ASCEND_SPEED;
       s.fuel -= dt;
       if (s.fuel <= 0) {
+        // 연료가 떨어지면 자유낙하(점프와 같은 공중 상태). 상승 속도는 남아 조금 더 올라감
         s.fuel = 0;
-        descend(s, "parachute");
-        s.vy = -P.PARACHUTE_SPEED;
+        s.moveState = "ground";
       }
       break;
     case "float":
@@ -171,6 +170,8 @@ export function step(
   const normal = getSurfaceNormal(hm, s.x, s.z, s.y);
   const steep =
     s.grounded && normal[1] < Math.cos((P.MAX_SLOPE_DEG * Math.PI) / 180);
+  // 공중 조작은 제트팩 상태에서만. 점프·자유낙하 중에는 수평 속도 그대로
+  const jetpack = s.moveState !== "ground";
   if (s.grounded && !steep) {
     // 목표 속도 쪽으로 GROUND_ACCEL만큼 다가감
     const tx = mx * P.WALK_SPEED - s.vx;
@@ -179,7 +180,7 @@ export function step(
     const k = gap > 0 ? Math.min(1, (P.GROUND_ACCEL * dt) / gap) : 0;
     s.vx += tx * k;
     s.vz += tz * k;
-  } else {
+  } else if (jetpack || steep) {
     if (mx !== 0 || mz !== 0) {
       s.vx += mx * P.AIR_ACCEL * dt;
       s.vz += mz * P.AIR_ACCEL * dt;
