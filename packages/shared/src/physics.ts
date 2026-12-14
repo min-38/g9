@@ -80,7 +80,23 @@ export const cameraSettings = {
   TARGET_HEIGHT: 1.0,
   /** 지형·기지 표면에서 띄우는 거리 (m). 문서에 값 없음 */
   SURFACE_MARGIN: 0.3,
+  /** 카메라가 캐릭터 기준점에 이보다 가까우면 캐릭터를 반투명하게 (m). 창가석 앞 창벽(1.3~1.6m)에 맞춤. 문서에 값 없음 */
+  FADE_START: 2.0,
+  /** 이 거리 이하에서 가장 투명 (m). 문서에 값 없음 */
+  FADE_END: 1.4,
+  /** 가장 투명할 때 불투명도. 문서에 값 없음 */
+  FADE_MIN_OPACITY: 0.15,
 };
+
+/** 카메라-캐릭터 거리에 따른 캐릭터 불투명도. FADE_START 밖은 1, FADE_END 안은 FADE_MIN_OPACITY */
+export function cameraFadeOpacity(distance: number): number {
+  const { FADE_START, FADE_END, FADE_MIN_OPACITY } = cameraSettings;
+  const t = Math.min(
+    1,
+    Math.max(0, (distance - FADE_END) / (FADE_START - FADE_END)),
+  );
+  return FADE_MIN_OPACITY + (1 - FADE_MIN_OPACITY) * t;
+}
 
 /** 이동 계산 주기 (Hz). 클라이언트 예측과 서버 검증이 같은 간격으로 계산 */
 export const TICK_HZ = 60;
