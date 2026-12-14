@@ -1,0 +1,42 @@
+// 수치 출처: docs/system/movement.md '수치 초기값'. 숫자는 이 파일에만 둔다.
+// 개발 모드 디버그 패널이 값을 바꿀 수 있게 객체 하나로 둔다.
+export const physics = {
+  /** 달 중력 (m/s²) */
+  GRAVITY: 1.62,
+  /** 지상 최대 수평 속도 (m/s) */
+  WALK_SPEED: 3.0,
+  /** 지상 가속 (m/s²) */
+  GROUND_ACCEL: 12,
+  /** 공중 가속 (m/s²). 수평 속도는 WALK_SPEED까지만 */
+  AIR_ACCEL: 4,
+  /** 공중 수평 감속 (/s). 이동 입력이 없을 때만 */
+  AIR_DRAG: 0.6,
+  /** 점프 높이 (m) */
+  JUMP_HEIGHT: 1.5,
+  /** 이만큼 누르고 있으면 제트팩으로 전환 (s) */
+  HOLD_THRESHOLD: 0.2,
+  /** 제트팩 상승 속도 (m/s) */
+  ASCEND_SPEED: 2.0,
+  /** 상승 가능 시간 (s) */
+  FUEL_MAX: 3.6,
+  /** 착지 후 충전 시작까지 (s) */
+  FUEL_RECHARGE_DELAY: 0.5,
+  /** 0 → 가득 (s) */
+  FUEL_RECHARGE_TIME: 6,
+  /** Shift 하강 (m/s) */
+  DESCEND_SPEED: 1.0,
+  /** 연료 0 하강 (m/s) */
+  PARACHUTE_SPEED: 0.8,
+  /** 두 번 탭·자리비움 착지 (m/s) */
+  AUTOLAND_SPEED: 1.2,
+  /** 부유 흔들림 폭 (±m, 시각 효과만) */
+  FLOAT_BOB_AMPLITUDE: 0.1,
+  /** 부유 흔들림 주기 (s) */
+  FLOAT_BOB_PERIOD: 3,
+  /** 지면 기준 최대 고도, 실외 (m) */
+  ALTITUDE_CAP: 15,
+  /** 다른 플레이어와 겹치면 밀어내는 반경 (m) */
+  PUSH_RADIUS: 0.5,
+};
+
+export type Physics = typeof physics;
