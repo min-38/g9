@@ -1,0 +1,19 @@
+{
+  "name": "g9",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint && tsc -p scripts",
+    "test": "pnpm -r test",
+    "format": "prettier --write .",
+    "gen:heightmap": "node scripts/gen-placeholder-heightmap.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2",
+    "@types/node": "^20",
+    "typescript": "^5"
+  },
+  "type": "module"
+}

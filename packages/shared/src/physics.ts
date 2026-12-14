@@ -1,0 +1,72 @@
+// 수치 출처: docs/system/movement.md '수치 초기값'. 숫자는 이 파일에만 둔다.
+// 개발 모드 디버그 패널이 값을 바꿀 수 있게 객체 하나로 둔다.
+export const physics = {
+  /** 달 중력 (m/s²) */
+  GRAVITY: 1.62,
+  /** 지상 최대 수평 속도 (m/s) */
+  WALK_SPEED: 3.0,
+  /** 지상 가속 (m/s²) */
+  GROUND_ACCEL: 12,
+  /** 공중 가속 (m/s²). 수평 속도는 WALK_SPEED까지만 */
+  AIR_ACCEL: 4,
+  /** 공중 수평 감속 (/s). 이동 입력이 없을 때만 */
+  AIR_DRAG: 0.6,
+  /** 점프 높이 (m) */
+  JUMP_HEIGHT: 1.5,
+  /** 이만큼 누르고 있으면 제트팩으로 전환 (s) */
+  HOLD_THRESHOLD: 0.2,
+  /** 제트팩 상승 속도 (m/s) */
+  ASCEND_SPEED: 2.0,
+  /** 상승 가능 시간 (s) */
+  FUEL_MAX: 3.6,
+  /** 착지 후 충전 시작까지 (s) */
+  FUEL_RECHARGE_DELAY: 0.5,
+  /** 0 → 가득 (s) */
+  FUEL_RECHARGE_TIME: 6,
+  /** Shift 하강 (m/s) */
+  DESCEND_SPEED: 1.0,
+  /** 연료 0 하강 (m/s) */
+  PARACHUTE_SPEED: 0.8,
+  /** 두 번 탭·자리비움 착지 (m/s) */
+  AUTOLAND_SPEED: 1.2,
+  /** 부유 흔들림 폭 (±m, 시각 효과만) */
+  FLOAT_BOB_AMPLITUDE: 0.1,
+  /** 부유 흔들림 주기 (s) */
+  FLOAT_BOB_PERIOD: 3,
+  /** 지면 기준 최대 고도, 실외 (m) */
+  ALTITUDE_CAP: 15,
+  /** 다른 플레이어와 겹치면 밀어내는 반경 (m) */
+  PUSH_RADIUS: 0.5,
+  /** 이보다 가파르면 오르지 못하고 미끄러짐 (도). movement.md '물리 규칙', specs/mvp1-scene.md */
+  MAX_SLOPE_DEG: 45,
+  /** 공중 두 번 탭으로 자동 착지하는 간격 (s). movement.md '조작' */
+  DOUBLE_TAP_WINDOW: 0.3,
+  /** 부유에서 수직 속도가 0으로 줄어드는 비율 (/s). 문서에 값 없음, 플레이 테스트로 조정 */
+  FLOAT_DAMPING: 4,
+  /** 경계(반지름 200m)에서 중심 쪽으로 밀어내는 속도 (m/s). 180m에서 0부터 늘어남. 문서에 값 없음, WALK_SPEED보다 커야 200m에 닿지 않음 */
+  BOUNDARY_PUSH_SPEED: 4,
+};
+
+export type Physics = typeof physics;
+
+/** 3인칭 카메라. 출처: docs/system/movement.md '카메라', docs/specs/mvp1-camera.md */
+export const cameraSettings = {
+  /** 기본 거리 (m) */
+  DISTANCE: 6,
+  DISTANCE_MIN: 2,
+  DISTANCE_MAX: 12,
+  /** 고도에 따라 늘리는 최대 거리 (m). 지면 + ALTITUDE_CAP에서 최대 */
+  ALTITUDE_EXTRA_MAX: 3,
+  /** 상하 각도 (도). 음수 = 지면 아래에서 올려다봄 */
+  PITCH_MIN_DEG: -10,
+  PITCH_MAX_DEG: 70,
+  /** 시작 상하 각도 (도). 문서에 값 없음 */
+  PITCH_DEFAULT_DEG: 20,
+  /** 카메라가 바라보는 캐릭터 기준 높이 (m). 키 1.2m의 가슴께. 문서에 값 없음 */
+  TARGET_HEIGHT: 1.0,
+  /** 지형·기지 표면에서 띄우는 거리 (m). 문서에 값 없음 */
+  SURFACE_MARGIN: 0.3,
+};
+
+/** 이동 계산 주기 (Hz). 클라이언트 예측과 서버 검증이 같은 간격으로 계산 */
+export const TICK_HZ = 60;
