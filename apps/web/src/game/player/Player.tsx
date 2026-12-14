@@ -1,6 +1,13 @@
 "use client";
 
-import { use, useMemo, useRef, useState, type RefObject } from "react";
+import {
+  use,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import type { Group, Mesh } from "three";
 import { Vector3 } from "three";
@@ -26,8 +33,10 @@ import {
   stepClubDoor,
   type GestureName,
   type SitState,
+  type SmokeConfig,
 } from "@g9/shared";
 import type { MessageKey } from "@/i18n";
+import { createJetpackSmoke } from "../effects/jetpackSmoke";
 import { loadModel } from "../models/loadModel";
 import { Model, type AnimRequest } from "../models/Model";
 import { useHeightmap } from "../terrain/useHeightmap";
@@ -49,6 +58,8 @@ interface Props {
   onHintChange: (hint: MessageKey | null) => void;
   /** 개발 모드 디버그 표시(없으면 안 씀) */
   debugRef?: RefObject<HTMLPreElement | null>;
+  /** 제트팩 연기 입자 수·방출량. 저사양 모드에서 줄인 값을 넘김(없으면 SMOKE) */
+  smokeConfig?: SmokeConfig;
 }
 
 export default function Player({
@@ -56,6 +67,7 @@ export default function Player({
   onOutsideChange,
   onHintChange,
   debugRef,
+  smokeConfig,
 }: Props) {
   const hm = useHeightmap();
   const world = useMemo(() => ({ heightmap: hm }), [hm]);
@@ -85,6 +97,10 @@ export default function Player({
   const shadow = useRef<Mesh>(null);
   const gauge = useRef<Group>(null);
   const fill = useRef<Mesh>(null);
+
+  // 버퍼는 한 번만 할당. 다른 플레이어도 같은 걸 만들어 자기 상태로 update하면 됨
+  const smoke = useMemo(() => createJetpackSmoke(smokeConfig), [smokeConfig]);
+  useEffect(() => () => smoke.dispose(), [smoke]);
 
   useFrame((state, delta) => {
     // 고정 60Hz로 계산하고 그 사이는 보간. 탭이 멈췄다 돌아오면 한 번에 몰아 돌리지 않게 상한
@@ -180,6 +196,10 @@ export default function Player({
       const diff = Math.atan2(Math.sin(target - r.y), Math.cos(target - r.y));
       r.y += diff * (1 - Math.exp(-TURN_RATE * delta));
     }
+
+    // 제트팩 연기: 상승 중에만 새로 뿜음. 위치·방향을 정한 뒤라 이번 프레임에 그려질 노즐 자리에서 나옴
+    // (Model은 자식이라 useFrame이 먼저 돌아 이번 프레임 애니메이션 자세도 이미 적용돼 있음)
+    smoke.update(delta, s.moveState, facing.current);
 
     // 착지 중에 이동 키를 누르면 착지 동작을 끊고 걷기로
     if (moving && cur.current.grounded) landLeft.current = 0;
@@ -281,6 +301,8 @@ export default function Player({
           </mesh>
         </group>
       </group>
+      {/* 연기는 월드 좌표. 캐릭터 그룹 밖에 둬서 태어난 뒤에는 캐릭터를 따라가지 않음 */}
+      <primitive object={smoke.mesh} />
       <mesh ref={shadow} rotation-x={-Math.PI / 2} visible={false}>
         <circleGeometry args={[0.35, 24]} />
         <meshBasicMaterial

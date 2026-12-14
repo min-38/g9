@@ -8,3 +8,4 @@ export * from "./collision";
 export * from "./movement";
 export * from "./animation";
 export * from "./seats";
+export * from "./smoke";
