@@ -7,11 +7,14 @@ import { Vector3 } from "three";
 import {
   ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
+  CLUB,
   SPAWN,
   TICK_HZ,
+  clubDoor,
   createPlayerState,
   gestureDuration,
   getSurfaceHeight,
+  nearClubDoor,
   nearestSeat,
   physics,
   pickAnim,
@@ -20,6 +23,7 @@ import {
   sitStep,
   startSit,
   step,
+  stepClubDoor,
   type GestureName,
   type SitState,
 } from "@g9/shared";
@@ -117,6 +121,13 @@ export default function Player({
       moving = input.moveX !== 0 || input.moveZ !== 0;
       active ||= moving || input.jump || input.descend;
       prev.current = cur.current;
+      // 클럽 문: 통로 근처에 있으면 열고 비면 닫음. 충돌과 문짝 렌더링이 이 값을 같이 씀
+      const c = cur.current;
+      clubDoor.open = stepClubDoor(
+        clubDoor.open,
+        nearClubDoor(c.x - CLUB.x, c.z - CLUB.z),
+        DT,
+      );
       if (sit.current) {
         // 앉은 동안 이동·점프는 위치를 바꾸지 않고 일어서기 입력으로만 씀
         const st = sit.current;
