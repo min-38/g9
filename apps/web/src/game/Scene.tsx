@@ -1,28 +1,27 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useRef, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
-import { PLACEMENTS, SPAWN, getSurfaceHeight } from "@g9/shared";
+import { Vector3 } from "three";
+import { PLACEMENTS, SPAWN } from "@g9/shared";
 import Terrain from "./terrain/Terrain";
-import { useHeightmap } from "./terrain/useHeightmap";
 import { Model } from "./models/Model";
+import Player from "./player/Player";
 import Sky from "./Sky";
 import DevOrbitControls from "./DevOrbitControls";
 
-/** 첫 접속 스폰(착륙장) 위에 선 캐릭터. 이동은 G9-5 */
-function Astronaut() {
-  const hm = useHeightmap();
-  return (
-    <Model
-      name="astronaut"
-      position={[SPAWN.x, getSurfaceHeight(hm, SPAWN.x, SPAWN.z), SPAWN.z]}
-    />
-  );
+interface Props {
+  onOutsideChange: (outside: boolean) => void;
+  debugRef?: RefObject<HTMLPreElement | null>;
 }
 
-export default function Scene() {
+export default function Scene({ onOutsideChange, debugRef }: Props) {
+  const follow = useRef(new Vector3(SPAWN.x, 0, SPAWN.z));
   return (
-    <Canvas shadows camera={{ position: [30, 25, 45], fov: 50, far: 2000 }}>
+    <Canvas
+      shadows
+      camera={{ position: [SPAWN.x, 5, SPAWN.z + 9], fov: 50, far: 2000 }}
+    >
       <Sky />
       <Suspense fallback={null}>
         <Terrain />
@@ -34,9 +33,13 @@ export default function Scene() {
             rotationY={p.rotationY}
           />
         ))}
-        <Astronaut />
+        <Player
+          followRef={follow}
+          onOutsideChange={onOutsideChange}
+          debugRef={debugRef}
+        />
       </Suspense>
-      <DevOrbitControls />
+      <DevOrbitControls followRef={follow} />
     </Canvas>
   );
 }
