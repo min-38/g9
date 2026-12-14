@@ -51,6 +51,10 @@ export const physics = {
   FLOAT_DAMPING: 4,
   /** 경계(반지름 200m)에서 중심 쪽으로 밀어내는 속도 (m/s). 180m에서 0부터 늘어남. 문서에 값 없음, WALK_SPEED보다 커야 200m에 닿지 않음 */
   BOUNDARY_PUSH_SPEED: 4,
+  /** 이 거리(수평, m) 안의 빈 자리에 E로 앉음. interaction.md '앉기'. 좌석 앞에 붙어 섰을 때(0.26~0.31m)만 닿게 */
+  SIT_RANGE: 0.6,
+  /** 일어선 자리: 좌면 앞 끝에서 몸 반지름 + 이만큼 (m). 소품 충돌 앞면이 좌면 앞 끝보다 최대 5.8cm 앞(소파 호 안쪽 1.85 < 쿠션 1.908)이라 그보다 넉넉히 */
+  SIT_STAND_GAP: 0.1,
 };
 
 export type Physics = typeof physics;

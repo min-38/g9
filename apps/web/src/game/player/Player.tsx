@@ -15,16 +15,24 @@ import {
   gestureDuration,
   getSurfaceHeight,
   nearClubDoor,
+  nearestSeat,
   physics,
   pickAnim,
+  sitAnim,
+  sitPose,
+  sitStep,
+  startSit,
   step,
   stepClubDoor,
   type GestureName,
+  type SitState,
 } from "@g9/shared";
+import type { MessageKey } from "@/i18n";
 import { loadModel } from "../models/loadModel";
 import { Model, type AnimRequest } from "../models/Model";
 import { useHeightmap } from "../terrain/useHeightmap";
 import { takeGesture, useGestureKeys } from "./gestureInput";
+import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
 
 const DT = 1 / TICK_HZ;
@@ -37,6 +45,8 @@ interface Props {
   followRef: RefObject<Vector3>;
   /** 180m 밖에 나가고 들어올 때만 호출 */
   onOutsideChange: (outside: boolean) => void;
+  /** 화면 안내 문구가 바뀔 때만 호출 */
+  onHintChange: (hint: MessageKey | null) => void;
   /** 개발 모드 디버그 표시(없으면 안 씀) */
   debugRef?: RefObject<HTMLPreElement | null>;
 }
@@ -44,12 +54,14 @@ interface Props {
 export default function Player({
   followRef,
   onOutsideChange,
+  onHintChange,
   debugRef,
 }: Props) {
   const hm = useHeightmap();
   const world = useMemo(() => ({ heightmap: hm }), [hm]);
   const readInput = useMoveInput();
   useGestureKeys();
+  useInteractKey();
   const camera = useThree((s) => s.camera);
 
   const [spawn] = useState(() => createPlayerState(world, SPAWN.x, SPAWN.z));
@@ -57,6 +69,8 @@ export default function Player({
   const prev = useRef(spawn);
   const acc = useRef(0);
   const outside = useRef(false);
+  const sit = useRef<SitState | null>(null);
+  const hint = useRef<MessageKey | null>(null);
 
   // 착지 클립 길이. glb가 없으면 0(착지 동작 없음)
   const astronaut = use(loadModel("astronaut"));
@@ -79,6 +93,29 @@ export default function Player({
     let event = false;
     let moving = false;
     let active = false; // 이동·점프·하강 키. 제스처 해제용
+    // E: 앉아 있으면 일어서기, 아니면 가까운 빈 자리에 앉기(지상에서만)
+    const interact = takeInteract();
+    // 틱이 없는 프레임에도 입력을 잃지 않게 상태에 남김
+    if (interact && sit.current) sit.current = { ...sit.current, leave: true };
+    else if (interact) {
+      const s = cur.current;
+      const seat =
+        s.grounded && s.moveState === "ground"
+          ? nearestSeat(s.x, s.y, s.z)
+          : null;
+      if (seat) {
+        sit.current = startSit(
+          seat,
+          s.x,
+          s.y,
+          s.z,
+          facing.current?.rotation.y ?? 0,
+        );
+        gesture.current = null;
+        landLeft.current = 0;
+        event = true;
+      }
+    }
     while (acc.current >= DT) {
       const input = readInput(camera);
       moving = input.moveX !== 0 || input.moveZ !== 0;
@@ -91,7 +128,34 @@ export default function Player({
         nearClubDoor(c.x - CLUB.x, c.z - CLUB.z),
         DT,
       );
-      cur.current = step(cur.current, input, DT, world);
+      if (sit.current) {
+        // 앉은 동안 이동·점프는 위치를 바꾸지 않고 일어서기 입력으로만 씀
+        const st = sit.current;
+        const next = sitStep(st, moving || input.jump, DT);
+        const s = cur.current;
+        // 스페이스를 누른 채 일어서도 점프로 치지 않게 누른 시간은 계속 셈
+        const held = input.jump ? s.jumpHeld + DT : 0;
+        const p = next
+          ? sitPose(next)
+          : { x: st.seat.standX, y: st.from.y, z: st.seat.standZ };
+        cur.current = {
+          ...s,
+          x: p.x,
+          y: p.y,
+          z: p.z,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          grounded: true,
+          moveState: "ground",
+          descendReason: null,
+          jumpHeld: held,
+        };
+        if (next?.phase !== st.phase) event = true;
+        sit.current = next;
+      } else {
+        cur.current = step(cur.current, input, DT, world);
+      }
       acc.current -= DT;
       if (prev.current.grounded !== cur.current.grounded) {
         event = true;
@@ -107,8 +171,10 @@ export default function Player({
     body.current?.position.set(x, y, z);
     followRef.current.set(x, y, z);
 
-    // 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전
-    if (facing.current && Math.hypot(s.vx, s.vz) > 0.1) {
+    // 앉기 중에는 자리 방향, 아니면 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전
+    if (facing.current && sit.current) {
+      facing.current.rotation.y = sitPose(sit.current).rotationY;
+    } else if (facing.current && Math.hypot(s.vx, s.vz) > 0.1) {
       const target = Math.atan2(s.vx, s.vz);
       const r = facing.current.rotation;
       const diff = Math.atan2(Math.sin(target - r.y), Math.cos(target - r.y));
@@ -119,7 +185,7 @@ export default function Player({
     if (moving && cur.current.grounded) landLeft.current = 0;
     // 제스처: 지상에서만 시작, 시간이 다 되거나 움직이면 해제(대기·이동으로 섞여 돌아감)
     const g = takeGesture();
-    if (g && s.grounded) {
+    if (g && s.grounded && !sit.current) {
       const clip = astronaut?.animations.find((c) => c.name === g);
       gesture.current = {
         name: g,
@@ -130,7 +196,12 @@ export default function Player({
     if (gesture.current && (active || !s.grounded || gesture.current.left <= 0))
       gesture.current = null;
     // 착지·이륙마다 seq를 올려서 같은 once 클립도 처음부터 다시 재생
-    const name = pickAnim(s, landLeft.current, gesture.current?.name ?? null);
+    const name = pickAnim(
+      s,
+      landLeft.current,
+      gesture.current?.name ?? null,
+      sit.current ? sitAnim(sit.current) : null,
+    );
     if (event || name !== anim.current.name) {
       anim.current = {
         name,
@@ -159,6 +230,15 @@ export default function Player({
       fill.current.position.y = (ratio - 1) * 0.3;
     }
 
+    const nextHint: MessageKey | null =
+      !sit.current && s.grounded && nearestSeat(s.x, s.y, s.z)
+        ? "sitHint"
+        : null;
+    if (nextHint !== hint.current) {
+      hint.current = nextHint;
+      onHintChange(nextHint);
+    }
+
     const isOutside = Math.hypot(s.x, s.z) > BOUNDARY_PUSH_RADIUS;
     if (isOutside !== outside.current) {
       outside.current = isOutside;
@@ -173,6 +253,7 @@ export default function Player({
         `speed  h ${Math.hypot(s.vx, s.vz).toFixed(2)}  v ${s.vy.toFixed(2)} m/s`,
         `pos    ${s.x.toFixed(1)}, ${s.y.toFixed(1)}, ${s.z.toFixed(1)}`,
         `anim   ${anim.current.name} #${anim.current.seq}`,
+        `seat   ${sit.current ? `${sit.current.seat.id} ${sit.current.phase}` : "-"}`,
       ].join("\n");
     }
   });

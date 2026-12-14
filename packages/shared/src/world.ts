@@ -151,6 +151,49 @@ export const PROP_SIZES: Record<
   prop_airlock_bench: { width: 2.26, depth: 0.38, height: 0.46 },
 };
 
+/**
+ * 앉는 자리(소품 로컬 좌표, m). lunar_base.blend에서 잰 값.
+ * x·z: 좌면 앞 끝 가운데, y: 좌면 윗면 높이, facing: 앉아서 보는 방향(로컬 +Z = 0, 라디안), study: 공부 자세
+ */
+export interface PropSeat {
+  x: number;
+  z: number;
+  y: number;
+  facing: number;
+  study?: boolean;
+}
+
+/** 곡선 소파 쿠션 다섯 개: 호 중심 (0, 1.5)에서 반지름 1.908이 앞 끝, 각 0·±29.22·±58.44° */
+const SOFA_SEAT_DEG = [58.44, 29.22, 0, -29.22, -58.44];
+
+export const PROP_SEATS: Record<string, PropSeat[]> = {
+  // 쿠션 폭 1.53을 두 자리로. 윗면 0.415, 앞 끝 z 0.278 (등받이 없음, +Z가 허브 가운데)
+  prop_hub_bench: [-0.38, 0.38].map((x) => ({
+    x,
+    z: 0.278,
+    y: 0.415,
+    facing: 0,
+  })),
+  // 패드 세 칸(가운데 x -0.75, 0, 0.75). 윗면 0.464, 앞 끝 z 0.185
+  prop_airlock_bench: [-0.75, 0, 0.75].map((x) => ({
+    x,
+    z: 0.185,
+    y: 0.464,
+    facing: 0,
+  })),
+  // 쿠션 윗면 0.461, 호 중심(테이블 쪽)을 봄
+  prop_lounge_sofa: SOFA_SEAT_DEG.map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    return {
+      x: -1.908 * Math.sin(a),
+      z: 1.5 - 1.908 * Math.cos(a),
+      y: 0.461,
+      facing: a,
+    };
+  }),
+  // shortcut: 열람실 의자(prop_library_chair, G9-21)가 없어 공부 자리는 아직 없음. 의자가 들어오면 study: true로 추가
+};
+
 /** 기지 껍데기 충돌 두께 (m). 모델 벽·지붕 두께 약 0.2~0.23m */
 export const WALL_THICKNESS = 0.2;
 /** 출입구 폭·높이 (m). world.md '기지 평면' 통로 크기와 같음 */

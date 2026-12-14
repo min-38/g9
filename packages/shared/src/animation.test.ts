@@ -42,7 +42,7 @@ describe("pickAnim", () => {
     expect(pickAnim(at({ vx: 2 }), 0.3)).toBe("land");
   });
   it("착석이 가장 우선", () => {
-    expect(pickAnim(at({ vx: 2 }), 0.3, "wave", true)).toBe("sit");
+    expect(pickAnim(at({ vx: 2 }), 0.3, "wave", "sit")).toBe("sit");
   });
   it("지상 제스처는 착지·대기보다 우선, 공중이면 무시", () => {
     expect(pickAnim(base, 0.3, "num_3")).toBe("num_3");
