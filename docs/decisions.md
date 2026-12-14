@@ -1,0 +1,28 @@
+# 결정 기록
+
+> 한 줄씩, 최신이 위. 형식: 날짜 · 결정 · 관련 문서
+
+- 2026-12-14 · 저장소 첫 커밋만 작업 키 없이 main에 커밋·직접 푸시, 이후는 Git 작업 규칙대로. @design/은 저장소에 올리지 않음 · process/git.md
+- 2026-12-14 · Jira·Git 규칙을 Confluence에서 docs/process/로 옮겨 g9는 Confluence를 거치지 않음. 작업 영역 레이블은 g9 목록(design·3d·animation·frontend·backend·infra·qa), 기능 레이블 area:*는 공통 규칙대로 · process/jira.md, process/git.md
+- 2026-12-14 · 기지 돔 충돌은 겉모양(반타원체) 높이 그대로, 돔 위에 설 수 있음. 원기둥 충돌은 허공에 서게 돼서 기각 · specs/mvp1-scene.md
+- 2026-12-14 · 점프는 스페이스를 누르는 즉시, 0.2초 넘게 누르고 있으면 제트팩으로 전환(뗄 때 판정하면 최대 0.2초 지연) · system/movement.md
+- 2026-12-14 · 맵 경계는 중심 기준 원형(반지름 180m 밀어냄, 200m 한계), 월드맵 그림도 원으로 수정 · concept/world.md
+- 2026-12-14 · 높이맵은 PNG와 같은 값의 raw Uint16 .bin을 같이 두고 코드는 .bin을 읽음(브라우저가 16bit PNG를 8bit로 디코딩) · tech/assets.md
+- 2026-12-14 · 공중 수평 속도도 WALK_SPEED까지만, AIR_DRAG는 이동 입력 없을 때만(서버 검증 상한 1.3배와 맞춤) · system/movement.md
+- 2026-12-14 · 문서를 저장소 docs/에 컨셉·시스템·기술·명세·ERD로 나눠 관리, Confluence는 사람용 요약 · README.md
+- 2026-12-14 · 렌더링은 React Three Fiber 유지(Godot 웹 검토 후 기각: UI·로그인·로딩·AI 코딩 면에서 불리) · tech/architecture.md
+- 2026-12-14 · 저장소는 pnpm 모노레포(apps/web, apps/server, packages/shared), 물리·이동 로직은 shared에서 서버와 공유 · tech/architecture.md
+- 2026-12-14 · 낮밤은 실제 태양 위치 그대로, 밤에는 지구빛과 조명으로 밝힘 · concept/world.md
+- 2026-12-14 · 스폰은 첫 접속만 착륙장, 이후 허브 · concept/world.md
+- 2026-12-14 · 맵 400 x 400m 평면, 특정 명소 없는 실제 달 지형(LRO), 기지 중앙·클럽 동쪽 75m·착륙장 남쪽 115m · concept/world.md
+- 2026-12-14 · 기지는 허브·열람실·라운지·에어록 4모듈, 평면 배치 확정, 바깥 출입은 에어록 하나 · concept/world.md
+- 2026-12-14 · 클럽은 기지 밖 지붕 없는 야외 무대 · concept/world.md
+- 2026-12-13 · 서버는 한국 한 곳으로 시작, 채널은 지역 구분 없이 표시, 필요 시 지역 서버 추가 · tech/architecture.md
+- 2026-12-13 · 분석은 GA4(EU·영국 동의 후, 광고 기능 끔, 2개월 보관) · tech/compliance.md
+- 2026-12-13 · 신고·제재 기록 1년 보관 · tech/compliance.md
+- 2026-12-13 · 가입 연령 한국 만 14세, 해외 만 16세 · tech/compliance.md
+- 2026-12-13 · 3D 전용, 3인칭 자유 시점 카메라(오른쪽 드래그 회전, 휠 줌) · system/movement.md
+- 2026-12-13 · Jira는 칸반 + 백로그, 라벨 design/3d/animation/frontend/backend/infra/qa · concept/overview.md
+- 2026-12-12 · 이름 g9, PC 웹 전용, MVP는 달 · concept/overview.md
+- 2026-12-12 · 서버 일부 검증, Supabase, 구석 분산형 UI, 무료 티어, 내장 그래픽 60fps · tech/architecture.md
+- 2026-12-12 · 게스트는 채팅 쓰기 불가·회색 우주복, 친구는 MVP 포함, DM 없음 · system/moderation.md
