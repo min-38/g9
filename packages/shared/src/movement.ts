@@ -1,6 +1,11 @@
 // 이동 로직. 규칙: docs/system/movement.md, docs/specs/mvp1-movement.md
 // 렌더링과 분리된 순수 함수. 클라이언트 예측과 서버 검증(MVP 2)이 같은 코드를 쓴다.
-import { canMoveTo, getSurfaceHeight, getSurfaceNormal } from "./collision";
+import {
+  canMoveTo,
+  getCeilingHeight,
+  getSurfaceHeight,
+  getSurfaceNormal,
+} from "./collision";
 import { physics } from "./physics";
 import type { Heightmap } from "./terrain";
 import type { MoveState } from "./types";
@@ -163,7 +168,7 @@ export function step(
   const len = Math.hypot(input.moveX, input.moveZ);
   const mx = len > 1 ? input.moveX / len : input.moveX;
   const mz = len > 1 ? input.moveZ / len : input.moveZ;
-  const normal = getSurfaceNormal(hm, s.x, s.z);
+  const normal = getSurfaceNormal(hm, s.x, s.z, s.y);
   const steep =
     s.grounded && normal[1] < Math.cos((P.MAX_SLOPE_DEG * Math.PI) / 180);
   if (s.grounded && !steep) {
@@ -230,14 +235,17 @@ export function step(
   }
 
   // --- 수직 이동, 지면 따라가기, 착지
-  const surface = getSurfaceHeight(hm, s.x, s.z);
+  // 발 아래(오를 수 있는 만큼 위까지) 표면. 실내에서는 지붕이 아니라 바닥
+  const run = Math.hypot(dx, dz);
+  const footY = s.y;
+  const surface = getSurfaceHeight(hm, s.x, s.z, footY + run * tanSlope);
   if (s.grounded && !jumped) {
     // 내리막은 45°까지, 또는 도착점 표면이 그만큼 가파르면(미끄러지는 중) 붙어서 감.
     // 박스 모서리처럼 도착점이 평평한데 많이 낮으면 떨어짐
     const drop = s.y - surface;
-    const n2 = getSurfaceNormal(hm, s.x, s.z);
+    const n2 = getSurfaceNormal(hm, s.x, s.z, surface);
     const tanHere = Math.hypot(n2[0], n2[2]) / n2[1];
-    if (drop <= Math.hypot(dx, dz) * Math.max(tanSlope, tanHere) + 1e-6) {
+    if (drop <= run * Math.max(tanSlope, tanHere) + 1e-6) {
       s.y = surface;
       s.vy = 0;
     } else {
@@ -254,6 +262,12 @@ export function step(
     s.moveState = "ground";
     s.descendReason = null;
     s.sinceLanded = 0;
+  }
+  // 실내 높이 제한: 머리가 천장 - CEILING_MARGIN에 닿으면 멈춤
+  const ceiling = getCeilingHeight(s.x, s.z, footY) - P.CEILING_MARGIN;
+  if (s.y + P.BODY_HEIGHT > ceiling) {
+    s.y = Math.max(surface, Math.min(s.y, ceiling - P.BODY_HEIGHT));
+    if (s.vy > 0) s.vy = 0;
   }
   const cap = surface + P.ALTITUDE_CAP;
   if (s.y > cap) {

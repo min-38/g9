@@ -35,6 +35,12 @@ export const physics = {
   FLOAT_BOB_PERIOD: 3,
   /** 지면 기준 최대 고도, 실외 (m) */
   ALTITUDE_CAP: 15,
+  /** 캐릭터 키 (m). 천장·출입구 높이 판단. docs/tech/assets.md '좌표와 원점' */
+  BODY_HEIGHT: 1.2,
+  /** 실내 천장과 머리 사이 최소 간격 (m). movement.md '연료'(천장 - 0.3m) */
+  CEILING_MARGIN: 0.3,
+  /** 캐릭터 몸 반지름 (m). 벽에서 이만큼 떨어져 멈춤. 문서에 값 없음, astronaut.glb 팔 끝 폭(±0.4m) 기준 */
+  BODY_RADIUS: 0.4,
   /** 다른 플레이어와 겹치면 밀어내는 반경 (m) */
   PUSH_RADIUS: 0.5,
   /** 이보다 가파르면 오르지 못하고 미끄러짐 (도). movement.md '물리 규칙', specs/mvp1-scene.md */

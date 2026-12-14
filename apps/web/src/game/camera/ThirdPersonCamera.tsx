@@ -110,7 +110,7 @@ export default function ThirdPersonCamera({
     v.pitch += (g.pitch - v.pitch) * k;
 
     // 고도가 높을수록 멀리: 지면 + ALTITUDE_CAP에서 +ALTITUDE_EXTRA_MAX
-    const altitude = Math.max(0, f.y - getSurfaceHeight(hm, f.x, f.z));
+    const altitude = Math.max(0, f.y - getSurfaceHeight(hm, f.x, f.z, f.y));
     const want =
       g.zoom +
       C.ALTITUDE_EXTRA_MAX * Math.min(1, altitude / physics.ALTITUDE_CAP);

@@ -1,35 +1,123 @@
 import { physics } from "./physics";
 import { getGroundHeight, type Heightmap } from "./terrain";
-import { STRUCTURES, type Structure } from "./world";
+import { DOOR_SIZE, STRUCTURES, WALL_THICKNESS, type Structure } from "./world";
 
-/** 구조물 윗면 높이. (x, z)가 구조물 밖이면 -Infinity */
-function structureTop(s: Structure, x: number, z: number): number {
+/** 한 기둥(x, z)에서 막힌 높이 구간 [아래, 위] */
+type Span = [number, number];
+
+/** 반타원체 높이: 높이 x √(1 - (d / 반지름)²). 밖이면 -Infinity */
+function ellipsoid(radius: number, height: number, d: number): number {
+  const t = 1 - (d / radius) ** 2;
+  return t >= 0 ? height * Math.sqrt(t) : -Infinity;
+}
+
+/** 출입구(방향 dir, 중심 cx·cz에서 그쪽 절반, 폭 DOOR_SIZE) 안이면 바닥~DOOR_SIZE를 비움 */
+function cutDoors(
+  spans: Span[],
+  doors: [number, number][],
+  dx: number,
+  dz: number,
+): Span[] {
+  for (const [ux, uz] of doors) {
+    const along = dx * ux + dz * uz;
+    const side = Math.abs(dx * uz - dz * ux);
+    if (along <= 0 || side > DOOR_SIZE / 2) continue;
+    spans = spans.flatMap(([b, t]): Span[] => {
+      if (t <= DOOR_SIZE) return [];
+      return [[Math.max(b, DOOR_SIZE), t]];
+    });
+  }
+  return spans;
+}
+
+function inRect(
+  s: { minX: number; maxX: number; minZ: number; maxZ: number },
+  x: number,
+  z: number,
+) {
+  return x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ;
+}
+
+/** 구조물이 (x, z) 기둥에서 막는 높이 구간들 */
+function spansAt(s: Structure, x: number, z: number): Span[] {
+  const T = WALL_THICKNESS;
   switch (s.kind) {
     case "dome": {
-      // 반타원체: 높이 x √(1 - (d / 반지름)²)
-      const t = 1 - ((x - s.x) ** 2 + (z - s.z) ** 2) / s.radius ** 2;
-      return t >= 0 ? s.height * Math.sqrt(t) : -Infinity;
+      const d = Math.hypot(x - s.x, z - s.z);
+      const top = ellipsoid(s.radius, s.height, d);
+      if (top === -Infinity) return [];
+      // 안쪽 면은 두께만큼 작은 반타원체. 그 밖(벽 고리)은 바닥부터 막힘
+      const inner = ellipsoid(s.radius - T, s.height - T, d);
+      const spans: Span[] = [[Math.max(0, inner), top]];
+      return cutDoors(spans, s.doors, x - s.x, z - s.z);
+    }
+    case "room": {
+      if (!inRect(s, x, z)) return [];
+      const inside =
+        x > s.minX + T && x < s.maxX - T && z > s.minZ + T && z < s.maxZ - T;
+      const spans: Span[] = [[inside ? s.height - T : 0, s.height]];
+      const cx = (s.minX + s.maxX) / 2;
+      const cz = (s.minZ + s.maxZ) / 2;
+      return cutDoors(spans, s.doors, x - cx, z - cz);
+    }
+    case "tube": {
+      if (!inRect(s, x, z)) return [];
+      // 양옆 벽은 바닥부터, 가운데는 지붕만. 양 끝은 뚫림
+      const side =
+        s.axis === "x"
+          ? Math.min(z - s.minZ, s.maxZ - z)
+          : Math.min(x - s.minX, s.maxX - x);
+      return [[side < T ? 0 : s.height - T, s.height]];
     }
     case "box":
-      return x >= s.minX && x <= s.maxX && z >= s.minZ && z <= s.maxZ
-        ? s.height
-        : -Infinity;
+      return inRect(s, x, z) ? [[-Infinity, s.height]] : [];
     case "cylinder":
       return (x - s.x) ** 2 + (z - s.z) ** 2 <= s.radius ** 2
-        ? s.height
-        : -Infinity;
+        ? [[-Infinity, s.height]]
+        : [];
   }
 }
 
-/** 설 수 있는 표면 높이: 지형과 구조물 윗면 중 높은 쪽 */
-export function getSurfaceHeight(hm: Heightmap, x: number, z: number): number {
-  let h = getGroundHeight(hm, x, z);
-  for (const s of STRUCTURES) h = Math.max(h, structureTop(s, x, z));
-  return h;
+function allSpans(x: number, z: number): Span[] {
+  return STRUCTURES.flatMap((s) => spansAt(s, x, z));
 }
 
 /**
- * (x, y, z)에서 단위 방향 (dx, dy, dz)로 maxDist까지 갈 때 지형·구조물 표면에 margin보다 가까워지기 전 거리.
+ * 설 수 있는 표면 높이: 지형과 구조물 윗면 중 y 이하에서 가장 높은 것.
+ * y를 안 주면 맨 위 표면(지붕 포함). 실내에서는 발 높이를 줘야 지붕이 아니라 바닥이 나옴
+ */
+export function getSurfaceHeight(
+  hm: Heightmap,
+  x: number,
+  z: number,
+  y = Infinity,
+): number {
+  let h = getGroundHeight(hm, x, z);
+  for (const [, t] of allSpans(x, z)) if (t <= y + 1e-6 && t > h) h = t;
+  return h;
+}
+
+/** 발 높이 footY에서 머리 위로 처음 막히는 높이(천장 아랫면). 없으면 Infinity */
+export function getCeilingHeight(x: number, z: number, footY: number): number {
+  let c = Infinity;
+  for (const [b, t] of allSpans(x, z)) if (t > footY + 1e-6 && b < c) c = b;
+  return Math.max(c, footY);
+}
+
+/** (x, y, z)가 지형 아래거나 구조물 속인지. margin만큼 위아래로 넓혀 봄 */
+function isBlocked(
+  hm: Heightmap,
+  x: number,
+  y: number,
+  z: number,
+  margin: number,
+) {
+  if (y < getGroundHeight(hm, x, z) + margin) return true;
+  return allSpans(x, z).some(([b, t]) => y > b - margin && y < t + margin);
+}
+
+/**
+ * (x, y, z)에서 단위 방향 (dx, dy, dz)로 maxDist까지 갈 때 지형·구조물에 margin보다 가까워지기 전 거리.
  * 카메라가 벽·지형 속으로 들어가지 않게 캐릭터 쪽으로 당길 때 씀. 0.1m 간격으로 표본 조사.
  */
 export function clearDistance(
@@ -45,31 +133,34 @@ export function clearDistance(
 ): number {
   const stepLen = 0.1;
   for (let d = stepLen; d <= maxDist; d += stepLen) {
-    if (y + dy * d < getSurfaceHeight(hm, x + dx * d, z + dz * d) + margin) {
+    if (isBlocked(hm, x + dx * d, y + dy * d, z + dz * d, margin)) {
       return Math.max(0, d - stepLen);
     }
   }
   return maxDist;
 }
 
-/** 표면 법선(단위 벡터, y가 위). 구조물 포함. 미끄러짐 판단용 */
+/** 표면 법선(단위 벡터, y가 위). 구조물 포함. footY가 있으면 그 높이에서 밟고 있는 면 기준. 미끄러짐 판단용 */
 export function getSurfaceNormal(
   hm: Heightmap,
   x: number,
   z: number,
+  footY = Infinity,
 ): [number, number, number] {
   const d = 0.1;
-  const dx =
-    (getSurfaceHeight(hm, x + d, z) - getSurfaceHeight(hm, x - d, z)) / (2 * d);
-  const dz =
-    (getSurfaceHeight(hm, x, z + d) - getSurfaceHeight(hm, x, z - d)) / (2 * d);
+  // 이웃 표본은 발보다 조금 위(약 84°까지)의 면까지 봄. 실내에서 지붕을 잡지 않게
+  const y = footY + d * 10;
+  const h = (px: number, pz: number) => getSurfaceHeight(hm, px, pz, y);
+  const dx = (h(x + d, z) - h(x - d, z)) / (2 * d);
+  const dz = (h(x, z + d) - h(x, z - d)) / (2 * d);
   const len = Math.hypot(dx, 1, dz);
   return [-dx / len, 1 / len, -dz / len];
 }
 
 /**
  * 발 높이 footY에서 (fromX, fromZ) → (toX, toZ)로 갈 수 있는지.
- * 오르막이 MAX_SLOPE_DEG보다 가파르면 막힘: 돔 옆면·박스 벽이 벽이 되고, 위에서는 설 수 있다.
+ * 오르막이 MAX_SLOPE_DEG보다 가파르거나, 몸 높이(BODY_HEIGHT) 안에 벽·천장이 있으면 막힘.
+ * 도착점과 그 둘레 BODY_RADIUS 지점을 봐서 벽에서 몸 반지름만큼 떨어져 멈춤
  */
 export function canMoveTo(
   hm: Heightmap,
@@ -79,7 +170,24 @@ export function canMoveTo(
   toX: number,
   toZ: number,
 ): boolean {
-  const rise = getSurfaceHeight(hm, toX, toZ) - footY;
   const run = Math.hypot(toX - fromX, toZ - fromZ);
-  return rise <= run * Math.tan((physics.MAX_SLOPE_DEG * Math.PI) / 180);
+  const tan = Math.tan((physics.MAX_SLOPE_DEG * Math.PI) / 180);
+  if (getGroundHeight(hm, toX, toZ) - footY > run * tan) return false;
+  const solid = (px: number, pz: number, dist: number) => {
+    const climb = footY + dist * tan;
+    for (const [b, t] of allSpans(px, pz))
+      if (t > climb && b < footY + physics.BODY_HEIGHT) return true;
+    return false;
+  };
+  if (solid(toX, toZ, run)) return false;
+  // 몸 둘레 8곳. 이미 닿아 있던 곳은 그쪽으로 다가갈 때만 막아서, 벽을 따라 미끄러지거나 떨어질 수 있음
+  const r = physics.BODY_RADIUS;
+  for (let i = 0; i < 8; i++) {
+    const ox = Math.cos((i * Math.PI) / 4) * r;
+    const oz = Math.sin((i * Math.PI) / 4) * r;
+    if (!solid(toX + ox, toZ + oz, run + r)) continue;
+    const toward = ox * (toX - fromX) + oz * (toZ - fromZ) > 0;
+    if (toward || !solid(fromX + ox, fromZ + oz, r)) return false;
+  }
+  return true;
 }

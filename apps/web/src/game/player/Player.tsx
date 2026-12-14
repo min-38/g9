@@ -133,7 +133,7 @@ export default function Player({
     // 공중이면 바로 아래 지면에 원형 그림자
     if (shadow.current) {
       shadow.current.visible = !s.grounded;
-      shadow.current.position.set(x, getSurfaceHeight(hm, x, z) + 0.03, z);
+      shadow.current.position.set(x, getSurfaceHeight(hm, x, z, y) + 0.03, z);
     }
 
     // 연료 게이지: 쓰거나 충전 중에만, 20% 미만이면 깜빡임
@@ -158,7 +158,7 @@ export default function Player({
       debugRef.current.textContent = [
         `state  ${s.moveState}${s.descendReason ? ` (${s.descendReason})` : ""}`,
         `fuel   ${s.fuel.toFixed(2)} / ${physics.FUEL_MAX}s`,
-        `alt    ${(s.y - getSurfaceHeight(hm, s.x, s.z)).toFixed(2)}m`,
+        `alt    ${(s.y - getSurfaceHeight(hm, s.x, s.z, s.y)).toFixed(2)}m`,
         `speed  h ${Math.hypot(s.vx, s.vz).toFixed(2)}  v ${s.vy.toFixed(2)} m/s`,
         `pos    ${s.x.toFixed(1)}, ${s.y.toFixed(1)}, ${s.z.toFixed(1)}`,
         `anim   ${anim.current.name} #${anim.current.seq}`,

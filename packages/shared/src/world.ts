@@ -31,7 +31,7 @@ export const LOUNGE = { x: -14, z: 0, radius: 4, height: 4.5 };
 export const AIRLOCK = { x: 0, z: 11, width: 4, depth: 4, height: 3 };
 export const CORRIDOR_SIZE = 2.5; // 폭·높이
 /**
- * 임시 통로를 양 끝에서 돔·에어록 안으로 늘리는 길이 (m).
+ * 임시 통로 모델을 양 끝에서 돔·에어록 안으로 늘리는 길이 (m). 그림용(충돌은 STRUCTURES의 tube).
  * 돔은 위로 갈수록 좁아져 평면 길이 그대로면 통로 윗부분과 돔 사이에 틈이 생김. 실제 모델은 돔에 구멍이 있어 필요 없음
  */
 export const CORRIDOR_OVERLAP = 1.5;
@@ -55,9 +55,40 @@ export const PLACEMENTS = [
   { model: "landing_pad", x: LANDING_PAD.x, z: LANDING_PAD.z, rotationY: 0 },
 ] as const;
 
-/** 충돌 모양. 바닥 높이 0인 평탄 구역 위에 있으므로 height는 절대 높이 */
+/**
+ * 충돌 모양. 바닥 높이 0인 평탄 구역 위에 있으므로 높이는 절대 높이.
+ * dome·room·tube는 속이 빈 껍데기(벽 두께 WALL_THICKNESS)라 안을 걸을 수 있고 지붕 위에도 설 수 있음.
+ * box·cylinder는 속이 찬 덩어리
+ */
 export type Structure =
-  | { kind: "dome"; x: number; z: number; radius: number; height: number }
+  | {
+      kind: "dome";
+      x: number;
+      z: number;
+      radius: number;
+      height: number;
+      /** 출입구 방향(단위 벡터 [x, z]). 폭·높이 DOOR_SIZE로 뚫림 */
+      doors: [number, number][];
+    }
+  | {
+      kind: "room";
+      minX: number;
+      maxX: number;
+      minZ: number;
+      maxZ: number;
+      height: number;
+      doors: [number, number][];
+    }
+  | {
+      kind: "tube";
+      minX: number;
+      maxX: number;
+      minZ: number;
+      maxZ: number;
+      height: number;
+      /** 뚫린 방향(양 끝) */
+      axis: "x" | "z";
+    }
   | {
       kind: "box";
       minX: number;
@@ -67,6 +98,11 @@ export type Structure =
       height: number;
     }
   | { kind: "cylinder"; x: number; z: number; radius: number; height: number };
+
+/** 기지 껍데기 충돌 두께 (m). 모델 벽·지붕 두께 약 0.2~0.23m */
+export const WALL_THICKNESS = 0.2;
+/** 출입구 폭·높이 (m). world.md '기지 평면' 통로 크기와 같음 */
+export const DOOR_SIZE = CORRIDOR_SIZE;
 
 /** 클럽 무대(임시): 원판 북쪽 끝. 세부 크기는 미정(world.md '공간 규칙') */
 export const CLUB_STAGE = {
@@ -78,40 +114,58 @@ export const CLUB_STAGE = {
 export const LANDING_PAD_HEIGHT = 0.1;
 
 const half = CORRIDOR_SIZE / 2;
+const E: [number, number] = [1, 0];
+const W: [number, number] = [-1, 0];
+const S: [number, number] = [0, 1];
+const N: [number, number] = [0, -1];
+
+/**
+ * 통로를 돔 안으로 늘리는 길이 (m). 돔은 가장자리가 낮아서(높이 2.5m 지점이 반지름보다 안쪽)
+ * 통로 지붕이 돔 표면과 만나는 곳까지 늘려야 지붕 위·출입구 옆에 틈이 없음
+ */
+function domeOverlap(d: { radius: number; height: number }) {
+  const r = d.radius * Math.sqrt(1 - (CORRIDOR_SIZE / d.height) ** 2);
+  return d.radius - Math.sqrt(r * r - half * half);
+}
+
 export const STRUCTURES: Structure[] = [
-  { kind: "dome", ...HUB },
-  { kind: "dome", ...LIBRARY },
-  { kind: "dome", ...LOUNGE },
+  { kind: "dome", ...HUB, doors: [E, W, S] },
+  { kind: "dome", ...LIBRARY, doors: [W] },
+  { kind: "dome", ...LOUNGE, doors: [E] },
   {
-    kind: "box",
+    kind: "room",
     minX: AIRLOCK.x - AIRLOCK.width / 2,
     maxX: AIRLOCK.x + AIRLOCK.width / 2,
     minZ: AIRLOCK.z - AIRLOCK.depth / 2,
     maxZ: AIRLOCK.z + AIRLOCK.depth / 2,
     height: AIRLOCK.height,
+    doors: [N, S], // 북: 허브 통로, 남: 외부 해치
   },
   {
-    kind: "box",
-    minX: HUB.radius - CORRIDOR_OVERLAP,
-    maxX: LIBRARY.x - LIBRARY.radius + CORRIDOR_OVERLAP,
+    kind: "tube",
+    axis: "x",
+    minX: HUB.radius - domeOverlap(HUB),
+    maxX: LIBRARY.x - LIBRARY.radius + domeOverlap(LIBRARY),
     minZ: -half,
     maxZ: half,
     height: CORRIDOR_SIZE,
   },
   {
-    kind: "box",
-    minX: LOUNGE.x + LOUNGE.radius - CORRIDOR_OVERLAP,
-    maxX: -HUB.radius + CORRIDOR_OVERLAP,
+    kind: "tube",
+    axis: "x",
+    minX: LOUNGE.x + LOUNGE.radius - domeOverlap(LOUNGE),
+    maxX: -HUB.radius + domeOverlap(HUB),
     minZ: -half,
     maxZ: half,
     height: CORRIDOR_SIZE,
   },
   {
-    kind: "box",
+    kind: "tube",
+    axis: "z",
     minX: -half,
     maxX: half,
-    minZ: HUB.radius - CORRIDOR_OVERLAP,
-    maxZ: AIRLOCK.z - AIRLOCK.depth / 2 + CORRIDOR_OVERLAP,
+    minZ: HUB.radius - domeOverlap(HUB),
+    maxZ: AIRLOCK.z - AIRLOCK.depth / 2 + WALL_THICKNESS,
     height: CORRIDOR_SIZE,
   },
   { kind: "cylinder", ...CLUB, height: CLUB_STAGE.floorHeight },
