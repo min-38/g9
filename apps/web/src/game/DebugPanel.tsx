@@ -3,6 +3,7 @@
 import { Leva, button, useControls } from "leva";
 import { GESTURES, physics, type Physics } from "@g9/shared";
 import { requestGesture } from "./player/gestureInput";
+import { setSkySpeed, skyClock } from "./skyClock";
 
 // 개발 모드 전용. 값을 바꾸면 공용 physics 객체에 바로 써서 다음 프레임부터 반영된다.
 export default function DebugPanel({ hidden }: { hidden: boolean }) {
@@ -30,5 +31,24 @@ export default function DebugPanel({ hidden }: { hidden: boolean }) {
       ]),
     ),
   );
+  // 하늘 시각을 일 단위로 옮기거나 배속으로 돌려 낮밤·ISS 확인 (60배면 ISS 한 바퀴 약 1.5분)
+  useControls("sky", {
+    offsetDays: {
+      value: skyClock.offsetDays,
+      min: -30,
+      max: 30,
+      step: 0.25,
+      onChange: (v: number) => {
+        skyClock.offsetDays = v;
+      },
+    },
+    speed: {
+      value: skyClock.speed,
+      min: 1,
+      max: 3600,
+      step: 1,
+      onChange: (v: number) => setSkySpeed(v),
+    },
+  });
   return <Leva hidden={hidden} />;
 }

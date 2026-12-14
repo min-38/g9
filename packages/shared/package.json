@@ -12,5 +12,9 @@
   "devDependencies": {
     "typescript": "^5",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "astronomy-engine": "^2.1.19",
+    "satellite.js": "^6.0.2"
   }
 }

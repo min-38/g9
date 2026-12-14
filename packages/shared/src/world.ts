@@ -73,6 +73,12 @@ export const LANDER_STAIR = {
   ],
 };
 
+/**
+ * 기지가 놓인 달 표면 위치 (셀레노그래픽 도, 동경 +). 지구가 북쪽 하늘 고도 약 40°에 오도록 고름(G9-27).
+ * 지형 구역(G9-19)이 정해지면 그 위치로 바꿈
+ */
+export const BASE_SITE = { lat: -50, lon: 0 } as const;
+
 /** 첫 접속 스폰: 착륙장 상판 위, 착륙선 계단 앞. 계단 끝에서 몸 반지름 0.4 + 여유만큼 띄움 */
 const SPAWN_DIST = LANDER.stairEnd + 0.9;
 export const SPAWN = {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
@@ -8,6 +8,7 @@ import {
   Mail,
   Moon,
   Sunrise,
+  Sunset,
   UserPlus,
   Users,
   X,
@@ -18,12 +19,14 @@ import {
   AVAILABILITIES,
   focusTodayMs,
   formatFocus,
+  nextSunCrossing,
   startOfDay,
 } from "@g9/shared";
 import { t, type MessageKey } from "@/i18n";
 import { requestGesture } from "../player/gestureInput";
 import { pressInteract } from "../player/interactInput";
 import { isTyping } from "../player/useMoveInput";
+import { skyNow } from "../skyClock";
 import Chat from "./Chat";
 import Panel from "./Panel";
 import {
@@ -296,7 +299,24 @@ function StatusPicker({ s }: { s: UIState }) {
   );
 }
 
+/** 다음 해돋이·해넘이까지 남은 시간. 교차 시각은 1시간마다 다시 구함 */
+function useSunCrossing() {
+  const now = skyNow(useNow(10_000)).getTime();
+  const hour = Math.floor(now / 3600_000);
+  const c = useMemo(() => nextSunCrossing(new Date(hour * 3600_000)), [hour]);
+  if (!c) return null;
+  const min = Math.max(0, Math.floor((c.at.getTime() - now) / 60_000));
+  const d = Math.floor(min / 1440);
+  const h = Math.floor((min % 1440) / 60);
+  return {
+    rise: c.rise,
+    left: d > 0 ? t("durDayHour", { d, h }) : t("durHourMin", { h, m: min % 60 }),
+  };
+}
+
 function TopRight({ s }: { s: UIState }) {
+  const sun = useSunCrossing();
+  const SunIcon = sun?.rise === false ? Sunset : Sunrise;
   const everyone = [{ status: s.status }, ...s.players];
   const count = (a: string) => everyone.filter((p) => p.status === a).length;
   const channel = t("channelName", { n: s.channel });
@@ -337,12 +357,11 @@ function TopRight({ s }: { s: UIState }) {
           </span>
           <span className={css.row} style={{ color: "var(--muted)", marginTop: 4 }}>
             <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
-              <Sunrise size={ICON - 1} aria-hidden />
-              {t("nextSunrise")}
+              <SunIcon size={ICON - 1} aria-hidden />
+              {t(sun?.rise === false ? "nextSunset" : "nextSunrise")}
             </span>
-            {/* shortcut: 하늘이 고정 태양이라 시각 없음. 실제 태양 고도 계산(MVP 3, G9-8)이 생기면 남은 시간 표시 */}
             <b className={css.num} style={{ color: "var(--text)" }}>
-              --:--
+              {sun?.left ?? "--:--"}
             </b>
           </span>
         </button>
