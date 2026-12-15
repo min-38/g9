@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Check,
   ChevronDown,
@@ -51,7 +51,11 @@ import { ACTIVITY_ICON, ICON, WHEEL_ICON } from "./icons";
 import css from "./hud.module.css";
 
 /** 내 닉네임 글자색. 친구 민트, 그 외 회백색. interaction.md '한·영 레이아웃' */
-export const NAME_COLOR = { me: "#A6BAE8", friend: "#B4D8C9", other: "#F1F3EF" };
+export const NAME_COLOR = {
+  me: "#A6BAE8",
+  friend: "#B4D8C9",
+  other: "#F1F3EF",
+};
 
 /** 휠 반지름(px)과 가운데 취소 영역. hud.module.css .wheel·.wheelCenter와 같게 */
 const WHEEL_R = 160;
@@ -59,6 +63,25 @@ const WHEEL_CENTER_R = 62;
 const SLOT_R = 112;
 /** 화면 가운데에 띄우는 패널. 나머지는 우상단 열에서 채널·진입점 아래에 둠 */
 const CENTER_PANELS: string[] = ["settings", "wheelEdit", "map", "sky"];
+
+/** HUD 배율. 1280×720 기준(interaction.md '한·영 레이아웃')보다 큰 화면에서 비율대로 키움 */
+function hudScale() {
+  return Math.min(
+    2,
+    Math.max(1, Math.min(innerWidth / 1280, innerHeight / 720)),
+  );
+}
+
+function useHudScale() {
+  const [s, setS] = useState(1);
+  useEffect(() => {
+    const on = () => setS(hudScale());
+    on();
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  return s;
+}
 
 export function useNow(ms: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -74,7 +97,8 @@ export function myName(s: UIState) {
 }
 
 export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
-  const s = useUI();  const pointer = useRef({ x: 0, y: 0 });
+  const s = useUI();
+  const pointer = useRef({ x: 0, y: 0 });
   const [slot, setSlot] = useState<number | null>(null);
   const slotRef = useRef<number | null>(null);
 
@@ -83,7 +107,7 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
     const pick = () => {
       const dx = pointer.current.x - innerWidth / 2;
       const dy = pointer.current.y - innerHeight / 2;
-      if (Math.hypot(dx, dy) < WHEEL_CENTER_R) return null;
+      if (Math.hypot(dx, dy) < WHEEL_CENTER_R * hudScale()) return null;
       const a = Math.atan2(dx, -dy); // 위 = 0, 시계 방향
       return ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
     };
@@ -136,35 +160,40 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
   }, []);
 
   const menu = s.panel?.kind === "settings";
+  const scale = useHudScale();
 
   return (
     <div className={css.root}>
       <NameTag s={s} />
-      <TopLeft s={s} />
-      <TopRight s={s} />
-      {s.wheelOpen && <Wheel s={s} slot={slot} />}
-      <Chat s={s} name={myName(s)} />
-      {s.panel && CENTER_PANELS.includes(s.panel.kind) && <Panel s={s} view={s.panel} />}
-      <button
-        className={`${css.btn} ${css.menuBtn}`}
-        aria-pressed={menu}
-        onClick={(e) =>
-          togglePanel({ kind: "settings", tab: "settings" }, e.currentTarget)
-        }
-      >
-        <span className={css.kbd}>Esc</span>
-        {t("menu")}
-      </button>
-      {s.planet && (
-        <div className={`${css.box} ${css.planetLabel}`} role="status">
-          {t(`planet_${s.planet}`)}
-        </div>
-      )}
-      {sitHint && (
-        <div className={`${css.box} ${css.sitHint}`} role="status">
-          {t(sitHint)}
-        </div>
-      )}
+      <div className={css.ui} style={{ "--s": scale } as CSSProperties}>
+        <TopLeft s={s} />
+        <TopRight s={s} />
+        {s.wheelOpen && <Wheel s={s} slot={slot} />}
+        <Chat s={s} name={myName(s)} />
+        {s.panel && CENTER_PANELS.includes(s.panel.kind) && (
+          <Panel s={s} view={s.panel} />
+        )}
+        <button
+          className={`${css.btn} ${css.menuBtn}`}
+          aria-pressed={menu}
+          onClick={(e) =>
+            togglePanel({ kind: "settings", tab: "settings" }, e.currentTarget)
+          }
+        >
+          <span className={css.kbd}>Esc</span>
+          {t("menu")}
+        </button>
+        {s.planet && (
+          <div className={`${css.box} ${css.planetLabel}`} role="status">
+            {t(`planet_${s.planet}`)}
+          </div>
+        )}
+        {sitHint && (
+          <div className={`${css.box} ${css.sitHint}`} role="status">
+            {t(sitHint)}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -209,7 +238,11 @@ function TopLeft({ s }: { s: UIState }) {
           <span className={css.dot} data-status={s.status} />
           <span
             className={
-              focus ? css.focusText : s.status === "online" ? css.onlineText : undefined
+              focus
+                ? css.focusText
+                : s.status === "online"
+                  ? css.onlineText
+                  : undefined
             }
           >
             {t(`status_${s.status}`)}
@@ -273,7 +306,9 @@ function StatusPicker({ s }: { s: UIState }) {
               >
                 <Icon size={ICON} aria-hidden />
                 {t(`act_${a}`)}
-                {s.activity === a && <Check size={ICON} className={css.check} />}
+                {s.activity === a && (
+                  <Check size={ICON} className={css.check} />
+                )}
               </button>
             );
           })}
@@ -323,7 +358,9 @@ function TopRight({ s }: { s: UIState }) {
             onClick={(e) => togglePanel({ kind: "people" }, e.currentTarget)}
           >
             <span className={css.row} style={{ fontWeight: 700 }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+              >
                 <Moon size={ICON - 1} aria-hidden />
                 {channel}
               </span>
@@ -342,11 +379,20 @@ function TopRight({ s }: { s: UIState }) {
             onClick={(e) => togglePanel({ kind: "sky" }, e.currentTarget)}
           >
             <span className={css.row} style={{ color: "var(--muted)" }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: "var(--fs-s)",
+                }}
+              >
                 <SunIcon size={ICON - 1} aria-hidden />
                 {t(sun?.rise === false ? "nextSunset" : "nextSunrise")}
               </span>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+              <span
+                style={{ display: "inline-flex", alignItems: "center", gap: 2 }}
+              >
                 <b className={css.num} style={{ color: "var(--text)" }}>
                   {sun?.left ?? "--:--"}
                 </b>
@@ -356,7 +402,14 @@ function TopRight({ s }: { s: UIState }) {
           </button>
           {s.cloudDay && (
             <span className={`${css.row} ${css.channelNote}`}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 6,
+                  fontSize: "var(--fs-s)",
+                }}
+              >
                 <Cloud size={ICON - 1} aria-hidden />
                 {t("earthClouds")}
               </span>
@@ -402,10 +455,16 @@ function TopRight({ s }: { s: UIState }) {
           </div>
           <div>{t("sentRequest")}</div>
           <div className={css.actions}>
-            <button className={css.btn} onClick={() => declineRequest(s.toast!.id)}>
+            <button
+              className={css.btn}
+              onClick={() => declineRequest(s.toast!.id)}
+            >
               {t("decline")}
             </button>
-            <button className={css.btn} onClick={() => acceptRequest(s.toast!.id)}>
+            <button
+              className={css.btn}
+              onClick={() => acceptRequest(s.toast!.id)}
+            >
               <Check size={ICON} /> {t("accept")}
             </button>
           </div>
@@ -431,11 +490,26 @@ function Wheel({ s, slot }: { s: UIState; slot: number | null }) {
   const action = slot === null ? null : s.prefs.wheel[slot];
   return (
     <div className={css.wheel} role="menu" aria-label={t("interactionWheel")}>
-      <svg className={css.ring} width={WHEEL_R * 2} height={WHEEL_R * 2} aria-hidden>
+      <svg
+        className={css.ring}
+        width={WHEEL_R * 2}
+        height={WHEEL_R * 2}
+        aria-hidden
+      >
         {s.prefs.wheel.map((_, i) => (
-          <path key={i} d={sectorPath(i)} className={css.sector} data-on={slot === i} />
+          <path
+            key={i}
+            d={sectorPath(i)}
+            className={css.sector}
+            data-on={slot === i}
+          />
         ))}
-        <circle cx={WHEEL_R} cy={WHEEL_R} r={WHEEL_CENTER_R - 4} className={css.wheelHub} />
+        <circle
+          cx={WHEEL_R}
+          cy={WHEEL_R}
+          r={WHEEL_CENTER_R - 4}
+          className={css.wheelHub}
+        />
       </svg>
       {s.prefs.wheel.map((a, i) => {
         const ang = (i * Math.PI) / 4;

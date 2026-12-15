@@ -35,6 +35,19 @@
   letter-spacing: -0.01em;
   color: var(--text);
 }
+/* 1280×720 기준 크기를 화면에 맞춰 키움(1~2배, Hud.tsx hudScale). 안쪽 크기는 vw·vh 대신 이 상자 기준 cqw·cqh.
+   머리 위 이름표(.tag3d)는 월드 좌표를 따르므로 밖에 둠 */
+.ui {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--s, 1));
+  height: calc(100% / var(--s, 1));
+  transform: scale(var(--s, 1));
+  transform-origin: 0 0;
+  container-type: size;
+  pointer-events: none;
+}
 .root svg {
   flex: none;
 }
@@ -167,11 +180,11 @@ button.box:hover::after,
   /* 상태 선택을 열어도 상태 상자가 그 폭으로 늘어나지 않게 */
   align-items: flex-start;
   gap: 8px;
-  max-width: calc(50vw - 48px);
+  max-width: calc(50cqw - 48px);
 }
 .me {
   padding: 10px 12px;
-  width: 200px;
+  width: 224px;
   box-sizing: border-box;
   text-align: left;
   cursor: pointer;
@@ -227,7 +240,7 @@ button.box:hover::after,
   right: 24px;
   top: 24px;
   /* 우하단 메뉴 버튼(24 + 36px) 위까지 */
-  max-height: calc(100vh - 100px);
+  max-height: calc(100cqh - 100px);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -238,7 +251,7 @@ button.box:hover::after,
 }
 .channel {
   padding: 4px;
-  width: 200px;
+  width: 240px;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -341,7 +354,7 @@ button.box:hover::after,
 .panel {
   pointer-events: auto;
   width: 352px;
-  max-width: calc(100vw - 48px);
+  max-width: calc(100cqw - 48px);
   min-height: 0;
   flex: 0 1 auto;
   display: flex;
@@ -354,9 +367,9 @@ button.box:hover::after,
   left: 50%;
   transform: translate(-50%, -50%);
   /* 좁은 화면에서는 좌하단 채팅(24 + 320px)과 겹치지 않게 줄임 */
-  width: clamp(300px, calc(100vw - 704px), 400px);
+  width: clamp(300px, calc(100cqw - 704px), 400px);
   /* 설정·조작 탭을 바꿔도 창 크기가 같게 높이 고정. 넘치면 본문만 스크롤 */
-  height: min(480px, calc(100vh - 48px));
+  height: min(480px, calc(100cqh - 48px));
   max-height: none;
 }
 .panelHead {
@@ -714,7 +727,7 @@ span.keyBtn {
 .picker {
   pointer-events: auto;
   width: 280px;
-  max-height: calc(100vh - 120px - 130px);
+  max-height: calc(100cqh - 120px - 130px);
   display: flex;
   flex-direction: column;
 }
@@ -744,7 +757,7 @@ span.keyBtn {
   left: 24px;
   bottom: 24px;
   width: 320px;
-  max-width: calc(100vw - 48px - 140px);
+  max-width: calc(100cqw - 48px - 140px);
   box-sizing: border-box;
 }
 .chat .logTitle {
@@ -1039,7 +1052,7 @@ span.keyBtn {
 
 /* 기지 지도 (G9-52). 캔버스는 지도 논리 크기 480 x 232 비율 */
 .mini {
-  width: 200px;
+  width: 240px;
   box-sizing: border-box;
   padding: 8px 10px;
   display: block;
@@ -1060,9 +1073,9 @@ span.keyBtn {
   margin: 6px 0;
 }
 .panel.center.mapPanel {
-  width: min(560px, calc(100vw - 48px));
+  width: min(560px, calc(100cqw - 48px));
   height: auto;
-  max-height: calc(100vh - 48px);
+  max-height: calc(100cqh - 48px);
 }
 .mapTabs {
   display: flex;
@@ -1109,7 +1122,7 @@ span.keyBtn {
 /* 천체 관측 (G9-54) */
 .panel.center.fit {
   height: auto;
-  max-height: calc(100vh - 48px);
+  max-height: calc(100cqh - 48px);
 }
 .skyData {
   display: grid;
