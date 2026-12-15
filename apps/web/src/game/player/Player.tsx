@@ -22,6 +22,9 @@ import {
   cameraSettings,
   clubDoor,
   createPlayerState,
+  footEvent,
+  getGroundHeight,
+  onRegolith,
   type PlayerState,
   gestureDuration,
   getSurfaceHeight,
@@ -41,7 +44,9 @@ import {
   type SmokeConfig,
 } from "@g9/shared";
 import type { MessageKey } from "@/i18n";
+import { createFootprints } from "../effects/footprints";
 import { createJetpackSmoke } from "../effects/jetpackSmoke";
+import { createLandingDust } from "../effects/landingDust";
 import { loadModel } from "../models/loadModel";
 import { Model, type AnimRequest } from "../models/Model";
 import { useHeightmap } from "../terrain/useHeightmap";
@@ -114,6 +119,18 @@ export default function Player({
   // 버퍼는 한 번만 할당. 다른 플레이어도 같은 걸 만들어 자기 상태로 update하면 됨
   const smoke = useMemo(() => createJetpackSmoke(smokeConfig), [smokeConfig]);
   useEffect(() => () => smoke.dispose(), [smoke]);
+  // 발자국·착지 먼지(G9-29). 실외 달 표면에서만
+  const footprints = useMemo(() => createFootprints(), []);
+  const dust = useMemo(() => createLandingDust(), []);
+  useEffect(
+    () => () => {
+      footprints.dispose();
+      dust.dispose();
+    },
+    [footprints, dust],
+  );
+  // 다음 걸음에 찍을 발(1 = 왼발, -1 = 오른발)
+  const nextFoot = useRef<1 | -1>(1);
 
   useFrame((state, delta) => {
     // 고정 60Hz로 계산하고 그 사이는 보간. 탭이 멈췄다 돌아오면 한 번에 몰아 돌리지 않게 상한
@@ -185,6 +202,23 @@ export default function Player({
         sit.current = next;
       } else {
         cur.current = step(cur.current, input, DT, world);
+        const s = cur.current;
+        const foot = footEvent(prev.current, s);
+        if (foot && onRegolith(hm, s.x, s.y, s.z)) {
+          // 발끝은 이동 방향, 서 있으면 캐릭터가 보는 방향
+          const yaw =
+            Math.hypot(s.vx, s.vz) > 0.1
+              ? Math.atan2(s.vx, s.vz)
+              : (facing.current?.rotation.y ?? 0);
+          if (foot === "land") {
+            footprints.add(hm, s.x, s.z, yaw, 1);
+            footprints.add(hm, s.x, s.z, yaw, -1);
+            dust.burst(s.x, getGroundHeight(hm, s.x, s.z), s.z);
+          } else {
+            footprints.add(hm, s.x, s.z, yaw, nextFoot.current);
+            nextFoot.current = nextFoot.current === 1 ? -1 : 1;
+          }
+        }
       }
       acc.current -= DT;
       // 뛰듯 걷기 걸음은 이륙·착지로 치지 않음
@@ -228,6 +262,8 @@ export default function Player({
     // 제트팩 연기: 상승 중에만 새로 뿜음. 위치·방향을 정한 뒤라 이번 프레임에 그려질 노즐 자리에서 나옴
     // (Model은 자식이라 useFrame이 먼저 돌아 이번 프레임 애니메이션 자세도 이미 적용돼 있음)
     smoke.update(delta, s.moveState, facing.current);
+    footprints.update(delta);
+    dust.update(delta);
 
     // 착지 중에 이동 키를 누르면 착지 동작을 끊고 걷기로
     if (moving && cur.current.grounded) landLeft.current = 0;
@@ -348,6 +384,8 @@ export default function Player({
       </group>
       {/* 연기는 월드 좌표. 캐릭터 그룹 밖에 둬서 태어난 뒤에는 캐릭터를 따라가지 않음 */}
       <primitive object={smoke.mesh} />
+      <primitive object={footprints.mesh} />
+      <primitive object={dust.mesh} />
       <mesh ref={shadow} rotation-x={-Math.PI / 2} visible={false}>
         <circleGeometry args={[0.35, 24]} />
         <meshBasicMaterial
