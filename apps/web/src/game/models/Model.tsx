@@ -1,7 +1,7 @@
 "use client";
 
-import { use, useMemo, type ReactNode, type RefObject } from "react";
-import { useFrame } from "@react-three/fiber";
+import { use, useEffect, useMemo, type ReactNode, type RefObject } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   AnimationMixer,
   type Material,
@@ -95,10 +95,16 @@ export function Model({
 
   const beams = useMemo(() => object && attachLightBeams(object), [object]);
   const doors = useMemo(() => object && attachClubDoors(object), [object]);
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    if (!beams) return;
+    const { gl, scene, camera } = get();
+    void beams.precompile(gl, scene, camera);
+  }, [beams, get]);
 
   useFrame(({ camera }, delta) => {
     doors?.();
-    // 멀면 조명·빔을 끄고 조명 애니메이션도 멈춤
+    // 멀면 빔과 조명 애니메이션을 멈춤. 실제 조명은 카메라가 실내일 때만 켬
     const near = beams ? beams.update(camera) : true;
     if (loop && near) loop.update(delta);
     if (beams && near) beams.fit();

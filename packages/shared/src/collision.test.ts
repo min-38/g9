@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import { clubDoor, nearClubDoor, stepClubDoor } from "./club";
+import { clubDoor, insideClub, nearClubDoor, stepClubDoor } from "./club";
 import {
   canMoveTo,
   clearDistance,
@@ -573,5 +573,17 @@ describe("rayDistance", () => {
 
   test("막힌 것이 없으면 maxDist", () => {
     expect(rayDistance(100, 2, 50, 1, 0, 0, 13)).toBe(13);
+  });
+});
+
+describe("insideClub", () => {
+  test("실내 바닥 위 사람 키 높이는 안", () => {
+    expect(insideClub(0, 1.7, 0)).toBe(true);
+    expect(insideClub(5, 2, 3)).toBe(true);
+  });
+  test("외피 밖, 지붕 위, 바닥 아래는 밖", () => {
+    expect(insideClub(7.5, 1.7, 0)).toBe(false);
+    expect(insideClub(0, 6, 0)).toBe(false);
+    expect(insideClub(0, 0.1, 0)).toBe(false);
   });
 });
