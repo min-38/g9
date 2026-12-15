@@ -4,6 +4,7 @@ import { Leva, button, useControls } from "leva";
 import { GESTURES, physics, type Physics } from "@g9/shared";
 import { requestGesture } from "./player/gestureInput";
 import { setSkySpeed, skyClock } from "./skyClock";
+import { quality } from "./quality";
 
 // 개발 모드 전용. 값을 바꾸면 공용 physics 객체에 바로 써서 다음 프레임부터 반영된다.
 export default function DebugPanel({ hidden }: { hidden: boolean }) {
@@ -48,6 +49,15 @@ export default function DebugPanel({ hidden }: { hidden: boolean }) {
       max: 3600,
       step: 1,
       onChange: (v: number) => setSkySpeed(v),
+    },
+  });
+  // 저사양 모드(설정 화면이 생기기 전까지 여기서만)
+  useControls("quality", {
+    low: {
+      value: quality.low,
+      onChange: (v: boolean) => {
+        quality.low = v;
+      },
     },
   });
   return <Leva hidden={hidden} />;

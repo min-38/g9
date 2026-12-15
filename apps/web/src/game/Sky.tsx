@@ -26,6 +26,8 @@ import { createSun } from "./sky/sun";
 import { createEarth } from "./sky/earth";
 import { createStars } from "./sky/stars";
 import { createPlanets } from "./sky/planets";
+import { createSatellites } from "./sky/satellites";
+import { quality } from "./quality";
 import { ui } from "./ui/store";
 
 const EARTH_DISTANCE = 1200;
@@ -45,6 +47,9 @@ const ISS_REFRESH_MS = 2 * 3600_000;
 const ISS_SIZE = 4;
 /** ISS 고도(지구 표면에서 떨어진 거리) 과장 배율. 실제 비율이면 지구 원반에 붙어 보이지 않음(예외, G9-28) */
 const ISS_ALT_SCALE = 5;
+
+/** ISS 밖 위성 궤도 데이터를 다시 받는 간격. 서버 캐시와 같음 */
+const SAT_REFRESH_MS = 2 * 3600_000;
 
 /** ISS 궤도 요소를 받아 둠. 실패하면 ISS를 숨김 */
 function useIssTle() {
@@ -71,6 +76,21 @@ export default function Sky() {
   useEffect(() => () => starSky.dispose(), [starSky]);
   const planetSky = useMemo(() => createPlanets(dpr), [dpr]);
   useEffect(() => () => planetSky.dispose(), [planetSky]);
+  const satSky = useMemo(() => createSatellites(EARTH_RADIUS, ISS_ALT_SCALE, dpr), [dpr]);
+  useEffect(() => {
+    // 실패하면 위성 없이 둠
+    const load = () =>
+      fetch("/api/satellites")
+        .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+        .then((t) => satSky.setTles(t))
+        .catch(() => {});
+    load();
+    const id = setInterval(load, SAT_REFRESH_MS);
+    return () => {
+      clearInterval(id);
+      satSky.dispose();
+    };
+  }, [satSky]);
   const planets = useRef<PlanetView[]>([]);
   const dwell = useRef<Dwell>({ name: null, t: 0 });
   const view = useMemo(() => new Vector3(), []);
@@ -109,6 +129,7 @@ export default function Sky() {
     const ed = new Vector3(s.earth.x, s.earth.y, s.earth.z);
     earthSky.mesh.position.copy(ed).multiplyScalar(EARTH_DISTANCE);
     earthSky.update(sd, earthFrame(now));
+    satSky.update(now, earthSky.mesh.position, quality.low);
     const v = issRec.current && issAt(issRec.current, now);
     if (iss.current) {
       iss.current.visible = !!v?.lit;
@@ -144,6 +165,7 @@ export default function Sky() {
       <color attach="background" args={["#000"]} />
       <primitive object={starSky.group} />
       <primitive object={planetSky.points} />
+      <primitive object={satSky.points} />
       <primitive object={earthSky.mesh} />
       <points ref={iss} geometry={issGeo} visible={false}>
         <pointsMaterial color="#fff" size={ISS_SIZE} sizeAttenuation={false} />
