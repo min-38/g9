@@ -18,3 +18,4 @@ export * from "./social";
 export * from "./sky";
 export * from "./observation";
 export * from "./iss";
+export * from "./upstream";
