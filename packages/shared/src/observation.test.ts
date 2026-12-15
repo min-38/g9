@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { azimuth, formatAltitude, formatAzimuth, updateCrossing } from "./observation";
+import {
+  azimuth,
+  formatAltitude,
+  formatAzimuth,
+  updateCrossing,
+} from "./observation";
 import { altitude, skyAt } from "./sky";
 
 describe("방위각", () => {
@@ -30,11 +35,17 @@ describe("고도 표기", () => {
 });
 
 describe("G9-54 검수 시각 (KST = UTC+9)", () => {
-  const kst = (d: number, h: number, m: number) => Date.UTC(2026, 11, d, h - 9, m);
+  const kst = (d: number, h: number, m: number) =>
+    Date.UTC(2026, 11, d, h - 9, m);
   const left = (now: number) => {
     const c = updateCrossing(null, now).crossing!;
     const min = Math.floor((c.at.getTime() - now) / 60_000);
-    return { rise: c.rise, d: Math.floor(min / 1440), h: Math.floor((min % 1440) / 60), m: min % 60 };
+    return {
+      rise: c.rise,
+      d: Math.floor(min / 1440),
+      h: Math.floor((min % 1440) / 60),
+      m: min % 60,
+    };
   };
   const sun = (now: number) => skyAt(new Date(now)).sun;
 

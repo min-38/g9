@@ -105,12 +105,19 @@ export function cameraFadeOpacity(distance: number): number {
  * 아래면 궤도는 PITCH_MIN에 두고 시선만 고도 -pitch까지 듦. 경계에서 두 시선이 같아 튀지 않음
  */
 export function cameraLook(yaw: number, pitch: number) {
-  const orbitPitch = Math.max(pitch, (cameraSettings.PITCH_MIN_DEG * Math.PI) / 180);
+  const orbitPitch = Math.max(
+    pitch,
+    (cameraSettings.PITCH_MIN_DEG * Math.PI) / 180,
+  );
   const e = -pitch;
   return {
     orbitPitch,
     /** 시선 단위 벡터 (월드) */
-    dir: { x: -Math.cos(e) * Math.sin(yaw), y: Math.sin(e), z: -Math.cos(e) * Math.cos(yaw) },
+    dir: {
+      x: -Math.cos(e) * Math.sin(yaw),
+      y: Math.sin(e),
+      z: -Math.cos(e) * Math.cos(yaw),
+    },
     /** 궤도 한계 아래(제자리에서 고개를 든 상태) */
     lookingUp: pitch < orbitPitch,
   };

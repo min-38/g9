@@ -7,7 +7,12 @@ const LUNAR_DAY_MS = 89428_000;
 const dot = (a: Dir, b: Dir) => a.x * b.x + a.y * b.y + a.z * b.z;
 /** 지구 고정 좌표의 위도·경도 지점 방향 (게임 좌표) */
 const point = (f: Frame, lat: number, lon: number): Dir => {
-  const [cl, sl, co, so] = [Math.cos(lat * DEG), Math.sin(lat * DEG), Math.cos(lon * DEG), Math.sin(lon * DEG)];
+  const [cl, sl, co, so] = [
+    Math.cos(lat * DEG),
+    Math.sin(lat * DEG),
+    Math.cos(lon * DEG),
+    Math.sin(lon * DEG),
+  ];
   return {
     x: cl * co * f.x.x + cl * so * f.y.x + sl * f.z.x,
     y: cl * co * f.x.y + cl * so * f.y.y + sl * f.z.y,
@@ -23,7 +28,11 @@ describe("지구 자전", () => {
     expect(dot(f.x, f.y)).toBeCloseTo(0, 6);
     expect(dot(f.x, f.z)).toBeCloseTo(0, 6);
     // 오른손 좌표: x × y = z
-    const c = { x: f.x.y * f.y.z - f.x.z * f.y.y, y: f.x.z * f.y.x - f.x.x * f.y.z, z: f.x.x * f.y.y - f.x.y * f.y.x };
+    const c = {
+      x: f.x.y * f.y.z - f.x.z * f.y.y,
+      y: f.x.z * f.y.x - f.x.x * f.y.z,
+      z: f.x.x * f.y.y - f.x.y * f.y.x,
+    };
     expect(dot(c, f.z)).toBeCloseTo(1, 6);
   });
 
@@ -37,7 +46,9 @@ describe("지구 자전", () => {
     ];
     for (const [iso, lat, lon] of cases) {
       const d = new Date(iso);
-      expect(angle(point(earthFrame(d), lat, lon), skyAt(d).sun)).toBeLessThan(5);
+      expect(angle(point(earthFrame(d), lat, lon), skyAt(d).sun)).toBeLessThan(
+        5,
+      );
     }
   });
 

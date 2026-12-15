@@ -92,7 +92,9 @@ function Shell({
 }) {
   return (
     <section
-      className={[css.panel, center && css.center, fit && css.fit].filter(Boolean).join(" ")}
+      className={[css.panel, center && css.center, fit && css.fit]
+        .filter(Boolean)
+        .join(" ")}
       role="dialog"
       aria-label={title}
     >
@@ -107,7 +109,11 @@ function Shell({
           </button>
         )}
         <h2>{title}</h2>
-        <button className={css.icon} aria-label={t("close")} onClick={closePanel}>
+        <button
+          className={css.icon}
+          aria-label={t("close")}
+          onClick={closePanel}
+        >
           <X size={ICON + 2} />
         </button>
       </div>
@@ -164,9 +170,21 @@ function Friends({ s }: { s: UIState }) {
       ))}
       <div className={css.label}>{t("myFriendCode")}</div>
       <div className={css.fieldRow}>
-        <input className={css.field} value={myCode} readOnly aria-label={t("myFriendCode")} />
-        <button className={css.pbtn} onClick={() => copy(myCode, () => setCopied(true))}>
-          {copied ? <Check size={ICON - 1} aria-hidden /> : <Copy size={ICON - 1} aria-hidden />}
+        <input
+          className={css.field}
+          value={myCode}
+          readOnly
+          aria-label={t("myFriendCode")}
+        />
+        <button
+          className={css.pbtn}
+          onClick={() => copy(myCode, () => setCopied(true))}
+        >
+          {copied ? (
+            <Check size={ICON - 1} aria-hidden />
+          ) : (
+            <Copy size={ICON - 1} aria-hidden />
+          )}
           {copied ? t("copied") : t("copyCode")}
         </button>
       </div>
@@ -198,7 +216,9 @@ function Friends({ s }: { s: UIState }) {
 function Requests({ s }: { s: UIState }) {
   return (
     <Shell title={t("requestsTitle")}>
-      {s.requests.length === 0 && <p className={css.empty}>{t("noRequests")}</p>}
+      {s.requests.length === 0 && (
+        <p className={css.empty}>{t("noRequests")}</p>
+      )}
       {s.requests.map((r) => (
         <div key={r.id} className={css.person} style={{ flexWrap: "wrap" }}>
           <span className={css.avatar} />
@@ -210,7 +230,10 @@ function Requests({ s }: { s: UIState }) {
             <button className={css.pbtn} onClick={() => declineRequest(r.id)}>
               {t("decline")}
             </button>
-            <button className={`${css.pbtn} ${css.primary}`} onClick={() => acceptRequest(r.id)}>
+            <button
+              className={`${css.pbtn} ${css.primary}`}
+              onClick={() => acceptRequest(r.id)}
+            >
               <Check size={ICON - 1} aria-hidden />
               {t("accept")}
             </button>
@@ -224,7 +247,8 @@ function Requests({ s }: { s: UIState }) {
 /** 친구 먼저, 나머지는 닉네임순. 게스트는 한 줄로 묶음 */
 function People({ s }: { s: UIState }) {
   const [menu, setMenu] = useState<string | null>(null);
-  const byName = (a: RemotePlayer, b: RemotePlayer) => a.nickname.localeCompare(b.nickname);
+  const byName = (a: RemotePlayer, b: RemotePlayer) =>
+    a.nickname.localeCompare(b.nickname);
   const members = s.players.filter((p) => !p.guest);
   const friends = members.filter((p) => p.friend).sort(byName);
   const others = members.filter((p) => !p.friend).sort(byName);
@@ -234,7 +258,10 @@ function People({ s }: { s: UIState }) {
     <div key={p.id}>
       <div className={css.person}>
         <span className={css.avatar} />
-        <button className={css.who} onClick={() => ui.set({ panel: { kind: "card", id: p.id } })}>
+        <button
+          className={css.who}
+          onClick={() => ui.set({ panel: { kind: "card", id: p.id } })}
+        >
           <b>{p.nickname}</b>
           <span>{statusLine(p)}</span>
         </button>
@@ -257,7 +284,11 @@ function People({ s }: { s: UIState }) {
       </div>
       {menu === p.id && (
         <div className={css.menuPop}>
-          <button onClick={() => ui.set({ panel: { kind: "report", id: p.id, back: self } })}>
+          <button
+            onClick={() =>
+              ui.set({ panel: { kind: "report", id: p.id, back: self } })
+            }
+          >
             <Flag size={ICON - 1} aria-hidden />
             {t("report")}
           </button>
@@ -266,13 +297,19 @@ function People({ s }: { s: UIState }) {
     </div>
   );
   return (
-    <Shell title={t("peopleTitle", { channel: t("channelName", { n: s.channel }) })}>
+    <Shell
+      title={t("peopleTitle", { channel: t("channelName", { n: s.channel }) })}
+    >
       {s.players.length === 0 && <p className={css.empty}>{t("noPeople")}</p>}
-      {friends.length > 0 && <div className={css.label}>{t("friendsGroup")}</div>}
+      {friends.length > 0 && (
+        <div className={css.label}>{t("friendsGroup")}</div>
+      )}
       {friends.map(row)}
       {others.length > 0 && <div className={css.label}>{t("othersGroup")}</div>}
       {others.map(row)}
-      {guests > 0 && <p className={css.hint}>{t("guestsCount", { n: guests })}</p>}
+      {guests > 0 && (
+        <p className={css.hint}>{t("guestsCount", { n: guests })}</p>
+      )}
     </Shell>
   );
 }
@@ -325,14 +362,20 @@ function Card({ s, id }: { s: UIState; id: string }) {
           </button>
         )}
       </div>
-      {!p.friend && !s.me.guest && !canRequest && <p className={css.hint}>{t("tooFar")}</p>}
+      {!p.friend && !s.me.guest && !canRequest && (
+        <p className={css.hint}>{t("tooFar")}</p>
+      )}
       {more && (
         <div className={css.menuPop}>
-          <button onClick={() => ui.set({ panel: { kind: "block", id, back } })}>
+          <button
+            onClick={() => ui.set({ panel: { kind: "block", id, back } })}
+          >
             <Ban size={ICON - 1} aria-hidden />
             {t("block")}
           </button>
-          <button onClick={() => ui.set({ panel: { kind: "report", id, back } })}>
+          <button
+            onClick={() => ui.set({ panel: { kind: "report", id, back } })}
+          >
             <Flag size={ICON - 1} aria-hidden />
             {t("report")}
           </button>
@@ -356,7 +399,13 @@ function Target({ p }: { p: RemotePlayer }) {
   );
 }
 
-function Report({ s, view }: { s: UIState; view: Extract<PanelView, { kind: "report" }> }) {
+function Report({
+  s,
+  view,
+}: {
+  s: UIState;
+  view: Extract<PanelView, { kind: "report" }>;
+}) {
   const [reason, setReason] = useState("");
   const p = s.players.find((x) => x.id === view.id);
   if (!p) return null;
@@ -366,14 +415,22 @@ function Report({ s, view }: { s: UIState; view: Extract<PanelView, { kind: "rep
       <div className={css.label}>{t("reportReason")}</div>
       <textarea
         className={css.field}
-        style={{ width: "100%", boxSizing: "border-box", minHeight: 64, resize: "vertical" }}
+        style={{
+          width: "100%",
+          boxSizing: "border-box",
+          minHeight: 64,
+          resize: "vertical",
+        }}
         value={reason}
         placeholder={t("reportPlaceholder")}
         onChange={(e) => setReason(e.target.value)}
       />
       <p className={css.hint}>{t("reportNote")}</p>
       <div className={css.actions}>
-        <button className={css.pbtn} onClick={() => ui.set({ panel: view.back })}>
+        <button
+          className={css.pbtn}
+          onClick={() => ui.set({ panel: view.back })}
+        >
           {t("cancel")}
         </button>
         {/* shortcut: 신고 API(reports, 최근 채팅 스냅샷)가 생기면 보냄. moderation.md */}
@@ -390,7 +447,13 @@ function Report({ s, view }: { s: UIState; view: Extract<PanelView, { kind: "rep
   );
 }
 
-function Block({ s, view }: { s: UIState; view: Extract<PanelView, { kind: "block" }> }) {
+function Block({
+  s,
+  view,
+}: {
+  s: UIState;
+  view: Extract<PanelView, { kind: "block" }>;
+}) {
   const p = s.players.find((x) => x.id === view.id);
   if (!p) return null;
   return (
@@ -398,10 +461,16 @@ function Block({ s, view }: { s: UIState; view: Extract<PanelView, { kind: "bloc
       <Target p={p} />
       <p className={css.hint}>{t("blockNote", { name: p.nickname })}</p>
       <div className={css.actions}>
-        <button className={css.pbtn} onClick={() => ui.set({ panel: view.back })}>
+        <button
+          className={css.pbtn}
+          onClick={() => ui.set({ panel: view.back })}
+        >
           {t("cancel")}
         </button>
-        <button className={`${css.pbtn} ${css.danger}`} onClick={() => blockPlayer(p.id)}>
+        <button
+          className={`${css.pbtn} ${css.danger}`}
+          onClick={() => blockPlayer(p.id)}
+        >
           <Ban size={ICON - 1} aria-hidden />
           {t("block")}
         </button>
@@ -410,7 +479,12 @@ function Block({ s, view }: { s: UIState; view: Extract<PanelView, { kind: "bloc
   );
 }
 
-const CONTROLS: { label: MessageKey; key?: BindAction; fixed?: string; fixedText?: MessageKey }[] = [
+const CONTROLS: {
+  label: MessageKey;
+  key?: BindAction;
+  fixed?: string;
+  fixedText?: MessageKey;
+}[] = [
   { label: "key_move", fixed: "W A S D" },
   { label: "key_jump", key: "jump" },
   { label: "key_descend", key: "descend" },
@@ -425,12 +499,19 @@ const CONTROLS: { label: MessageKey; key?: BindAction; fixed?: string; fixedText
 
 function Settings({ s, tab }: { s: UIState; tab: "settings" | "controls" }) {
   const p = s.prefs;
-  const setTab = (tab: "settings" | "controls") => ui.set({ panel: { kind: "settings", tab } });
+  const setTab = (tab: "settings" | "controls") =>
+    ui.set({ panel: { kind: "settings", tab } });
   return (
     <Shell title={t("menu")} center>
       <div className={css.tabs} role="tablist">
         {(["settings", "controls"] as const).map((k) => (
-          <button key={k} role="tab" aria-selected={tab === k} className={css.tab} onClick={() => setTab(k)}>
+          <button
+            key={k}
+            role="tab"
+            aria-selected={tab === k}
+            className={css.tab}
+            onClick={() => setTab(k)}
+          >
             {t(k)}
           </button>
         ))}
@@ -466,12 +547,17 @@ function Settings({ s, tab }: { s: UIState; tab: "settings" | "controls" }) {
                 max={100}
                 value={Math.round(p[k] * 100)}
                 className={css.slider}
-                onChange={(e) => savePrefs({ [k]: Number(e.target.value) / 100 })}
+                onChange={(e) =>
+                  savePrefs({ [k]: Number(e.target.value) / 100 })
+                }
               />
             </label>
           ))}
           {!s.me.guest && (
-            <div className={css.row} style={{ marginTop: 12, alignItems: "center" }}>
+            <div
+              className={css.row}
+              style={{ marginTop: 12, alignItems: "center" }}
+            >
               <div>
                 <b>{t("allowRequests")}</b>
                 <div className={css.hint} style={{ margin: 0 }}>
@@ -527,7 +613,9 @@ function Controls({ s }: { s: UIState }) {
               className={`${css.keyBtn}`}
               data-recording={rec === c.key}
               data-keycapture={rec === c.key ? "" : undefined}
-              onClick={() => ui.set({ recording: rec === c.key ? null : c.key! })}
+              onClick={() =>
+                ui.set({ recording: rec === c.key ? null : c.key! })
+              }
             >
               {rec === c.key ? t("pressKey") : keyLabel(s.prefs.keys[c.key])}
             </button>
@@ -546,7 +634,11 @@ function WheelEdit({ s }: { s: UIState }) {
   const [slot, setSlot] = useState(0);
   const wheel = s.prefs.wheel;
   return (
-    <Shell title={t("editWheel")} back={{ kind: "settings", tab: "settings" }} center>
+    <Shell
+      title={t("editWheel")}
+      back={{ kind: "settings", tab: "settings" }}
+      center
+    >
       <p className={css.hint}>{t("wheelEditHint")}</p>
       <div className={css.grid2}>
         <div className={css.stack}>
@@ -568,16 +660,22 @@ function WheelEdit({ s }: { s: UIState }) {
           {WHEEL_ACTIONS.map((a) => {
             const Icon = WHEEL_ICON[a];
             return (
-            <button
-              key={a}
-              className={css.choice}
-              aria-pressed={wheel[slot] === a}
-              onClick={() => savePrefs({ wheel: wheel.map((w, i) => (i === slot ? a : w)) })}
-            >
-              <Icon size={ICON} aria-hidden />
-              {t(`wheel_${a}`)}
-              {wheel[slot] === a && <Check size={ICON} className={css.check} />}
-            </button>
+              <button
+                key={a}
+                className={css.choice}
+                aria-pressed={wheel[slot] === a}
+                onClick={() =>
+                  savePrefs({
+                    wheel: wheel.map((w, i) => (i === slot ? a : w)),
+                  })
+                }
+              >
+                <Icon size={ICON} aria-hidden />
+                {t(`wheel_${a}`)}
+                {wheel[slot] === a && (
+                  <Check size={ICON} className={css.check} />
+                )}
+              </button>
             );
           })}
         </div>
@@ -585,8 +683,6 @@ function WheelEdit({ s }: { s: UIState }) {
     </Shell>
   );
 }
-
-
 
 /** 천체 관측(G9-54): 하늘 장면과 같은 하늘 시각(skyNow)·기지 위치로 계산한 고도·방위각 */
 function SkyPanel() {
@@ -608,7 +704,10 @@ function SkyPanel() {
   const sun = sunCrossing(now.getTime());
   const extra =
     body === "earth"
-      ? { label: t("skyLit"), value: sky ? `${Math.round(sky.earthLit * 100)}%` : null }
+      ? {
+          label: t("skyLit"),
+          value: sky ? `${Math.round(sky.earthLit * 100)}%` : null,
+        }
       : {
           label: t(sun?.rise === false ? "nextSunset" : "nextSunrise"),
           value: sun?.left ?? null,
@@ -634,14 +733,20 @@ function SkyPanel() {
           <div>
             <dt>{t("skyAltitude")}</dt>
             <dd>
-              <b className={css.num}>{alt === null ? "—" : formatAltitude(alt)}</b>
-              {alt !== null && <small>{t(alt > 0 ? "skyAbove" : "skyBelow")}</small>}
+              <b className={css.num}>
+                {alt === null ? "—" : formatAltitude(alt)}
+              </b>
+              {alt !== null && (
+                <small>{t(alt > 0 ? "skyAbove" : "skyBelow")}</small>
+              )}
             </dd>
           </div>
           <div>
             <dt>{t("skyAzimuth")}</dt>
             <dd>
-              <b className={css.num}>{dir && alt !== null ? formatAzimuth(azimuth(dir)) : "—"}</b>
+              <b className={css.num}>
+                {dir && alt !== null ? formatAzimuth(azimuth(dir)) : "—"}
+              </b>
             </dd>
           </div>
           <div>
@@ -677,7 +782,13 @@ function AltitudeGauge({ alt }: { alt: number | null }) {
       ))}
       {alt !== null && (
         <>
-          <line x1="34" x2="70" y1={y(alt)} y2={y(alt)} className={css.skyLevel} />
+          <line
+            x1="34"
+            x2="70"
+            y1={y(alt)}
+            y2={y(alt)}
+            className={css.skyLevel}
+          />
           <circle cx="72" cy={y(alt)} r="6" className={css.skyBody} />
         </>
       )}

@@ -49,7 +49,9 @@ describe("자리 목록", () => {
     expect(lib.filter((s) => s.id.includes("window"))).toHaveLength(5);
     expect(lib.filter((s) => s.id.includes("shared"))).toHaveLength(6);
     expect(SEATS.filter((s) => s.study)).toEqual(lib);
-    const chairs = PROP_PLACEMENTS.filter((p) => p.model === "prop_library_chair");
+    const chairs = PROP_PLACEMENTS.filter(
+      (p) => p.model === "prop_library_chair",
+    );
     expect(chairs).toHaveLength(11);
     // 원점은 의자 중심에서 정면으로 0.177m: 골반이 좌면 앞 끝 바로 뒤(벤치 sit과 같은 관계)
     for (const s of lib) {
@@ -60,7 +62,13 @@ describe("자리 목록", () => {
 
   test("열람실 창가 자리는 통창(동쪽 반원), 공용석은 테이블을 봄", () => {
     for (const s of byModel("library").filter((s) => s.id.includes("window")))
-      expect(facesToward(s, 15 + 5 * Math.sin(s.rotationY), 5 * Math.cos(s.rotationY))).toBe(true);
+      expect(
+        facesToward(
+          s,
+          15 + 5 * Math.sin(s.rotationY),
+          5 * Math.cos(s.rotationY),
+        ),
+      ).toBe(true);
     for (const s of byModel("library").filter((s) => s.id.includes("shared")))
       expect(facesToward(s, 14.4, s.z)).toBe(true);
   });
@@ -149,7 +157,12 @@ describe("열람실 자리까지 걸어갈 수 있음", () => {
       const i = Math.floor(k / 1000);
       const j = k % 1000;
       const [x, z] = toXZ(i, j);
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      for (const [di, dj] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
         const ni = i + di;
         const nj = j + dj;
         if (ni < 0 || ni > 100 || nj < 0 || nj > 100) continue;

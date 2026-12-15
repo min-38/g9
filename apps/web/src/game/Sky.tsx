@@ -76,7 +76,10 @@ export default function Sky() {
   useEffect(() => () => starSky.dispose(), [starSky]);
   const planetSky = useMemo(() => createPlanets(dpr), [dpr]);
   useEffect(() => () => planetSky.dispose(), [planetSky]);
-  const satSky = useMemo(() => createSatellites(EARTH_RADIUS, ISS_ALT_SCALE, dpr), [dpr]);
+  const satSky = useMemo(
+    () => createSatellites(EARTH_RADIUS, ISS_ALT_SCALE, dpr),
+    [dpr],
+  );
   useEffect(() => {
     // 실패하면 위성 없이 둠
     const load = () =>
@@ -109,7 +112,11 @@ export default function Sky() {
   const iss = useRef<Points>(null);
   const issRec = useIssTle();
   const issGeo = useMemo(
-    () => new BufferGeometry().setAttribute("position", new BufferAttribute(new Float32Array(3), 3)),
+    () =>
+      new BufferGeometry().setAttribute(
+        "position",
+        new BufferAttribute(new Float32Array(3), 3),
+      ),
     [],
   );
 
@@ -143,7 +150,10 @@ export default function Sky() {
       }
     }
     const altDeg = (Math.asin(s.sun.y) * 180) / Math.PI;
-    const up = Math.min(1, Math.max(0, (altDeg + SUN_HALF_DEG) / (2 * SUN_HALF_DEG)));
+    const up = Math.min(
+      1,
+      Math.max(0, (altDeg + SUN_HALF_DEG) / (2 * SUN_HALF_DEG)),
+    );
     sunDir.current.copy(sd);
     sunUp.current = up;
     starSky.update(celestialFrame(now), sd, up);
@@ -156,7 +166,8 @@ export default function Sky() {
     }
     if (shine.current) {
       shine.current.position.copy(ed).multiplyScalar(LIGHT_DISTANCE);
-      shine.current.intensity = EARTHSHINE * s.earthLit * (s.earth.y > 0 ? 1 : 0);
+      shine.current.intensity =
+        EARTHSHINE * s.earthLit * (s.earth.y > 0 ? 1 : 0);
     }
   });
 

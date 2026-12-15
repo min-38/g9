@@ -66,7 +66,10 @@ export default function ThirdPersonCamera({
       g.yaw -= e.movementX * ROTATE_SPEED;
       g.pitch = Math.min(
         C.PITCH_MAX_DEG * DEG,
-        Math.max(-C.LOOK_UP_MAX_DEG * DEG, g.pitch + e.movementY * ROTATE_SPEED),
+        Math.max(
+          -C.LOOK_UP_MAX_DEG * DEG,
+          g.pitch + e.movementY * ROTATE_SPEED,
+        ),
       );
     };
     const onUp = (e: PointerEvent) => {

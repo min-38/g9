@@ -6,7 +6,9 @@ export const CLOUD_SIZE = { width: 2048, height: 1024 };
 
 /** 하루를 다 채운 어제(UTC) 날짜. back일 더 거슬러 올라감 */
 export function cloudDay(now: Date, back = 0): string {
-  return new Date(now.getTime() - (1 + back) * DAY_MS).toISOString().slice(0, 10);
+  return new Date(now.getTime() - (1 + back) * DAY_MS)
+    .toISOString()
+    .slice(0, 10);
 }
 
 /** GIBS WMS로 받는 등장방형(경도 -180~180, 위도 90~-90) JPEG 주소 */

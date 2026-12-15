@@ -27,8 +27,10 @@ const messages = {
     mapYou: "내 위치",
     mapNorth: "북",
     mapNorthUp: "북쪽 기준",
-    mapAlt: "북쪽을 위로 고정한 지도. 청록 화살표는 내 위치와 방향, 주황 표식은 목적지예요.",
-    mapOffscreen: "기지 확대 범위 밖에 있어요. 달 지도에서 내 위치를 볼 수 있어요.",
+    mapAlt:
+      "북쪽을 위로 고정한 지도. 청록 화살표는 내 위치와 방향, 주황 표식은 목적지예요.",
+    mapOffscreen:
+      "기지 확대 범위 밖에 있어요. 달 지도에서 내 위치를 볼 수 있어요.",
     mapPick: "장소를 골라 지도에 표시할 수 있어요.",
     mapLine: "{place}까지 직선 {d}",
     mapPlaces: "지도에 표시할 장소",
@@ -137,7 +139,8 @@ const messages = {
     sendReport: "신고 보내기",
     cancel: "취소",
     blockTitle: "사용자 차단",
-    blockNote: "{name}의 말풍선과 무전을 숨겨요. 친구라면 친구 관계가 해제돼요.",
+    blockNote:
+      "{name}의 말풍선과 무전을 숨겨요. 친구라면 친구 관계가 해제돼요.",
     settings: "설정",
     controls: "조작",
     changeStatus: "상태와 활동 바꾸기",
@@ -191,8 +194,10 @@ const messages = {
     mapYou: "Your location",
     mapNorth: "N",
     mapNorthUp: "North up",
-    mapAlt: "North-up map. The teal arrow is your location and heading; the orange marker is your destination.",
-    mapOffscreen: "You're outside the base area. See your location on the Moon map.",
+    mapAlt:
+      "North-up map. The teal arrow is your location and heading; the orange marker is your destination.",
+    mapOffscreen:
+      "You're outside the base area. See your location on the Moon map.",
     mapPick: "Select a place to mark it on the map.",
     mapLine: "Straight line to {place}: {d}",
     mapPlaces: "Places to mark on the map",
@@ -301,7 +306,8 @@ const messages = {
     sendReport: "Send report",
     cancel: "Cancel",
     blockTitle: "Block player",
-    blockNote: "You'll stop seeing {name}'s nearby chat and radio messages. Blocking also removes {name} from your friends.",
+    blockNote:
+      "You'll stop seeing {name}'s nearby chat and radio messages. Blocking also removes {name} from your friends.",
     settings: "Settings",
     controls: "Controls",
     changeStatus: "Change status and activity",
@@ -325,7 +331,8 @@ const messages = {
     key_chatMode: "Switch chat mode",
     rightDrag: "Right drag",
     mouseWheel: "Mouse wheel",
-    wheelEditHint: "Choose a slot, then choose its action. Slots run clockwise from the top.",
+    wheelEditHint:
+      "Choose a slot, then choose its action. Slots run clockwise from the top.",
     wheelSlots: "Wheel slots",
     actions: "Actions",
     guestName: "Guest-{n}",

@@ -3,7 +3,13 @@ import { Body, GeoMoon, GeoVector, Illumination } from "astronomy-engine";
 import { BASE_SITE } from "./world";
 import { toLocal, type Dir } from "./sky";
 
-export const PLANETS = ["mercury", "venus", "mars", "jupiter", "saturn"] as const;
+export const PLANETS = [
+  "mercury",
+  "venus",
+  "mars",
+  "jupiter",
+  "saturn",
+] as const;
 export type PlanetName = (typeof PLANETS)[number];
 const BODY: Record<PlanetName, Body> = {
   mercury: Body.Mercury,
@@ -22,7 +28,10 @@ export interface PlanetView {
 }
 
 /** 달(기지)에서 본 다섯 행성의 방향과 밝기 */
-export function planetsAt(date: Date, site: { lat: number; lon: number } = BASE_SITE): PlanetView[] {
+export function planetsAt(
+  date: Date,
+  site: { lat: number; lon: number } = BASE_SITE,
+): PlanetView[] {
   const moon = GeoMoon(date);
   return PLANETS.map((name) => {
     const p = GeoVector(BODY[name], date, true);
@@ -39,7 +48,11 @@ export function planetsAt(date: Date, site: { lat: number; lon: number } = BASE_
 const DEG = Math.PI / 180;
 
 /** 시선(단위 벡터)에서 maxDeg 안에 있는 가장 가까운 행성 하나. 지평선 아래는 제외 */
-export function aimedPlanet(view: Dir, planets: PlanetView[], maxDeg = 1): PlanetName | null {
+export function aimedPlanet(
+  view: Dir,
+  planets: PlanetView[],
+  maxDeg = 1,
+): PlanetName | null {
   let best: PlanetName | null = null;
   let bestCos = Math.cos(maxDeg * DEG);
   for (const p of planets) {
@@ -63,7 +76,11 @@ export interface Dwell {
 export const PLANET_DWELL_S = 0.7;
 
 /** 겨눈 행성이 그대로면 시간을 쌓고, 바뀌면 처음부터. 반환한 shown이 이름표 */
-export function stepDwell(prev: Dwell, aimed: PlanetName | null, dt: number): Dwell & { shown: PlanetName | null } {
+export function stepDwell(
+  prev: Dwell,
+  aimed: PlanetName | null,
+  dt: number,
+): Dwell & { shown: PlanetName | null } {
   const t = aimed && aimed === prev.name ? prev.t + dt : 0;
   return { name: aimed, t, shown: aimed && t >= PLANET_DWELL_S ? aimed : null };
 }

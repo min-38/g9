@@ -19,6 +19,7 @@ export function sunCrossing(now: number) {
   const h = Math.floor((min % 1440) / 60);
   return {
     rise: c.rise,
-    left: d > 0 ? t("durDayHour", { d, h }) : t("durHourMin", { h, m: min % 60 }),
+    left:
+      d > 0 ? t("durDayHour", { d, h }) : t("durHourMin", { h, m: min % 60 }),
   };
 }

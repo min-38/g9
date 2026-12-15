@@ -11,7 +11,8 @@ const NON_TEXT = new Set(["range", "checkbox", "radio", "button", "submit"]);
 export function isTyping(): boolean {
   const el = document.activeElement as HTMLElement | null;
   if (!el) return false;
-  if (el.tagName === "INPUT") return !NON_TEXT.has((el as HTMLInputElement).type);
+  if (el.tagName === "INPUT")
+    return !NON_TEXT.has((el as HTMLInputElement).type);
   return (
     el.tagName === "TEXTAREA" ||
     el.isContentEditable ||

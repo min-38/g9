@@ -230,8 +230,11 @@ export function setStatus(status: Availability) {
   const s = ui.get();
   if (status === s.status) return;
   const now = Date.now();
-  let sessions = s.sessions.map((x) => (x.end === null ? { ...x, end: now } : x));
-  if (status === "focus") sessions = [...sessions, { activity: s.activity, start: now, end: null }];
+  let sessions = s.sessions.map((x) =>
+    x.end === null ? { ...x, end: now } : x,
+  );
+  if (status === "focus")
+    sessions = [...sessions, { activity: s.activity, start: now, end: null }];
   ui.set({ status, sessions });
 }
 
@@ -255,7 +258,11 @@ export function setActivity(activity: Activity) {
 let opener: HTMLElement | null = null;
 
 function sameView(a: PanelView | null, b: PanelView) {
-  return !!a && a.kind === b.kind && ("id" in a ? a.id === (b as { id: string }).id : true);
+  return (
+    !!a &&
+    a.kind === b.kind &&
+    ("id" in a ? a.id === (b as { id: string }).id : true)
+  );
 }
 
 export function togglePanel(view: PanelView, from?: HTMLElement | null) {
@@ -277,7 +284,8 @@ export function escape() {
   if (s.wheelOpen) return ui.set({ wheelOpen: false });
   if (s.picker) return ui.set({ picker: false });
   if (s.panel && "back" in s.panel) return ui.set({ panel: s.panel.back });
-  if (s.panel?.kind === "wheelEdit") return ui.set({ panel: { kind: "settings", tab: "settings" } });
+  if (s.panel?.kind === "wheelEdit")
+    return ui.set({ panel: { kind: "settings", tab: "settings" } });
   if (s.panel) return closePanel();
   togglePanel({ kind: "settings", tab: "settings" });
 }
@@ -294,10 +302,18 @@ export function sendChat(text: string) {
   // shortcut: 서버가 없어 내 화면에만 표시. MoonRoom이 생기면 서버로 보내고(근처는 수평 거리로 거름) 받은 메시지로 표시
   if (s.chatMode === "nearby") {
     clearTimeout(bubbleTimer);
-    bubbleTimer = setTimeout(() => ui.set({ bubble: null }), BUBBLE_SECONDS * 1000);
+    bubbleTimer = setTimeout(
+      () => ui.set({ bubble: null }),
+      BUBBLE_SECONDS * 1000,
+    );
     ui.set({ bubble: msg });
   } else {
-    ui.set({ radio: [...s.radio, { id: radioId++, from: s.me.nickname, text: msg }].slice(-50) });
+    ui.set({
+      radio: [
+        ...s.radio,
+        { id: radioId++, from: s.me.nickname, text: msg },
+      ].slice(-50),
+    });
   }
 }
 
@@ -345,15 +361,24 @@ export function isGesture(a: WheelAction): a is GestureName & WheelAction {
 // shortcut: 친구·요청·신고·차단·핑·채널 이동은 서버(MoonRoom)와 DB(friendships, friend_requests, reports, blocks)가 생기면 여기서 요청
 
 export function acceptRequest(id: string) {
-  ui.set({ requests: ui.get().requests.filter((r) => r.id !== id), toast: null });
+  ui.set({
+    requests: ui.get().requests.filter((r) => r.id !== id),
+    toast: null,
+  });
 }
 export function declineRequest(id: string) {
-  ui.set({ requests: ui.get().requests.filter((r) => r.id !== id), toast: null });
+  ui.set({
+    requests: ui.get().requests.filter((r) => r.id !== id),
+    toast: null,
+  });
 }
 /** 서버가 새 요청을 넘겨줄 때 부름. 집중 중이면 '받은 요청'에만 쌓음 */
 export function receiveRequest(req: FriendRequest) {
   const s = ui.get();
-  ui.set({ requests: [...s.requests, req], toast: s.status === "focus" ? null : req });
+  ui.set({
+    requests: [...s.requests, req],
+    toast: s.status === "focus" ? null : req,
+  });
 }
 export function blockPlayer(id: string) {
   const s = ui.get();

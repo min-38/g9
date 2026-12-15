@@ -31,7 +31,11 @@ describe("지도 방향", () => {
 
 describe("가장자리 표시", () => {
   test("안쪽 점은 그대로", () => {
-    expect(mapEdge(100, 50, 480, 232, 14)).toMatchObject({ x: 100, y: 50, outside: false });
+    expect(mapEdge(100, 50, 480, 232, 14)).toMatchObject({
+      x: 100,
+      y: 50,
+      outside: false,
+    });
   });
   test("가운데는 그대로", () => {
     expect(mapEdge(240, 116, 480, 232, 14).outside).toBe(false);

@@ -341,4 +341,3 @@ export function canMoveTo(
   }
   return true;
 }
-

@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { cameraFadeOpacity, cameraLook, cameraSettings, physics } from "./physics";
+import {
+  cameraFadeOpacity,
+  cameraLook,
+  cameraSettings,
+  physics,
+} from "./physics";
 
 test("가득 찬 연료로 제트팩 상승 높이는 7.2m (movement.md)", () => {
   expect(physics.ASCEND_SPEED * physics.FUEL_MAX).toBeCloseTo(7.2);
@@ -40,7 +45,11 @@ describe("cameraLook", () => {
     const yaw = 1.1;
     const l = cameraLook(yaw, min - 1e-9);
     // 카메라 → 캐릭터 = -(궤도 방향)
-    const toTarget = { x: -Math.cos(min) * Math.sin(yaw), y: -Math.sin(min), z: -Math.cos(min) * Math.cos(yaw) };
+    const toTarget = {
+      x: -Math.cos(min) * Math.sin(yaw),
+      y: -Math.sin(min),
+      z: -Math.cos(min) * Math.cos(yaw),
+    };
     expect(l.dir.x).toBeCloseTo(toTarget.x, 6);
     expect(l.dir.y).toBeCloseTo(toTarget.y, 6);
     expect(l.dir.z).toBeCloseTo(toTarget.z, 6);

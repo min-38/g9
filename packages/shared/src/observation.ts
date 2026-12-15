@@ -47,7 +47,9 @@ export function updateCrossing(
   site?: { lat: number; lon: number },
 ): CrossingCache {
   if (prev && now >= prev.from) {
-    const until = prev.crossing ? prev.crossing.at.getTime() : prev.from + RETRY_MS;
+    const until = prev.crossing
+      ? prev.crossing.at.getTime()
+      : prev.from + RETRY_MS;
     if (now < until) return prev;
   }
   return { from: now, crossing: nextSunCrossing(new Date(now), site) };
