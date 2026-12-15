@@ -419,7 +419,7 @@ const CONTROLS: { label: MessageKey; key?: BindAction; fixed?: string; fixedText
   { label: "key_numbers", fixed: "1-0" },
   { label: "key_wheel", key: "wheel" },
   { label: "key_interact", key: "interact" },
-  { label: "key_chat", key: "chat" },
+  { label: "key_chat", fixed: "Enter" },
   { label: "key_chatMode", key: "chatMode" },
 ];
 
@@ -497,13 +497,15 @@ function Settings({ s, tab }: { s: UIState; tab: "settings" | "controls" }) {
 
 function Controls({ s }: { s: UIState }) {
   const rec = s.recording;
+  // 채팅 모드 전환에 Enter를 누르면 안내하고 기존 키 유지(G9-51)
+  const [enterNotice, setEnterNotice] = useState(false);
   useEffect(() => {
     if (!rec) return;
     // 새 단축키 입력 중에는 게임 키보다 먼저 받아서 막음
     const onKey = (e: KeyboardEvent) => {
       e.preventDefault();
       e.stopImmediatePropagation();
-      if (e.code !== "Escape") bindKey(rec, e.code);
+      if (e.code !== "Escape") setEnterNotice(!bindKey(rec, e.code));
       ui.set({ recording: null });
     };
     window.addEventListener("keydown", onKey, true);
@@ -512,6 +514,11 @@ function Controls({ s }: { s: UIState }) {
   return (
     <>
       <p className={css.hint}>{t("controlsHint")}</p>
+      {enterNotice && (
+        <p className={css.hint} role="status">
+          {t("enterSendsMessages")}
+        </p>
+      )}
       {CONTROLS.map((c) => (
         <div key={c.label} className={css.keyRow}>
           <span>{t(c.label)}</span>

@@ -90,7 +90,6 @@ export const BINDABLE = [
   "descend",
   "wheel",
   "interact",
-  "chat",
   "chatMode",
 ] as const;
 export type BindAction = (typeof BINDABLE)[number];
@@ -99,7 +98,6 @@ const DEFAULT_KEYS: Record<BindAction, string> = {
   descend: "Shift",
   wheel: "KeyG",
   interact: "KeyE",
-  chat: "Enter",
   chatMode: "Tab",
 };
 
@@ -120,7 +118,6 @@ export interface UIState {
   sessions: FocusSession[];
   panel: PanelView | null;
   picker: boolean;
-  chatOpen: boolean;
   chatMode: ChatMode;
   radio: RadioMessage[];
   bubble: string | null;
@@ -154,7 +151,13 @@ function loadPrefs(): Prefs {
   };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
-    return { ...base, ...saved, keys: { ...DEFAULT_KEYS, ...saved.keys } };
+    // 지금 있는 동작의 키만 읽음(예전 채팅 열기 키 chat은 버림, G9-51)
+    const keys = { ...DEFAULT_KEYS };
+    for (const a of BINDABLE)
+      if (typeof saved.keys?.[a] === "string") keys[a] = saved.keys[a];
+    // Enter는 입력창 전송 키. 예전에 전환 키를 Enter로 둔 설정은 Tab으로 되돌림
+    if (isEnter(keys.chatMode)) keys.chatMode = DEFAULT_KEYS.chatMode;
+    return { ...base, ...saved, keys };
   } catch {
     return base;
   }
@@ -178,7 +181,6 @@ function init(): UIState {
     sessions: [],
     panel: null,
     picker: false,
-    chatOpen: false,
     chatMode: "nearby",
     radio: [],
     bubble: null,
@@ -307,13 +309,23 @@ export function savePrefs(patch: Partial<Prefs>) {
   localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
 }
 
-/** 새 키가 다른 동작에 쓰이고 있으면 서로 바꿈 */
-export function bindKey(action: BindAction, code: string) {
+// 함수 선언: 모듈 초기화(init → loadPrefs) 때 이미 써서 호이스팅이 필요함
+function isEnter(code: string) {
+  return code === "Enter" || code === "NumpadEnter";
+}
+
+/**
+ * 새 키가 다른 동작에 쓰이고 있으면 서로 바꿈.
+ * 채팅 모드 전환 키가 Enter가 되면(직접이든 맞바꿈이든) 바꾸지 않고 false. Enter는 메시지 전송 키
+ */
+export function bindKey(action: BindAction, code: string): boolean {
   const keys = { ...ui.get().prefs.keys };
   const taken = BINDABLE.find((a) => a !== action && matchKey(a, code));
   if (taken) keys[taken] = keys[action];
   keys[action] = code;
+  if (isEnter(keys.chatMode)) return false;
   savePrefs({ keys });
+  return true;
 }
 
 export function matchKey(action: BindAction, code: string): boolean {

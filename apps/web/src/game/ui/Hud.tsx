@@ -109,13 +109,6 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
         }
         return;
       }
-      if (matchKey("chat", e.code) && !e.repeat && !st.me.guest) {
-        // 버튼 등에 포커스가 있으면 그 버튼의 Enter로 둠
-        const a = document.activeElement;
-        if (a && a !== document.body && a.tagName !== "CANVAS") return;
-        e.preventDefault();
-        ui.set({ chatOpen: true, picker: false });
-      }
     };
     const onUp = (e: KeyboardEvent) => {
       if (!matchKey("wheel", e.code) || !ui.get().wheelOpen) return;
@@ -231,7 +224,7 @@ function TopLeft({ s }: { s: UIState }) {
       <button
         className={`${css.box} ${css.me}`}
         aria-expanded={s.picker}
-        onClick={() => ui.set({ picker: !s.picker, chatOpen: false })}
+        onClick={() => ui.set({ picker: !s.picker })}
       >
         <span className={css.meLine}>
           <span className={css.dot} data-status={s.status} />

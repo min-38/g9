@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Lock, MessageCircle, Radio, Send } from "lucide-react";
 import { CHAT_LIMIT, canSendChat, chatLength, type ChatMode } from "@g9/shared";
 import { t } from "@/i18n";
@@ -10,38 +10,34 @@ import css from "./hud.module.css";
 
 const MODE_ICON = { nearby: MessageCircle, radio: Radio };
 
-/** 좌하단: [무전] 로그 + 말풍선·무전 입력. 집중 중에는 로그를 한 줄로 접음 */
+/**
+ * 좌하단: [무전] 로그 + 상시 입력창(G9-51). 집중 중에는 로그를 한 줄 안내로 접음.
+ * 초안은 이 컴포넌트에 남아 Esc·바깥 클릭으로 포커스가 풀려도 유지됨
+ */
 export default function Chat({ s, name }: { s: UIState; name: string }) {
   const [text, setText] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const focus = s.status === "focus";
-  const enterKey = keyLabel(s.prefs.keys.chat);
 
-  useEffect(() => {
-    if (s.chatOpen) input.current?.focus();
-  }, [s.chatOpen]);
-
-  const close = () => {
-    input.current?.blur();
-    ui.set({ chatOpen: false, typing: false });
-  };
   const ok = canSendChat(text, s.chatMode);
   const submit = () => {
     if (!ok) return;
     sendChat(text);
     setText("");
-    close();
+    input.current?.focus();
   };
   const setMode = (m: ChatMode) => ui.set({ chatMode: m });
 
   return (
-    <div className={css.chat}>
-      {focus ? null : (
-        <div className={`${css.box} ${css.log}`} aria-live="polite">
-          <div className={css.logTitle}>
-            <Radio size={ICON} aria-hidden />
-            {t("radioTitle")}
-          </div>
+    <section className={`${css.box} ${css.chat}`}>
+      <div className={css.logTitle}>
+        <Radio size={ICON} aria-hidden />
+        {t("radioTitle")}
+      </div>
+      {focus ? (
+        <p className={css.folded}>{t("radioFolded")}</p>
+      ) : (
+        <div className={css.log} aria-live="polite">
           {s.radio.slice(-20).map((m) => (
             <div key={m.id} className={css.logLine}>
               <span className={css.tag}>{t("radioTag")}</span>
@@ -52,29 +48,29 @@ export default function Chat({ s, name }: { s: UIState; name: string }) {
         </div>
       )}
       {s.me.guest ? (
-        <div className={`${css.box} ${css.readOnly}`}>
+        <p className={css.readOnly}>
           <Lock size={ICON} aria-hidden />
           {t("guestReadOnly")}
-        </div>
-      ) : s.chatOpen ? (
+        </p>
+      ) : (
         // form을 쓰지 않음: 조합을 확정하는 Enter로 암묵 전송되지 않게 Enter는 아래에서만 처리
-        <div className={`${css.box} ${css.composer}`}>
+        <div className={css.composer} role="group">
           <div className={css.modes} role="tablist">
             {(["nearby", "radio"] as const).map((m) => {
               const Icon = MODE_ICON[m];
               return (
-              <button
-                key={m}
-                type="button"
-                role="tab"
-                aria-selected={s.chatMode === m}
-                className={css.mode}
-                onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setMode(m)}
-              >
-                <Icon size={ICON - 1} aria-hidden />
-                {t(`mode_${m}`)}
-              </button>
+                <button
+                  key={m}
+                  type="button"
+                  role="tab"
+                  aria-selected={s.chatMode === m}
+                  className={css.mode}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setMode(m)}
+                >
+                  <Icon size={ICON - 1} aria-hidden />
+                  {t(`mode_${m}`)}
+                </button>
               );
             })}
             <span className={css.modeHint}>
@@ -82,35 +78,36 @@ export default function Chat({ s, name }: { s: UIState; name: string }) {
               {t("switchMode")}
             </span>
           </div>
-          <input
-            ref={input}
-            className={css.input}
-            value={text}
-            placeholder={t(`placeholder_${s.chatMode}`)}
-            aria-label={t(`mode_${s.chatMode}`)}
-            autoComplete="off"
-            onChange={(e) => setText(e.target.value)}
-            onFocus={() => ui.set({ typing: true })}
-            onBlur={() => ui.set({ chatOpen: false, typing: false })}
-            onKeyDown={(e) => {
-              // 한글 조합 중 Enter는 조합 확정에만 씀(Safari는 keyCode 229로 옴)
-              if (e.nativeEvent.isComposing || e.keyCode === 229) return;
-              if (matchKey("chatMode", e.code)) {
-                e.preventDefault();
-                setMode(s.chatMode === "nearby" ? "radio" : "nearby");
-              } else if (e.code === "Escape") {
-                e.stopPropagation();
-                close();
-              } else if (e.key === "Enter") {
-                // 창의 Enter(채팅 열기)로 다시 열리지 않게
-                e.preventDefault();
-                e.stopPropagation();
-                if (text.trim()) submit();
-                else close();
-              }
-            }}
-          />
-          <div className={css.sendRow}>
+          <div className={css.messageLine}>
+            <input
+              ref={input}
+              className={css.input}
+              value={text}
+              placeholder={t(`placeholder_${s.chatMode}`)}
+              aria-label={t(`placeholder_${s.chatMode}`)}
+              autoComplete="off"
+              enterKeyHint="send"
+              onChange={(e) => setText(e.target.value)}
+              onFocus={() => ui.set({ typing: true })}
+              onBlur={() => ui.set({ typing: false })}
+              onKeyDown={(e) => {
+                // 한글 조합 중 Enter는 조합 확정에만 씀(Safari는 keyCode 229로 옴)
+                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                // Shift+Tab은 기본 역방향 탐색
+                if (e.code === "Tab" && e.shiftKey) return;
+                if (matchKey("chatMode", e.code)) {
+                  e.preventDefault();
+                  setMode(s.chatMode === "nearby" ? "radio" : "nearby");
+                } else if (e.code === "Escape") {
+                  // 창의 Esc(메뉴 열기)까지 가지 않게. 초안은 그대로 둠
+                  e.stopPropagation();
+                  e.currentTarget.blur();
+                } else if (e.key === "Enter") {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
+            />
             <span
               className={`${css.count} ${css.num}`}
               data-over={chatLength(text) > CHAT_LIMIT[s.chatMode]}
@@ -118,30 +115,18 @@ export default function Chat({ s, name }: { s: UIState; name: string }) {
               {chatLength(text)}/{CHAT_LIMIT[s.chatMode]}
             </span>
             <button
+              type="button"
               className={css.sendBtn}
+              aria-label={t("sendMessage")}
               disabled={!ok}
               onMouseDown={(e) => e.preventDefault()}
               onClick={submit}
             >
-              <Send size={ICON - 1} aria-hidden />
-              {t("send")}
+              <Send size={ICON} aria-hidden />
             </button>
           </div>
         </div>
-      ) : focus ? (
-        <button className={css.btn} onClick={() => ui.set({ chatOpen: true })}>
-          <Radio size={ICON} aria-hidden />
-          {t("chatCollapsed")}
-          <span className={css.focusPill}>{t("focusing")}</span>
-          <span className={css.kbd}>{enterKey}</span>
-        </button>
-      ) : (
-        <button className={css.btn} onClick={() => ui.set({ chatOpen: true })}>
-          <MessageCircle size={ICON} aria-hidden />
-          {t("chat")}
-          <span className={css.kbd}>{enterKey}</span>
-        </button>
       )}
-    </div>
+    </section>
   );
 }
