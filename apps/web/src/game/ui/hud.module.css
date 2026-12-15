@@ -168,12 +168,30 @@
   position: relative;
 }
 .channel {
-  padding: 10px 12px;
+  padding: 4px;
   width: 200px;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+/* 채널 박스 안 두 진입점: 채널 사용자, 천체 관측(G9-54) */
+.channelRow {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  border-radius: 6px;
+  padding: 6px 8px;
   text-align: left;
   cursor: pointer;
-  display: block;
+}
+.channelRow:hover,
+.channelRow[aria-pressed="true"] {
+  background: rgba(255, 255, 255, 0.06);
+}
+.channelNote {
+  color: var(--muted);
+  padding: 2px 8px 6px;
 }
 .summary {
   display: none;
@@ -978,6 +996,71 @@ span.keyBtn {
   padding: 8px 16px;
   border-top: 1px solid var(--oyster-line);
   flex: none;
+}
+/* 천체 관측 (G9-54) */
+.panel.center.fit {
+  height: auto;
+  max-height: calc(100vh - 48px);
+}
+.skyData {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  align-items: center;
+  gap: 14px;
+}
+.skyGauge {
+  width: 96px;
+  height: 115px;
+  border: 1px solid var(--oyster-line);
+  border-radius: var(--r);
+  background: #fbfaf6;
+}
+.skyGauge text {
+  font-size: 9px;
+  fill: var(--ink-muted);
+}
+.skyGround {
+  fill: rgba(35, 40, 46, 0.08);
+}
+.skyTick {
+  stroke: var(--oyster-line);
+}
+.skyLevel {
+  stroke: var(--green);
+  stroke-dasharray: 3 3;
+}
+.skyBody {
+  fill: var(--orange);
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+.skyRows {
+  margin: 0;
+}
+.skyRows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--oyster-line);
+}
+.skyRows > div:last-child {
+  border-bottom: 0;
+}
+.skyRows dt {
+  color: var(--ink-muted);
+  font-size: var(--fs-s);
+}
+.skyRows dd {
+  margin: 0;
+  text-align: right;
+}
+.skyRows dd small {
+  display: block;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 @media (max-height: 640px) {

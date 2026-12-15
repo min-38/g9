@@ -22,6 +22,7 @@ export type PanelView =
   | { kind: "settings"; tab: "settings" | "controls" }
   | { kind: "wheelEdit" }
   | { kind: "map" }
+  | { kind: "sky" }
   | { kind: "card"; id: string }
   | { kind: "report"; id: string; back: PanelView }
   | { kind: "block"; id: string; back: PanelView };
