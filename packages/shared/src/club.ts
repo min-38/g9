@@ -71,6 +71,12 @@ function lerp(points: Profile, x: number): number {
   return points[points.length - 1][1];
 }
 
+/** 클럽 로컬 (dx, y, dz)가 외피 안쪽 공간(바닥 위, 천장 아래)인지. 실내 조명을 켤지 정할 때 씀 */
+export function insideClub(dx: number, y: number, dz: number): boolean {
+  const d = Math.hypot(dx, dz);
+  return d < INNER.max && y > lerp(INNER.lower, d) && y < lerp(INNER.upper, d);
+}
+
 /** 열린 정도 open에서 문짝 하나의 옆 방향 중심 */
 export function leafCenter(
   leaf: (typeof D.leaves)[number],
