@@ -16,4 +16,5 @@ export * from "./planets";
 export * from "./satellites";
 export * from "./social";
 export * from "./sky";
+export * from "./observation";
 export * from "./iss";

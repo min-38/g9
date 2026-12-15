@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
+  ChevronRight,
   Cloud,
   Ellipsis,
   Mail,
@@ -20,7 +21,6 @@ import {
   AVAILABILITIES,
   focusTodayMs,
   formatFocus,
-  nextSunCrossing,
   startOfDay,
 } from "@g9/shared";
 import { t, type MessageKey } from "@/i18n";
@@ -31,6 +31,7 @@ import { skyNow } from "../skyClock";
 import Chat from "./Chat";
 import Panel from "./Panel";
 import { MiniMap } from "./Map";
+import { sunCrossing } from "./sky";
 import {
   anchors,
   escape,
@@ -306,19 +307,9 @@ function StatusPicker({ s }: { s: UIState }) {
   );
 }
 
-/** 다음 해돋이·해넘이까지 남은 시간. 교차 시각은 1시간마다 다시 구함 */
+/** 다음 해돋이·해넘이까지 남은 시간. 예정 시각을 지나면 다음 이벤트를 다시 찾음(sky.ts) */
 function useSunCrossing() {
-  const now = skyNow(useNow(10_000)).getTime();
-  const hour = Math.floor(now / 3600_000);
-  const c = useMemo(() => nextSunCrossing(new Date(hour * 3600_000)), [hour]);
-  if (!c) return null;
-  const min = Math.max(0, Math.floor((c.at.getTime() - now) / 60_000));
-  const d = Math.floor(min / 1440);
-  const h = Math.floor((min % 1440) / 60);
-  return {
-    rise: c.rise,
-    left: d > 0 ? t("durDayHour", { d, h }) : t("durHourMin", { h, m: min % 60 }),
-  };
+  return sunCrossing(skyNow(useNow(10_000)).getTime());
 }
 
 function TopRight({ s }: { s: UIState }) {
@@ -328,7 +319,7 @@ function TopRight({ s }: { s: UIState }) {
   const count = (a: string) => everyone.filter((p) => p.status === a).length;
   const channel = t("channelName", { n: s.channel });
   const kind = s.panel?.kind;
-  const sidePanel = !!kind && !["settings", "wheelEdit", "map"].includes(kind);
+  const sidePanel = !!kind && !["settings", "wheelEdit", "map", "sky"].includes(kind);
   const entry = (
     k: "friends" | "people" | "requests",
     label: MessageKey,
@@ -348,32 +339,46 @@ function TopRight({ s }: { s: UIState }) {
   return (
     <div className={css.topRight}>
       <div className={css.channelWrap}>
-        <button
-          className={`${css.box} ${css.channel}`}
-          onClick={(e) => togglePanel({ kind: "people" }, e.currentTarget)}
-        >
-          <span className={css.row} style={{ fontWeight: 700 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-              <Moon size={ICON - 1} aria-hidden />
-              {channel}
+        <div className={`${css.box} ${css.channel}`}>
+          <button
+            className={css.channelRow}
+            aria-pressed={kind === "people"}
+            onClick={(e) => togglePanel({ kind: "people" }, e.currentTarget)}
+          >
+            <span className={css.row} style={{ fontWeight: 700 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                <Moon size={ICON - 1} aria-hidden />
+                {channel}
+              </span>
+              <span className={css.num}>
+                {everyone.length === 1
+                  ? t("peopleCountOne")
+                  : t("peopleCount", { n: everyone.length })}
+              </span>
             </span>
-            <span className={css.num}>
-              {everyone.length === 1
-                ? t("peopleCountOne")
-                : t("peopleCount", { n: everyone.length })}
+          </button>
+          {/* 천체 관측 진입점(G9-54). 채널 사용자 버튼과 따로 */}
+          <button
+            className={css.channelRow}
+            aria-pressed={kind === "sky"}
+            aria-haspopup="dialog"
+            onClick={(e) => togglePanel({ kind: "sky" }, e.currentTarget)}
+          >
+            <span className={css.row} style={{ color: "var(--muted)" }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
+                <SunIcon size={ICON - 1} aria-hidden />
+                {t(sun?.rise === false ? "nextSunset" : "nextSunrise")}
+              </span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+                <b className={css.num} style={{ color: "var(--text)" }}>
+                  {sun?.left ?? "--:--"}
+                </b>
+                <ChevronRight size={ICON - 2} aria-hidden />
+              </span>
             </span>
-          </span>
-          <span className={css.row} style={{ color: "var(--muted)", marginTop: 4 }}>
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
-              <SunIcon size={ICON - 1} aria-hidden />
-              {t(sun?.rise === false ? "nextSunset" : "nextSunrise")}
-            </span>
-            <b className={css.num} style={{ color: "var(--text)" }}>
-              {sun?.left ?? "--:--"}
-            </b>
-          </span>
+          </button>
           {s.cloudDay && (
-            <span className={css.row} style={{ color: "var(--muted)", marginTop: 4 }}>
+            <span className={`${css.row} ${css.channelNote}`}>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
                 <Cloud size={ICON - 1} aria-hidden />
                 {t("earthClouds")}
@@ -387,7 +392,7 @@ function TopRight({ s }: { s: UIState }) {
               </b>
             </span>
           )}
-        </button>
+        </div>
         <div className={css.summary} role="tooltip">
           <b>{t("channelActivity")}</b>
           {(["online", "focus", "away"] as const).map((a) => (
