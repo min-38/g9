@@ -20,6 +20,7 @@ import {
   type MoveState,
   type SmokeConfig,
   type SmokeNozzle,
+  type SmokePool,
 } from "@g9/shared";
 
 /** 옅은 회백색. art.md 흰·연회색 계열. 문서에 값 없음 */
@@ -62,6 +63,56 @@ const material = new ShaderMaterial({
   depthWrite: false,
 });
 
+/** 입자 버퍼 크기만큼의 뭉게 입자 메시. 월드 좌표에 그대로 둠. 착지 먼지(landingDust.ts)도 같이 씀 */
+export function createPuffMesh(capacity: number, color = COLOR) {
+  const geometry = sphere.clone();
+  const alpha = new InstancedBufferAttribute(
+    new Float32Array(capacity),
+    1,
+  ).setUsage(DynamicDrawUsage);
+  geometry.setAttribute("aAlpha", alpha);
+  const mat = color === COLOR ? material : material.clone(); // clone은 uniforms도 복사
+  if (mat !== material) mat.uniforms.color!.value.set(color);
+  const mesh = new InstancedMesh(geometry, mat, capacity);
+  mesh.instanceMatrix.setUsage(DynamicDrawUsage);
+  mesh.count = 0;
+  mesh.frustumCulled = false; // 입자가 계속 움직여 경계 구가 맞지 않음
+  return {
+    mesh,
+    /** 살아 있는 입자만 앞에서부터 채워 그림 */
+    /** flatten: 세로 크기 배율(1 = 구). 낮게 깔리는 먼지는 납작하게 */
+    draw(pool: SmokePool, cfg: SmokeConfig, flatten = 1) {
+      let n = 0;
+      for (let i = 0; i < pool.capacity; i++) {
+        if (!smokeAlive(pool, i)) continue;
+        const { size, opacity } = smokeLook(
+          pool.age[i]!,
+          pool.life[i]!,
+          cfg,
+          look,
+        );
+        const p = i * 3;
+        matrix
+          .makeScale(size, size * flatten, size)
+          .setPosition(pool.pos[p]!, pool.pos[p + 1]!, pool.pos[p + 2]!);
+        mesh.setMatrixAt(n, matrix);
+        alpha.setX(n, opacity);
+        n++;
+      }
+      mesh.count = n;
+      if (n) {
+        mesh.instanceMatrix.needsUpdate = true;
+        alpha.needsUpdate = true;
+      }
+    },
+    dispose() {
+      geometry.dispose();
+      if (mat !== material) mat.dispose();
+      mesh.dispose();
+    },
+  };
+}
+
 /** 노즐이 붙는 노드와 그 노드 기준 +X 노즐 위치 */
 interface NozzleAnchor {
   root: Object3D;
@@ -87,16 +138,8 @@ const look = { size: 0, opacity: 0 };
  */
 export function createJetpackSmoke(cfg: SmokeConfig = SMOKE) {
   const pool = createSmokePool(cfg.capacity);
-  const geometry = sphere.clone();
-  const alpha = new InstancedBufferAttribute(
-    new Float32Array(pool.capacity),
-    1,
-  ).setUsage(DynamicDrawUsage);
-  geometry.setAttribute("aAlpha", alpha);
-  const mesh = new InstancedMesh(geometry, material, pool.capacity);
-  mesh.instanceMatrix.setUsage(DynamicDrawUsage);
-  mesh.count = 0;
-  mesh.frustumCulled = false; // 입자가 계속 움직여 경계 구가 맞지 않음
+  const puffs = createPuffMesh(pool.capacity);
+  const { mesh } = puffs;
 
   // +X 노즐, -X 노즐
   const sides = [1, -1] as const;
@@ -154,32 +197,8 @@ export function createJetpackSmoke(cfg: SmokeConfig = SMOKE) {
       const kept = updateSmoke(pool, delta, active, nozzles, cfg);
       hasPrev = kept && active;
 
-      let n = 0;
-      for (let i = 0; i < pool.capacity; i++) {
-        if (!smokeAlive(pool, i)) continue;
-        const { size, opacity } = smokeLook(
-          pool.age[i],
-          pool.life[i],
-          cfg,
-          look,
-        );
-        const p = i * 3;
-        matrix
-          .makeScale(size, size, size)
-          .setPosition(pool.pos[p], pool.pos[p + 1], pool.pos[p + 2]);
-        mesh.setMatrixAt(n, matrix);
-        alpha.setX(n, opacity);
-        n++;
-      }
-      mesh.count = n;
-      if (n) {
-        mesh.instanceMatrix.needsUpdate = true;
-        alpha.needsUpdate = true;
-      }
+      puffs.draw(pool, cfg);
     },
-    dispose() {
-      geometry.dispose();
-      mesh.dispose();
-    },
+    dispose: puffs.dispose,
   };
 }
