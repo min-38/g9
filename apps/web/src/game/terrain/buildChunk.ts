@@ -6,6 +6,7 @@ const SKIRT_DEPTH = 2;
 /**
  * 청크 하나의 지형 메시. (x0, z0)부터 size m 사각형을 step m 간격 격자로.
  * 해상도가 다른 이웃 청크 사이 틈은 가장자리를 아래로 내린 스커트로 가린다.
+ * UV는 월드 (x, -z) m 그대로(위에서 볼 때 u 동쪽, v 북쪽). 청크·LOD가 달라도 질감이 이어진다.
  */
 export function buildChunk(
   hm: Heightmap,
@@ -17,11 +18,13 @@ export function buildChunk(
   const n = size / step + 1;
   const positions: number[] = [];
   const normals: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
 
   const vertex = (x: number, z: number, drop: number) => {
     positions.push(x, getGroundHeight(hm, x, z) - drop, z);
     normals.push(...getGroundNormal(hm, x, z));
+    uvs.push(x, -z);
     return positions.length / 3 - 1;
   };
 
@@ -60,6 +63,7 @@ export function buildChunk(
     "normal",
     new BufferAttribute(new Float32Array(normals), 3),
   );
+  geometry.setAttribute("uv", new BufferAttribute(new Float32Array(uvs), 2));
   geometry.setIndex(indices);
   geometry.computeBoundingSphere();
   return geometry;
