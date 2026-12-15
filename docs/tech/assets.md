@@ -37,6 +37,8 @@
 | `public/terrain/moon_heightmap.png` | 400 x 400m 높이맵(16bit 회색조), 높이 범위는 파일 옆 json에 기록. 원본·미리보기용 |
 | `public/terrain/moon_heightmap.bin` | PNG와 같은 값의 raw Uint16(little-endian). 코드는 이 파일을 읽음(브라우저는 PNG를 8bit로 디코딩해 정밀도가 깨짐) |
 | `public/terrain/moon_heightmap.json` | `{ sizeM: 400, minH, maxH }` |
+| `public/terrain/moon_regolith_color.webp` | 지표 색상 맵(sRGB, 이음매 없이 반복). 월드 X/Z 기준 18m마다 한 장 |
+| `public/terrain/moon_regolith_bump.webp` | 지표 범프 맵(색 공간 변환 없음, 색상 맵과 같은 반복). `bumpScale` 0.045 |
 
 ## 좌표와 원점
 
