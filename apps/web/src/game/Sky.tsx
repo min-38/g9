@@ -13,13 +13,12 @@ import {
 } from "three";
 import { issAt, parseTle, skyAt } from "@g9/shared";
 import { skyClock, skyNow } from "./skyClock";
+import { createSun } from "./sky/sun";
 
 const STAR_COUNT = 4000;
 const STAR_DISTANCE = 1500;
 const EARTH_DISTANCE = 1200;
 const EARTH_RADIUS = 60; // 연출용으로 키움
-const SUN_DISTANCE = 1400;
-const SUN_RADIUS = 25; // 연출용으로 키움
 /** 그림자 상자 중심에서 방향광까지 거리 (m) */
 const LIGHT_DISTANCE = 150;
 const SUN_INTENSITY = 2.8;
@@ -95,7 +94,10 @@ export default function Sky() {
   }, []);
   const earthMat = useMemo(() => new ShaderMaterial(earthShader), []);
   const earth = useRef<Mesh>(null);
-  const sunMesh = useRef<Mesh>(null);
+  const sunSky = useMemo(() => createSun(), []);
+  useEffect(() => () => sunSky.dispose(), [sunSky]);
+  const sunDir = useRef(new Vector3(0, -1, 0));
+  const sunUp = useRef(0);
   const sun = useRef<DirectionalLight>(null);
   const shine = useRef<DirectionalLight>(null);
   const since = useRef(Infinity);
@@ -106,7 +108,8 @@ export default function Sky() {
     [],
   );
 
-  useFrame((_, dt) => {
+  useFrame(({ camera }, dt) => {
+    sunSky.update(sunDir.current, sunUp.current, camera);
     since.current += dt;
     if (since.current < RECOMPUTE_S / skyClock.speed) return;
     since.current = 0;
@@ -127,10 +130,11 @@ export default function Sky() {
           .addScaledVector(ed, EARTH_DISTANCE);
       }
     }
-    sunMesh.current?.position.copy(sd).multiplyScalar(SUN_DISTANCE);
     earthMat.uniforms.sunDir.value.copy(sd);
     const altDeg = (Math.asin(s.sun.y) * 180) / Math.PI;
     const up = Math.min(1, Math.max(0, (altDeg + SUN_HALF_DEG) / (2 * SUN_HALF_DEG)));
+    sunDir.current.copy(sd);
+    sunUp.current = up;
     if (sun.current) {
       sun.current.position.copy(sd).multiplyScalar(LIGHT_DISTANCE);
       sun.current.intensity = SUN_INTENSITY * up;
@@ -154,10 +158,7 @@ export default function Sky() {
       <points ref={iss} geometry={issGeo} visible={false}>
         <pointsMaterial color="#fff" size={ISS_SIZE} sizeAttenuation={false} />
       </points>
-      <mesh ref={sunMesh}>
-        <sphereGeometry args={[SUN_RADIUS, 24, 12]} />
-        <meshBasicMaterial color="#fff6e0" />
-      </mesh>
+      <primitive object={sunSky.group} />
       <ambientLight intensity={AMBIENT} />
       <directionalLight
         ref={sun}
