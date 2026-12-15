@@ -74,7 +74,12 @@ export function createPlanets(pixelRatio: number) {
     points,
     update(planets: PlanetView[], sun: Vector3, up: number) {
       planets.forEach((p, i) => {
-        pos.setXYZ(i, p.dir.x * DISTANCE, p.dir.y * DISTANCE, p.dir.z * DISTANCE);
+        pos.setXYZ(
+          i,
+          p.dir.x * DISTANCE,
+          p.dir.y * DISTANCE,
+          p.dir.z * DISTANCE,
+        );
         mag.setX(i, p.mag);
       });
       pos.needsUpdate = true;

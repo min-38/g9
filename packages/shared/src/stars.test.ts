@@ -35,7 +35,10 @@ describe("별하늘 방향", () => {
     expect(Math.abs(altitude(belt) - 29)).toBeLessThan(3);
     expect(Math.abs(Math.atan2(belt.x, -belt.z) / DEG + 92)).toBeLessThan(5); // 방위 약 268°(서)
     for (let i = 0; i < 28; i++) {
-      const dipper = apply(celestialFrame(new Date(t + i * DAY)), raDec(12.2, 56));
+      const dipper = apply(
+        celestialFrame(new Date(t + i * DAY)),
+        raDec(12.2, 56),
+      );
       expect(altitude(dipper)).toBeLessThan(-8);
     }
   });
@@ -43,7 +46,11 @@ describe("별하늘 방향", () => {
   it("별은 약 27.3일(항성월)마다 같은 자리, 반 주기면 반대편", () => {
     const orion = raDec(5.5, 0);
     const a = apply(celestialFrame(new Date(t)), orion);
-    expect(angle(a, apply(celestialFrame(new Date(t + SIDEREAL_MONTH)), orion))).toBeLessThan(1);
-    expect(angle(a, apply(celestialFrame(new Date(t + SIDEREAL_MONTH / 2)), orion))).toBeGreaterThan(60);
+    expect(
+      angle(a, apply(celestialFrame(new Date(t + SIDEREAL_MONTH)), orion)),
+    ).toBeLessThan(1);
+    expect(
+      angle(a, apply(celestialFrame(new Date(t + SIDEREAL_MONTH / 2)), orion)),
+    ).toBeGreaterThan(60);
   });
 });

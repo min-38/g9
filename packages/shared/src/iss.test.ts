@@ -6,7 +6,8 @@ const TLE = `ISS (ZARYA)
 1 25544U 98067A   26348.22579171  .00005703  00000+0  10829-3 0  9994
 2 25544  51.6312 129.0423 0007114 127.3664 232.7974 15.49870566599663`;
 const epoch = new Date("2026-12-14T05:25:00Z");
-const len = (v: { x: number; y: number; z: number }) => Math.hypot(v.x, v.y, v.z);
+const len = (v: { x: number; y: number; z: number }) =>
+  Math.hypot(v.x, v.y, v.z);
 
 describe("ISS", () => {
   it("TLE를 읽고, 틀린 문자열은 null", () => {
@@ -28,7 +29,8 @@ describe("ISS", () => {
     const a = issAt(rec, epoch)!.offset;
     const half = issAt(rec, new Date(epoch.getTime() + 46 * 60_000))!.offset;
     const full = issAt(rec, new Date(epoch.getTime() + 92.9 * 60_000))!.offset;
-    const d = (p: typeof a, q: typeof a) => len({ x: p.x - q.x, y: p.y - q.y, z: p.z - q.z });
+    const d = (p: typeof a, q: typeof a) =>
+      len({ x: p.x - q.x, y: p.y - q.y, z: p.z - q.z });
     expect(d(a, half)).toBeGreaterThan(1.5);
     expect(d(a, full)).toBeLessThan(0.15);
     let dark = 0;

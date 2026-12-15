@@ -72,12 +72,19 @@ export function toLocal(
   return localFrame(date, site)(v);
 }
 
-export function skyAt(date: Date, site: { lat: number; lon: number } = BASE_SITE): Sky {
+export function skyAt(
+  date: Date,
+  site: { lat: number; lon: number } = BASE_SITE,
+): Sky {
   const moon: Vector = GeoMoon(date); // 지구 → 달
   const sunGeo = GeoVector(Body.Sun, date, false); // 지구 → 태양
   const toLocal = localFrame(date, site);
   const earth = unit({ x: -moon.x, y: -moon.y, z: -moon.z });
-  const sun = unit({ x: sunGeo.x - moon.x, y: sunGeo.y - moon.y, z: sunGeo.z - moon.z });
+  const sun = unit({
+    x: sunGeo.x - moon.x,
+    y: sunGeo.y - moon.y,
+    z: sunGeo.z - moon.z,
+  });
   // 지구에서 태양과 달 사이 각(위상각)으로 밝은 면 비율
   const cosPhase = dot(unit(sunGeo), unit(moon));
   return {
@@ -123,11 +130,16 @@ export function celestialFrame(
 export function raDec(raHours: number, decDeg: number): Dir {
   const a = raHours * 15 * DEG;
   const d = decDeg * DEG;
-  return { x: Math.cos(d) * Math.cos(a), y: Math.cos(d) * Math.sin(a), z: Math.sin(d) };
+  return {
+    x: Math.cos(d) * Math.cos(a),
+    y: Math.cos(d) * Math.sin(a),
+    z: Math.sin(d),
+  };
 }
 
 /** 고도 (도) */
-export const altitude = (d: Dir) => Math.asin(Math.max(-1, Math.min(1, d.y))) / DEG;
+export const altitude = (d: Dir) =>
+  Math.asin(Math.max(-1, Math.min(1, d.y))) / DEG;
 
 const STEP_MS = 6 * 3600_000; // 달의 해는 시간당 약 0.5°라 6시간 간격으로도 교차를 놓치지 않음
 const LIMIT_MS = 32 * 86400_000;

@@ -345,7 +345,9 @@ describe("물리 뛰듯 걷기", () => {
     while (!s.hopping) s = step(s, { ...IDLE, moveX: 1 }, DT, world);
     s = step(s, { ...IDLE, jump: true }, DT, world);
     expect(s.hopping).toBe(false);
-    expect(s.vy).toBeGreaterThan(Math.sqrt(2 * physics.GRAVITY * physics.WALK_HOP_HEIGHT));
+    expect(s.vy).toBeGreaterThan(
+      Math.sqrt(2 * physics.GRAVITY * physics.WALK_HOP_HEIGHT),
+    );
   });
 
   test("걷는 동안에도 연료 충전", () => {

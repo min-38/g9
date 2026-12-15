@@ -70,7 +70,9 @@ describe("walkHop", () => {
   it("걸음 시작·끝은 땅, 가운데에서 WALK_HOP_HEIGHT", () => {
     const T = hopPeriod();
     expect(walkHop(0, physics.WALK_SPEED)).toBe(0);
-    expect(walkHop(T / 2, physics.WALK_SPEED)).toBeCloseTo(physics.WALK_HOP_HEIGHT);
+    expect(walkHop(T / 2, physics.WALK_SPEED)).toBeCloseTo(
+      physics.WALK_HOP_HEIGHT,
+    );
     expect(walkHop(T * 1.999, physics.WALK_SPEED)).toBeCloseTo(0, 2);
   });
 
@@ -81,7 +83,9 @@ describe("walkHop", () => {
 
   it("느리면 낮게, 멈추면 안 뜸", () => {
     const T = hopPeriod();
-    expect(walkHop(T / 2, physics.WALK_SPEED / 2)).toBeCloseTo(physics.WALK_HOP_HEIGHT / 2);
+    expect(walkHop(T / 2, physics.WALK_SPEED / 2)).toBeCloseTo(
+      physics.WALK_HOP_HEIGHT / 2,
+    );
     expect(walkHop(T / 2, 0)).toBe(0);
   });
 });

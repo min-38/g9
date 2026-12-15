@@ -29,11 +29,16 @@ export function starColor(bv: number): [number, number, number] {
   const t = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
   const k = t / 100;
   const r = k <= 66 ? 255 : 329.7 * Math.pow(k - 60, -0.1332);
-  const g = k <= 66 ? 99.47 * Math.log(k) - 161.12 : 288.12 * Math.pow(k - 60, -0.0755);
+  const g =
+    k <= 66 ? 99.47 * Math.log(k) - 161.12 : 288.12 * Math.pow(k - 60, -0.0755);
   const b = k >= 66 ? 255 : k <= 19 ? 0 : 138.52 * Math.log(k - 10) - 305.04;
   const c = (v: number) => Math.min(1, Math.max(0, v / 255));
   // 너무 진하지 않게 흰색 쪽으로 당김
-  return [c(r), c(g), c(b)].map((v) => 0.3 + 0.7 * v) as [number, number, number];
+  return [c(r), c(g), c(b)].map((v) => 0.3 + 0.7 * v) as [
+    number,
+    number,
+    number,
+  ];
 }
 
 const starShader = {
@@ -113,7 +118,9 @@ export function createStars(pixelRatio: number) {
       pixelRatio: { value: pixelRatio },
       sunDir,
       sunUp,
-      glare: { value: [Math.cos(GLARE_IN_DEG * DEG), Math.cos(GLARE_OUT_DEG * DEG)] },
+      glare: {
+        value: [Math.cos(GLARE_IN_DEG * DEG), Math.cos(GLARE_OUT_DEG * DEG)],
+      },
     },
     blending: AdditiveBlending,
     transparent: true,

@@ -4,7 +4,8 @@ import { skyAt, type Dir } from "./sky";
 
 const DEG = Math.PI / 180;
 const DAY = 86400_000;
-const angle = (a: Dir, b: Dir) => Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z)) / DEG;
+const angle = (a: Dir, b: Dir) =>
+  Math.acos(Math.min(1, a.x * b.x + a.y * b.y + a.z * b.z)) / DEG;
 
 describe("행성 위치", () => {
   it("수성은 태양에서 28.5°, 금성은 47.5° 넘게 떨어지지 않음 (최대 이각)", () => {
@@ -16,7 +17,8 @@ describe("행성 위치", () => {
       const at = (n: string) => ps.find((p) => p.name === n)!;
       expect(angle(at("mercury").dir, sun)).toBeLessThan(28.6);
       expect(angle(at("venus").dir, sun)).toBeLessThan(47.6);
-      for (const p of ps) expect(Math.hypot(p.dir.x, p.dir.y, p.dir.z)).toBeCloseTo(1, 6);
+      for (const p of ps)
+        expect(Math.hypot(p.dir.x, p.dir.y, p.dir.z)).toBeCloseTo(1, 6);
     }
   });
 
@@ -30,13 +32,21 @@ describe("행성 위치", () => {
 });
 
 describe("행성 이름표", () => {
-  const up = (x: number): PlanetView => ({ name: "mars", dir: { x, y: Math.sqrt(1 - x * x), z: 0 }, mag: 1 });
+  const up = (x: number): PlanetView => ({
+    name: "mars",
+    dir: { x, y: Math.sqrt(1 - x * x), z: 0 },
+    mag: 1,
+  });
   const view = { x: 0, y: 1, z: 0 };
 
   it("시선 1° 안의 행성만, 지평선 아래는 제외", () => {
     expect(aimedPlanet(view, [up(Math.sin(0.8 * DEG))])).toBe("mars");
     expect(aimedPlanet(view, [up(Math.sin(1.5 * DEG))])).toBeNull();
-    expect(aimedPlanet({ x: 0, y: -1, z: 0 }, [{ name: "venus", dir: { x: 0, y: -1, z: 0 }, mag: -4 }])).toBeNull();
+    expect(
+      aimedPlanet({ x: 0, y: -1, z: 0 }, [
+        { name: "venus", dir: { x: 0, y: -1, z: 0 }, mag: -4 },
+      ]),
+    ).toBeNull();
   });
 
   it("0.7초 머물면 표시, 벗어나면 바로 숨기고 처음부터", () => {

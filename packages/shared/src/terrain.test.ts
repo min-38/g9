@@ -64,9 +64,16 @@ describe("오래된 탐사선 배치", () => {
     const az = LANDING_PAD.z - AIRLOCK_HATCH.z;
     const t = Math.min(
       1,
-      Math.max(0, ((x - AIRLOCK_HATCH.x) * ax + (z - AIRLOCK_HATCH.z) * az) / (ax * ax + az * az)),
+      Math.max(
+        0,
+        ((x - AIRLOCK_HATCH.x) * ax + (z - AIRLOCK_HATCH.z) * az) /
+          (ax * ax + az * az),
+      ),
     );
-    const d = Math.hypot(x - (AIRLOCK_HATCH.x + ax * t), z - (AIRLOCK_HATCH.z + az * t));
+    const d = Math.hypot(
+      x - (AIRLOCK_HATCH.x + ax * t),
+      z - (AIRLOCK_HATCH.z + az * t),
+    );
     expect(d).toBeGreaterThan(20);
   });
 });

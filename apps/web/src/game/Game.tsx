@@ -23,7 +23,11 @@ export default function Game() {
     if (!isDev) return;
     const onKey = (e: KeyboardEvent) => {
       const el = document.activeElement;
-      if (e.code === "Backquote" && el?.tagName !== "INPUT" && el?.tagName !== "TEXTAREA")
+      if (
+        e.code === "Backquote" &&
+        el?.tagName !== "INPUT" &&
+        el?.tagName !== "TEXTAREA"
+      )
         setDebug((d) => !d);
     };
     window.addEventListener("keydown", onKey);

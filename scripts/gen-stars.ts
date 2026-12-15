@@ -17,9 +17,19 @@ for (const line of text.split(/\r?\n/)) {
   const rah = col(line, 76, 77);
   const vmag = col(line, 103, 107);
   if (!rah || !vmag) continue; // 위치나 등급이 없는 항목(신성 등) 제외
-  const ra = (Number(rah) + Number(col(line, 78, 79)) / 60 + Number(col(line, 80, 83)) / 3600) * 15 * DEG;
+  const ra =
+    (Number(rah) +
+      Number(col(line, 78, 79)) / 60 +
+      Number(col(line, 80, 83)) / 3600) *
+    15 *
+    DEG;
   const sign = col(line, 84, 84) === "-" ? -1 : 1;
-  const dec = sign * (Number(col(line, 85, 86)) + Number(col(line, 87, 88)) / 60 + Number(col(line, 89, 90)) / 3600) * DEG;
+  const dec =
+    sign *
+    (Number(col(line, 85, 86)) +
+      Number(col(line, 87, 88)) / 60 +
+      Number(col(line, 89, 90)) / 3600) *
+    DEG;
   const bv = col(line, 110, 114);
   out.push(
     Math.cos(dec) * Math.cos(ra),

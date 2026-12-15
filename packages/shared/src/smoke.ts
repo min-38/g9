@@ -94,7 +94,13 @@ function decay(t: number, drag: number) {
 }
 
 /** 입자 i를 t초 진행. k·move는 decay(t)로 미리 계산한 값 */
-function advance(pool: SmokePool, i: number, t: number, k: number, move: number) {
+function advance(
+  pool: SmokePool,
+  i: number,
+  t: number,
+  k: number,
+  move: number,
+) {
   for (let a = i * 3; a < i * 3 + 3; a++) {
     pool.pos[a] += pool.vel[a] * move;
     pool.vel[a] *= k;

@@ -84,7 +84,10 @@ const shader = {
 };
 
 /** onCloudDay: 구름 관측 날짜(UTC, YYYY-MM-DD). 자료가 없거나 실패하면 null */
-export function createEarth(radius: number, onCloudDay: (day: string | null) => void) {
+export function createEarth(
+  radius: number,
+  onCloudDay: (day: string | null) => void,
+) {
   const mat = new ShaderMaterial({
     ...shader,
     uniforms: {
@@ -100,7 +103,7 @@ export function createEarth(radius: number, onCloudDay: (day: string | null) => 
   // 둘 다 받으면 켬. 실패하면 예전 단색 위상으로 남음
   Promise.all([loader.loadAsync(DAY_MAP), loader.loadAsync(NIGHT_MAP)])
     .then(([day, night]) => {
-      if (!alive) return day.dispose(), night.dispose();
+      if (!alive) return (day.dispose(), night.dispose());
       mat.uniforms.dayMap.value = day;
       mat.uniforms.nightMap.value = night;
       mat.uniforms.ready.value = 1;
@@ -112,7 +115,10 @@ export function createEarth(radius: number, onCloudDay: (day: string | null) => 
     transparent: true,
     depthWrite: false,
   });
-  const clouds = new Mesh(new SphereGeometry(radius * CLOUD_LIFT, 64, 32), cloudMat);
+  const clouds = new Mesh(
+    new SphereGeometry(radius * CLOUD_LIFT, 64, 32),
+    cloudMat,
+  );
   clouds.visible = false;
   mesh.add(clouds);
   const loadClouds = async () => {
@@ -121,7 +127,9 @@ export function createEarth(radius: number, onCloudDay: (day: string | null) => 
       if (!res.ok) throw new Error(String(res.status));
       const day = res.headers.get("x-observed");
       const url = URL.createObjectURL(await res.blob());
-      const tex = await loader.loadAsync(url).finally(() => URL.revokeObjectURL(url));
+      const tex = await loader
+        .loadAsync(url)
+        .finally(() => URL.revokeObjectURL(url));
       if (!alive) return tex.dispose();
       cloudMat.uniforms.map.value.dispose();
       cloudMat.uniforms.map.value = tex;

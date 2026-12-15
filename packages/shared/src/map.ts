@@ -1,15 +1,17 @@
 // 기지 지도(G9-52). docs/specs/g9-52-base-map.md
 // 지도 위치는 world.ts의 공용 좌표에서 구함. 북쪽 = 월드 -Z = 지도 위
-import { BIG_CRATER, CLUB, HUB, LANDING_PAD, LIBRARY, OLD_PROBE, RIDGE } from "./world";
+import {
+  BIG_CRATER,
+  CLUB,
+  HUB,
+  LANDING_PAD,
+  LIBRARY,
+  OLD_PROBE,
+  RIDGE,
+} from "./world";
 
 export type MapPlaceId =
-  | "hub"
-  | "library"
-  | "landing"
-  | "probe"
-  | "club"
-  | "crater"
-  | "ridge";
+  "hub" | "library" | "landing" | "probe" | "club" | "crater" | "ridge";
 
 export interface MapPlace {
   id: MapPlaceId;
@@ -24,7 +26,13 @@ export interface MapPlace {
 export const MAP_PLACES: MapPlace[] = [
   { id: "hub", x: HUB.x, z: HUB.z, base: true, moon: true },
   { id: "library", x: LIBRARY.x, z: LIBRARY.z, base: true, moon: false },
-  { id: "landing", x: LANDING_PAD.x, z: LANDING_PAD.z, base: true, moon: false },
+  {
+    id: "landing",
+    x: LANDING_PAD.x,
+    z: LANDING_PAD.z,
+    base: true,
+    moon: false,
+  },
   { id: "probe", x: OLD_PROBE.x, z: OLD_PROBE.z, base: true, moon: false },
   { id: "club", x: CLUB.x, z: CLUB.z, base: true, moon: true },
   { id: "crater", x: BIG_CRATER.x, z: BIG_CRATER.z, base: false, moon: true },

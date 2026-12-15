@@ -11,13 +11,17 @@ describe("기지에서 본 하늘", () => {
       expect(altitude(earth)).toBeGreaterThan(31);
       expect(altitude(earth)).toBeLessThan(49);
       expect(earth.z).toBeLessThan(0); // 북쪽
-      expect(Math.abs(Math.atan2(earth.x, -earth.z)) * (180 / Math.PI)).toBeLessThan(12);
+      expect(
+        Math.abs(Math.atan2(earth.x, -earth.z)) * (180 / Math.PI),
+      ).toBeLessThan(12);
     }
   });
 
   it("보름달 때 달에서 본 지구는 그믐, 그믐달 때 지구는 보름", () => {
     expect(skyAt(new Date("2025-01-13T22:27:00Z")).earthLit).toBeLessThan(0.02);
-    expect(skyAt(new Date("2025-01-29T12:36:00Z")).earthLit).toBeGreaterThan(0.98);
+    expect(skyAt(new Date("2025-01-29T12:36:00Z")).earthLit).toBeGreaterThan(
+      0.98,
+    );
   });
 
   it("보름달 때 기지는 낮, 그믐달 때 밤", () => {

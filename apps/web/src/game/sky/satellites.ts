@@ -6,7 +6,14 @@ import {
   ShaderMaterial,
   Vector3,
 } from "three";
-import { isLeo, issAt, limitSatellites, parseTle, parseTles, type Tle } from "@g9/shared";
+import {
+  isLeo,
+  issAt,
+  limitSatellites,
+  parseTle,
+  parseTles,
+  type Tle,
+} from "@g9/shared";
 
 /** 화면 크기 (px): 저궤도는 ISS(4px)보다 작게, 정지궤도는 더 작고 흐리게 */
 const LEO_SIZE = 2;
@@ -43,12 +50,19 @@ interface Sat {
  * earthRadius: 하늘에 그린 지구 반지름(m). 궤도도 같은 비율로 키움.
  * 저궤도는 ISS처럼 고도를 altScale배 과장(실제 비율이면 지구 가장자리에 붙음), 정지궤도는 실제 비율(지구 반지름 약 6.6배)
  */
-export function createSatellites(earthRadius: number, altScale: number, pixelRatio: number) {
+export function createSatellites(
+  earthRadius: number,
+  altScale: number,
+  pixelRatio: number,
+) {
   let all: { leo: Tle[]; geo: Tle[] } = { leo: [], geo: [] };
   let sats: Sat[] = [];
   let low: boolean | null = null;
   const geo = new BufferGeometry();
-  const mat = new ShaderMaterial({ ...shader, uniforms: { pixelRatio: { value: pixelRatio } } });
+  const mat = new ShaderMaterial({
+    ...shader,
+    uniforms: { pixelRatio: { value: pixelRatio } },
+  });
   const points = new Points(geo, mat);
   points.frustumCulled = false;
   let pos: BufferAttribute;
@@ -60,14 +74,20 @@ export function createSatellites(earthRadius: number, altScale: number, pixelRat
       const rec = parseTle(`${t.l1}\n${t.l2}`);
       return rec ? [{ rec, leo }] : [];
     };
-    sats = [...pick.leo.flatMap((t) => sat(t, true)), ...pick.geo.flatMap((t) => sat(t, false))];
+    sats = [
+      ...pick.leo.flatMap((t) => sat(t, true)),
+      ...pick.geo.flatMap((t) => sat(t, false)),
+    ];
     pos = new BufferAttribute(new Float32Array(sats.length * 3), 3);
     bright = new BufferAttribute(new Float32Array(sats.length), 1);
     geo.setAttribute("position", pos);
     geo.setAttribute("bright", bright);
     geo.setAttribute(
       "size",
-      new BufferAttribute(Float32Array.from(sats, (s) => (s.leo ? LEO_SIZE : GEO_SIZE)), 1),
+      new BufferAttribute(
+        Float32Array.from(sats, (s) => (s.leo ? LEO_SIZE : GEO_SIZE)),
+        1,
+      ),
     );
   };
   const o = new Vector3();

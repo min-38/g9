@@ -47,14 +47,18 @@ const C = {
 };
 
 /** 지명 위치(점 기준 dx, dy, 정렬) */
-const BASE_LABELS: Partial<Record<MapPlaceId, [number, number, CanvasTextAlign]>> = {
+const BASE_LABELS: Partial<
+  Record<MapPlaceId, [number, number, CanvasTextAlign]>
+> = {
   hub: [-7, -15, "right"],
   library: [7, -10, "left"],
   landing: [-7, -10, "right"],
   probe: [8, 12, "left"],
   club: [7, -8, "left"],
 };
-const MOON_LABELS: Partial<Record<MapPlaceId, [number, number, CanvasTextAlign]>> = {
+const MOON_LABELS: Partial<
+  Record<MapPlaceId, [number, number, CanvasTextAlign]>
+> = {
   hub: [-10, -13, "right"],
   club: [8, -8, "left"],
   crater: [-8, 13, "right"],
@@ -91,7 +95,12 @@ export function offBaseView(pose: Pose) {
   return mapEdge(x, y, W, H, edgePad("base")).outside;
 }
 
-function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapPlaceId | null) {
+function drawMap(
+  canvas: HTMLCanvasElement,
+  mode: Mode,
+  pose: Pose,
+  target: MapPlaceId | null,
+) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const { scale, project } = view(mode, pose);
@@ -104,14 +113,26 @@ function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapP
   ctx.fillStyle = C.ink;
   ctx.fillRect(0, 0, W, H);
 
-  const line = (x0: number, y0: number, x1: number, y1: number, color: string) => {
+  const line = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    color: string,
+  ) => {
     ctx.strokeStyle = color;
     ctx.beginPath();
     ctx.moveTo(x0, y0);
     ctx.lineTo(x1, y1);
     ctx.stroke();
   };
-  const circle = (x: number, y: number, rad: number, color: string, fill = false) => {
+  const circle = (
+    x: number,
+    y: number,
+    rad: number,
+    color: string,
+    fill = false,
+  ) => {
     ctx.beginPath();
     ctx.arc(x, y, rad, 0, Math.PI * 2);
     if (fill) {
@@ -122,7 +143,13 @@ function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapP
       ctx.stroke();
     }
   };
-  const arrow = (x: number, y: number, angle: number, color: string, size: number) => {
+  const arrow = (
+    x: number,
+    y: number,
+    angle: number,
+    color: string,
+    size: number,
+  ) => {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
@@ -140,7 +167,13 @@ function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapP
     ctx.stroke();
     ctx.restore();
   };
-  const label = (text: string, x: number, y: number, color: string, align: CanvasTextAlign = "left") => {
+  const label = (
+    text: string,
+    x: number,
+    y: number,
+    color: string,
+    align: CanvasTextAlign = "left",
+  ) => {
     ctx.save();
     ctx.fillStyle = color;
     ctx.textAlign = align;
@@ -212,7 +245,11 @@ function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapP
     }
     if (selected) circle(x, y, mini ? 11 : 8.5, C.amber);
     circle(x, y, selected ? 4.5 : 3.5, selected ? C.amber : C.teal, true);
-    const at = (mode === "moon" ? MOON_LABELS : BASE_LABELS)[p.id] ?? [8, -8, "left"];
+    const at = (mode === "moon" ? MOON_LABELS : BASE_LABELS)[p.id] ?? [
+      8,
+      -8,
+      "left",
+    ];
     if (mini && !MINI_NAMES.has(p.id) && !selected) continue;
     const [dx, dy, align] = at;
     const ly = Math.min(H - 16, Math.max(16, y + dy));
@@ -222,7 +259,13 @@ function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapP
 
   // 내 위치: 화살표가 바라보는 방향. 범위 밖이면 가장자리에서 내 쪽을 가리킴
   const own = mapEdge(meX, meY, W, H, edgePad(mode));
-  arrow(own.x, own.y, own.outside ? own.angle : mapHeading(pose.yaw), C.teal, mini ? 1.75 : 1.25);
+  arrow(
+    own.x,
+    own.y,
+    own.outside ? own.angle : mapHeading(pose.yaw),
+    C.teal,
+    mini ? 1.75 : 1.25,
+  );
 
   // 북쪽 표시와 축척
   ctx.font = `${mini ? "650 18px" : "600 12px"} ${font}`;
@@ -239,7 +282,15 @@ function drawMap(canvas: HTMLCanvasElement, mode: Mode, pose: Pose, target: MapP
 }
 
 /** 매 화면마다 myPose를 읽어 위치·방향이 바뀌었을 때만 다시 그림 */
-function MapCanvas({ mode, target, label }: { mode: Mode; target: MapPlaceId | null; label?: string }) {
+function MapCanvas({
+  mode,
+  target,
+  label,
+}: {
+  mode: Mode;
+  target: MapPlaceId | null;
+  label?: string;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     let raf = 0;
@@ -276,7 +327,9 @@ function usePose(): Pose {
     const id = setInterval(
       () =>
         setPose((p) =>
-          Math.abs(p.x - myPose.x) < 0.2 && Math.abs(p.z - myPose.z) < 0.2 ? p : { ...myPose },
+          Math.abs(p.x - myPose.x) < 0.2 && Math.abs(p.z - myPose.z) < 0.2
+            ? p
+            : { ...myPose },
         ),
       200,
     );
@@ -288,7 +341,11 @@ function usePose(): Pose {
 function pickPlace(id: MapPlaceId) {
   const next = ui.get().mapTarget === id ? null : id;
   // 기지 주변에 없는 장소는 달 지도로
-  ui.set(next && !placeOf(next).base ? { mapTarget: next, mapView: "moon" } : { mapTarget: next });
+  ui.set(
+    next && !placeOf(next).base
+      ? { mapTarget: next, mapView: "moon" }
+      : { mapTarget: next },
+  );
 }
 
 /** 우상단 채널 정보 아래 미니맵. 누르면 상세 지도 */
@@ -311,7 +368,8 @@ export function MiniMap({ s }: { s: UIState }) {
       <MapCanvas mode="mini" target={s.mapTarget} />
       <span className={`${css.row} ${css.sub}`}>
         <span className={css.num}>
-          {target && `${placeName(target, "base")} ${meters(mapDistance(pose, target))}`}
+          {target &&
+            `${placeName(target, "base")} ${meters(mapDistance(pose, target))}`}
         </span>
         <span>{t("mapNorthUp")}</span>
       </span>
@@ -331,10 +389,18 @@ export function MapPanel({ s }: { s: UIState }) {
     list.current?.querySelector<HTMLElement>(`[data-place="${id}"]`)?.focus();
   };
   return (
-    <section className={`${css.panel} ${css.center} ${css.mapPanel}`} role="dialog" aria-label={t("baseMap")}>
+    <section
+      className={`${css.panel} ${css.center} ${css.mapPanel}`}
+      role="dialog"
+      aria-label={t("baseMap")}
+    >
       <div className={css.panelHead}>
         <h2>{t("baseMap")}</h2>
-        <button className={css.icon} aria-label={t("close")} onClick={closePanel}>
+        <button
+          className={css.icon}
+          aria-label={t("close")}
+          onClick={closePanel}
+        >
           <X size={ICON + 2} />
         </button>
       </div>
@@ -361,7 +427,12 @@ export function MapPanel({ s }: { s: UIState }) {
             {t("mapOffscreen")}
           </p>
         )}
-        <div ref={list} className={css.places} role="group" aria-label={t("mapPlaces")}>
+        <div
+          ref={list}
+          className={css.places}
+          role="group"
+          aria-label={t("mapPlaces")}
+        >
           {MAP_PLACES.map((p) => (
             <button
               key={p.id}
@@ -379,7 +450,10 @@ export function MapPanel({ s }: { s: UIState }) {
       <div className={css.mapFoot}>
         <span role="status" className={css.num}>
           {target
-            ? t("mapLine", { place: placeName(target, "base"), d: meters(mapDistance(pose, target)) })
+            ? t("mapLine", {
+                place: placeName(target, "base"),
+                d: meters(mapDistance(pose, target)),
+              })
             : t("mapPick")}
         </span>
         {target && (
