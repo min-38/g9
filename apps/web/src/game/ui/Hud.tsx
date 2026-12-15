@@ -57,6 +57,8 @@ export const NAME_COLOR = { me: "#A6BAE8", friend: "#B4D8C9", other: "#F1F3EF" }
 const WHEEL_R = 160;
 const WHEEL_CENTER_R = 62;
 const SLOT_R = 112;
+/** 화면 가운데에 띄우는 패널. 나머지는 우상단 열에서 채널·진입점 아래에 둠 */
+const CENTER_PANELS: string[] = ["settings", "wheelEdit", "map", "sky"];
 
 export function useNow(ms: number) {
   const [now, setNow] = useState(() => Date.now());
@@ -133,7 +135,6 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
     };
   }, []);
 
-  const focus = s.status === "focus";
   const menu = s.panel?.kind === "settings";
 
   return (
@@ -143,30 +144,7 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
       <TopRight s={s} />
       {s.wheelOpen && <Wheel s={s} slot={slot} />}
       <Chat s={s} name={myName(s)} />
-      {s.panel && <Panel s={s} view={s.panel} />}
-      {s.toast && !s.panel && !focus && (
-        <div className={css.toast} role="status">
-          <div className={css.row}>
-            <b>{s.toast.nickname}</b>
-            <button
-              className={css.icon}
-              aria-label={t("close")}
-              onClick={() => ui.set({ toast: null })}
-            >
-              <X size={ICON} />
-            </button>
-          </div>
-          <div>{t("sentRequest")}</div>
-          <div className={css.actions}>
-            <button className={css.btn} onClick={() => declineRequest(s.toast!.id)}>
-              {t("decline")}
-            </button>
-            <button className={css.btn} onClick={() => acceptRequest(s.toast!.id)}>
-              <Check size={ICON} /> {t("accept")}
-            </button>
-          </div>
-        </div>
-      )}
+      {s.panel && CENTER_PANELS.includes(s.panel.kind) && <Panel s={s} view={s.panel} />}
       <button
         className={`${css.btn} ${css.menuBtn}`}
         aria-pressed={menu}
@@ -223,12 +201,17 @@ function TopLeft({ s }: { s: UIState }) {
     <div className={css.topLeft}>
       <button
         className={`${css.box} ${css.me}`}
+        data-status={s.status}
         aria-expanded={s.picker}
         onClick={() => ui.set({ picker: !s.picker })}
       >
         <span className={css.meLine}>
           <span className={css.dot} data-status={s.status} />
-          <span className={focus ? css.focusText : undefined}>
+          <span
+            className={
+              focus ? css.focusText : s.status === "online" ? css.onlineText : undefined
+            }
+          >
             {t(`status_${s.status}`)}
           </span>
           <span aria-hidden>·</span>
@@ -312,7 +295,8 @@ function TopRight({ s }: { s: UIState }) {
   const count = (a: string) => everyone.filter((p) => p.status === a).length;
   const channel = t("channelName", { n: s.channel });
   const kind = s.panel?.kind;
-  const sidePanel = !!kind && !["settings", "wheelEdit", "map", "sky"].includes(kind);
+  const sidePanel = !!kind && !CENTER_PANELS.includes(kind);
+  const focus = s.status === "focus";
   const entry = (
     k: "friends" | "people" | "requests",
     label: MessageKey,
@@ -401,7 +385,32 @@ function TopRight({ s }: { s: UIState }) {
         {entry("people", "people", Users)}
         {!s.me.guest && entry("requests", "requests", Mail, s.requests.length)}
       </div>
-      {/* 우측 패널(top 132px)이 열리면 그 아래 지도를 숨겨 클릭 영역이 겹치지 않게 함 */}
+      {/* 우측 패널과 작은 알림은 진입점 아래 같은 열에 둬서 채널 박스 높이가 바뀌어도 겹치지 않게 함.
+          우측 패널이 열리면 지도를 숨김 */}
+      {sidePanel && <Panel s={s} view={s.panel!} />}
+      {s.toast && !s.panel && !focus && (
+        <div className={css.toast} role="status">
+          <div className={css.row}>
+            <b>{s.toast.nickname}</b>
+            <button
+              className={css.icon}
+              aria-label={t("close")}
+              onClick={() => ui.set({ toast: null })}
+            >
+              <X size={ICON} />
+            </button>
+          </div>
+          <div>{t("sentRequest")}</div>
+          <div className={css.actions}>
+            <button className={css.btn} onClick={() => declineRequest(s.toast!.id)}>
+              {t("decline")}
+            </button>
+            <button className={css.btn} onClick={() => acceptRequest(s.toast!.id)}>
+              <Check size={ICON} /> {t("accept")}
+            </button>
+          </div>
+        </div>
+      )}
       {!sidePanel && <MiniMap s={s} />}
     </div>
   );
@@ -426,7 +435,7 @@ function Wheel({ s, slot }: { s: UIState; slot: number | null }) {
         {s.prefs.wheel.map((_, i) => (
           <path key={i} d={sectorPath(i)} className={css.sector} data-on={slot === i} />
         ))}
-        <circle cx={WHEEL_R} cy={WHEEL_R} r={WHEEL_CENTER_R - 4} fill="rgba(18,23,28,0.96)" stroke="rgba(255,255,255,0.1)" />
+        <circle cx={WHEEL_R} cy={WHEEL_R} r={WHEEL_CENTER_R - 4} className={css.wheelHub} />
       </svg>
       {s.prefs.wheel.map((a, i) => {
         const ang = (i * Math.PI) / 4;
