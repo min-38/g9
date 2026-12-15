@@ -13,6 +13,7 @@ import { earthFrame, issAt, parseTle, skyAt } from "@g9/shared";
 import { skyClock, skyNow } from "./skyClock";
 import { createSun } from "./sky/sun";
 import { createEarth } from "./sky/earth";
+import { ui } from "./ui/store";
 
 const STAR_COUNT = 4000;
 const STAR_DISTANCE = 1500;
@@ -73,7 +74,10 @@ export default function Sky() {
       new BufferAttribute(positions, 3),
     );
   }, []);
-  const earthSky = useMemo(() => createEarth(EARTH_RADIUS), []);
+  const earthSky = useMemo(
+    () => createEarth(EARTH_RADIUS, (cloudDay) => ui.set({ cloudDay })),
+    [],
+  );
   useEffect(() => () => earthSky.dispose(), [earthSky]);
   const sunSky = useMemo(() => createSun(), []);
   useEffect(() => () => sunSky.dispose(), [sunSky]);

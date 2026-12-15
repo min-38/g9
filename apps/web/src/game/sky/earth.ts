@@ -13,6 +13,38 @@ import type { Frame } from "@g9/shared";
 
 const DAY_MAP = "/sky/earth_day.jpg";
 const NIGHT_MAP = "/sky/earth_night.jpg";
+/** 그날 구름(서버가 NASA GIBS 최신 유효 관측분을 받아 캐시). 실패하면 구름층 없이 기본 지구 */
+const CLOUD_MAP = "/api/earth";
+const CLOUD_REFRESH_MS = 6 * 3600_000;
+/** 구름층 반지름 / 지구 반지름. 표면 바로 위에 띄움 */
+const CLOUD_LIFT = 1.006;
+
+// 위성 실사에서 구름만 뽑아 별도 층으로: 밝고 채도가 낮은 곳. 사막(밝지만 주황)과 관측 빈칸(검정)은 투명
+const cloudShader = {
+  vertexShader: `
+    varying vec3 vN;
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      vN = normalize(mat3(modelMatrix) * normal);
+      gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform vec3 sunDir;
+    uniform sampler2D map;
+    varying vec3 vN;
+    varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(map, vUv).rgb;
+      float lum = dot(c, vec3(0.3, 0.55, 0.15));
+      float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+      float cloud = smoothstep(0.42, 0.8, lum) * (1.0 - smoothstep(0.12, 0.3, sat));
+      float d = dot(normalize(vN), sunDir);
+      // 밤 쪽 구름은 보이지 않게(도시 불빛을 가리지 않음)
+      float lit = smoothstep(-0.08, 0.12, d);
+      gl_FragColor = vec4(vec3(0.97) * (0.35 + 0.65 * max(d, 0.0)), cloud * lit * 0.95);
+    }`,
+};
 
 const shader = {
   vertexShader: `
@@ -51,7 +83,8 @@ const shader = {
     }`,
 };
 
-export function createEarth(radius: number) {
+/** onCloudDay: 구름 관측 날짜(UTC, YYYY-MM-DD). 자료가 없거나 실패하면 null */
+export function createEarth(radius: number, onCloudDay: (day: string | null) => void) {
   const mat = new ShaderMaterial({
     ...shader,
     uniforms: {
@@ -73,6 +106,34 @@ export function createEarth(radius: number) {
       mat.uniforms.ready.value = 1;
     })
     .catch(() => {});
+  const cloudMat = new ShaderMaterial({
+    ...cloudShader,
+    uniforms: { sunDir: mat.uniforms.sunDir, map: { value: new Texture() } },
+    transparent: true,
+    depthWrite: false,
+  });
+  const clouds = new Mesh(new SphereGeometry(radius * CLOUD_LIFT, 64, 32), cloudMat);
+  clouds.visible = false;
+  mesh.add(clouds);
+  const loadClouds = async () => {
+    try {
+      const res = await fetch(CLOUD_MAP);
+      if (!res.ok) throw new Error(String(res.status));
+      const day = res.headers.get("x-observed");
+      const url = URL.createObjectURL(await res.blob());
+      const tex = await loader.loadAsync(url).finally(() => URL.revokeObjectURL(url));
+      if (!alive) return tex.dispose();
+      cloudMat.uniforms.map.value.dispose();
+      cloudMat.uniforms.map.value = tex;
+      clouds.visible = true;
+      onCloudDay(day);
+    } catch {
+      // 이미 받은 구름이 있으면 그대로 둠
+      if (alive && !clouds.visible) onCloudDay(null);
+    }
+  };
+  loadClouds();
+  const refresh = setInterval(loadClouds, CLOUD_REFRESH_MS);
   const m = new Matrix4();
   const ax = [new Vector3(), new Vector3(), new Vector3()];
 
@@ -88,6 +149,10 @@ export function createEarth(radius: number) {
     },
     dispose() {
       alive = false;
+      clearInterval(refresh);
+      clouds.geometry.dispose();
+      cloudMat.uniforms.map.value.dispose();
+      cloudMat.dispose();
       mesh.geometry.dispose();
       mat.uniforms.dayMap.value.dispose();
       mat.uniforms.nightMap.value.dispose();

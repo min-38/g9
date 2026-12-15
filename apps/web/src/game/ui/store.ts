@@ -130,6 +130,8 @@ export interface UIState {
   requests: FriendRequest[];
   /** 평상시 새 요청 작은 알림. 집중 중에는 안 띄움 */
   toast: FriendRequest | null;
+  /** 하늘 지구 구름의 관측 날짜(UTC). 자료가 없으면 null (G9-36) */
+  cloudDay: string | null;
 }
 
 const PREFS_KEY = "g9.prefs";
@@ -181,6 +183,7 @@ function init(): UIState {
     friends: [],
     requests: [],
     toast: null,
+    cloudDay: null,
   };
 }
 
