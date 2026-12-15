@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef } from "react";
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -9,14 +9,13 @@ import {
   Points,
   Vector3,
 } from "three";
-import { earthFrame, issAt, parseTle, skyAt } from "@g9/shared";
+import { celestialFrame, earthFrame, issAt, parseTle, skyAt } from "@g9/shared";
 import { skyClock, skyNow } from "./skyClock";
 import { createSun } from "./sky/sun";
 import { createEarth } from "./sky/earth";
+import { createStars } from "./sky/stars";
 import { ui } from "./ui/store";
 
-const STAR_COUNT = 4000;
-const STAR_DISTANCE = 1500;
 const EARTH_DISTANCE = 1200;
 const EARTH_RADIUS = 60; // 연출용으로 키움
 /** 그림자 상자 중심에서 방향광까지 거리 (m) */
@@ -53,27 +52,11 @@ function useIssTle() {
   return rec;
 }
 
-/** 기지에서 본 실제 태양·지구·ISS와 낮밤. 별은 아직 고정 */
+/** 기지에서 본 실제 태양·지구·별·ISS와 낮밤 */
 export default function Sky() {
-  const stars = useMemo(() => {
-    // 매번 같은 하늘이 되게 고정 시드 난수
-    let seed = 7;
-    const rand = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-    const positions = new Float32Array(STAR_COUNT * 3);
-    for (let i = 0; i < STAR_COUNT; i++) {
-      const y = rand() * 2 - 1;
-      const a = rand() * Math.PI * 2;
-      const r = Math.sqrt(1 - y * y);
-      positions.set(
-        [Math.cos(a) * r, y, Math.sin(a) * r].map((v) => v * STAR_DISTANCE),
-        i * 3,
-      );
-    }
-    return new BufferGeometry().setAttribute(
-      "position",
-      new BufferAttribute(positions, 3),
-    );
-  }, []);
+  const dpr = useThree((s) => s.viewport.dpr);
+  const starSky = useMemo(() => createStars(dpr), [dpr]);
+  useEffect(() => () => starSky.dispose(), [starSky]);
   const earthSky = useMemo(
     () => createEarth(EARTH_RADIUS, (cloudDay) => ui.set({ cloudDay })),
     [],
@@ -120,6 +103,7 @@ export default function Sky() {
     const up = Math.min(1, Math.max(0, (altDeg + SUN_HALF_DEG) / (2 * SUN_HALF_DEG)));
     sunDir.current.copy(sd);
     sunUp.current = up;
+    starSky.update(celestialFrame(now), sd, up);
     if (sun.current) {
       sun.current.position.copy(sd).multiplyScalar(LIGHT_DISTANCE);
       sun.current.intensity = SUN_INTENSITY * up;
@@ -134,9 +118,7 @@ export default function Sky() {
   return (
     <>
       <color attach="background" args={["#000"]} />
-      <points geometry={stars}>
-        <pointsMaterial color="#fff" size={1.5} sizeAttenuation={false} />
-      </points>
+      <primitive object={starSky.group} />
       <primitive object={earthSky.mesh} />
       <points ref={iss} geometry={issGeo} visible={false}>
         <pointsMaterial color="#fff" size={ISS_SIZE} sizeAttenuation={false} />
