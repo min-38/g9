@@ -4,6 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Vector3 } from "three";
 import {
+  cameraLook,
   cameraSettings as C,
   clearDistance,
   getSurfaceHeight,
@@ -65,7 +66,7 @@ export default function ThirdPersonCamera({
       g.yaw -= e.movementX * ROTATE_SPEED;
       g.pitch = Math.min(
         C.PITCH_MAX_DEG * DEG,
-        Math.max(C.PITCH_MIN_DEG * DEG, g.pitch + e.movementY * ROTATE_SPEED),
+        Math.max(-C.LOOK_UP_MAX_DEG * DEG, g.pitch + e.movementY * ROTATE_SPEED),
       );
     };
     const onUp = (e: PointerEvent) => {
@@ -117,10 +118,11 @@ export default function ThirdPersonCamera({
       g.zoom +
       C.ALTITUDE_EXTRA_MAX * Math.min(1, altitude / physics.ALTITUDE_CAP);
 
-    // 카메라 방향(캐릭터에서 카메라 쪽 단위 벡터)
-    const cp = Math.cos(v.pitch);
+    // 카메라 방향(캐릭터에서 카메라 쪽 단위 벡터). 궤도 한계 아래로는 제자리에서 고개만 듦
+    const look = cameraLook(v.yaw, v.pitch);
+    const cp = Math.cos(look.orbitPitch);
     const dx = cp * Math.sin(v.yaw);
-    const dy = Math.sin(v.pitch);
+    const dy = Math.sin(look.orbitPitch);
     const dz = cp * Math.cos(v.yaw);
 
     // 가리면 바로 당기고, 풀리면 부드럽게 물러남
@@ -143,7 +145,13 @@ export default function ThirdPersonCamera({
       t.y + dy * v.distance,
       t.z + dz * v.distance,
     );
-    camera.lookAt(t);
+    if (look.lookingUp)
+      camera.lookAt(
+        camera.position.x + look.dir.x,
+        camera.position.y + look.dir.y,
+        camera.position.z + look.dir.z,
+      );
+    else camera.lookAt(t);
   });
 
   return null;

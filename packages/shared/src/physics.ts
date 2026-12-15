@@ -71,8 +71,10 @@ export const cameraSettings = {
   DISTANCE_MAX: 12,
   /** 고도에 따라 늘리는 최대 거리 (m). 지면 + ALTITUDE_CAP에서 최대 */
   ALTITUDE_EXTRA_MAX: 3,
-  /** 상하 각도 (도). 음수 = 지면 아래에서 올려다봄 */
+  /** 상하 궤도 각도 (도). 음수 = 지면 아래에서 올려다봄 */
   PITCH_MIN_DEG: -10,
+  /** 궤도가 PITCH_MIN에 닿은 뒤 드래그를 더 올리면 카메라는 그 자리에서 고개만 듦. 최대 올려본 각 (도). 지구(고도 약 40°)와 높은 하늘을 보려고 */
+  LOOK_UP_MAX_DEG: 80,
   PITCH_MAX_DEG: 70,
   /** 시작 상하 각도 (도). 문서에 값 없음 */
   PITCH_DEFAULT_DEG: 20,
@@ -96,6 +98,22 @@ export function cameraFadeOpacity(distance: number): number {
     Math.max(0, (distance - FADE_END) / (FADE_START - FADE_END)),
   );
   return FADE_MIN_OPACITY + (1 - FADE_MIN_OPACITY) * t;
+}
+
+/**
+ * 카메라 상하 입력(pitch, 라디안)을 궤도 각도와 시선 방향으로. pitch가 PITCH_MIN 위면 캐릭터를 바라보고(시선 고도 = -pitch),
+ * 아래면 궤도는 PITCH_MIN에 두고 시선만 고도 -pitch까지 듦. 경계에서 두 시선이 같아 튀지 않음
+ */
+export function cameraLook(yaw: number, pitch: number) {
+  const orbitPitch = Math.max(pitch, (cameraSettings.PITCH_MIN_DEG * Math.PI) / 180);
+  const e = -pitch;
+  return {
+    orbitPitch,
+    /** 시선 단위 벡터 (월드) */
+    dir: { x: -Math.cos(e) * Math.sin(yaw), y: Math.sin(e), z: -Math.cos(e) * Math.cos(yaw) },
+    /** 궤도 한계 아래(제자리에서 고개를 든 상태) */
+    lookingUp: pitch < orbitPitch,
+  };
 }
 
 /** 이동 계산 주기 (Hz). 클라이언트 예측과 서버 검증이 같은 간격으로 계산 */

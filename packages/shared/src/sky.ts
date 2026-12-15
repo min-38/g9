@@ -1,5 +1,13 @@
 // 기지에서 본 실제 태양·지구 방향. 출처: docs/concept/world.md '하늘', '낮과 밤', docs/tech/external-apis.md
-import { Body, GeoMoon, GeoVector, RotationAxis, type Vector } from "astronomy-engine";
+import {
+  Body,
+  GeoMoon,
+  GeoVector,
+  Observer,
+  ObserverVector,
+  RotationAxis,
+  type Vector,
+} from "astronomy-engine";
 import { BASE_SITE } from "./world";
 
 export interface Dir {
@@ -77,6 +85,25 @@ export function skyAt(date: Date, site: { lat: number; lon: number } = BASE_SITE
     earth: unit(toLocal(earth)),
     earthLit: (1 + cosPhase) / 2,
   };
+}
+
+export interface Frame {
+  x: Dir;
+  y: Dir;
+  z: Dir;
+}
+
+/**
+ * 지구 고정 좌표(x: 경도 0° 적도, y: 동경 90° 적도, z: 북극)의 세 축을 기지 게임 좌표로. 현재 시각의 지구 자전(항성시)·세차·장동 포함
+ */
+export function earthFrame(
+  date: Date,
+  site: { lat: number; lon: number } = BASE_SITE,
+): Frame {
+  const local = localFrame(date, site);
+  const axis = (lat: number, lon: number) =>
+    unit(local(unit(ObserverVector(date, new Observer(lat, lon, 0), false))));
+  return { x: axis(0, 0), y: axis(0, 90), z: axis(90, 0) };
 }
 
 /** 고도 (도) */

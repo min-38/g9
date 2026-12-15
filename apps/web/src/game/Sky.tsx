@@ -6,14 +6,13 @@ import {
   BufferAttribute,
   BufferGeometry,
   DirectionalLight,
-  Mesh,
   Points,
-  ShaderMaterial,
   Vector3,
 } from "three";
-import { issAt, parseTle, skyAt } from "@g9/shared";
+import { earthFrame, issAt, parseTle, skyAt } from "@g9/shared";
 import { skyClock, skyNow } from "./skyClock";
 import { createSun } from "./sky/sun";
+import { createEarth } from "./sky/earth";
 
 const STAR_COUNT = 4000;
 const STAR_DISTANCE = 1500;
@@ -53,24 +52,6 @@ function useIssTle() {
   return rec;
 }
 
-// 지구 위상: 태양 쪽 반구만 밝힘. 밤 쪽은 아주 어두운 남색(도시 불빛 텍스처는 에셋이 생기면)
-const earthShader = {
-  uniforms: { sunDir: { value: new Vector3(0, 1, 0) } },
-  vertexShader: `
-    varying vec3 vN;
-    void main() {
-      vN = normalize(mat3(modelMatrix) * normal);
-      gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
-    }`,
-  fragmentShader: `
-    uniform vec3 sunDir;
-    varying vec3 vN;
-    void main() {
-      float lit = smoothstep(-0.05, 0.1, dot(normalize(vN), sunDir));
-      gl_FragColor = vec4(mix(vec3(0.01, 0.015, 0.04), vec3(0.25, 0.5, 0.85), lit), 1.0);
-    }`,
-};
-
 /** 기지에서 본 실제 태양·지구·ISS와 낮밤. 별은 아직 고정 */
 export default function Sky() {
   const stars = useMemo(() => {
@@ -92,8 +73,8 @@ export default function Sky() {
       new BufferAttribute(positions, 3),
     );
   }, []);
-  const earthMat = useMemo(() => new ShaderMaterial(earthShader), []);
-  const earth = useRef<Mesh>(null);
+  const earthSky = useMemo(() => createEarth(EARTH_RADIUS), []);
+  useEffect(() => () => earthSky.dispose(), [earthSky]);
   const sunSky = useMemo(() => createSun(), []);
   useEffect(() => () => sunSky.dispose(), [sunSky]);
   const sunDir = useRef(new Vector3(0, -1, 0));
@@ -117,7 +98,8 @@ export default function Sky() {
     const s = skyAt(now);
     const sd = new Vector3(s.sun.x, s.sun.y, s.sun.z);
     const ed = new Vector3(s.earth.x, s.earth.y, s.earth.z);
-    earth.current?.position.copy(ed).multiplyScalar(EARTH_DISTANCE);
+    earthSky.mesh.position.copy(ed).multiplyScalar(EARTH_DISTANCE);
+    earthSky.update(sd, earthFrame(now));
     const v = issRec.current && issAt(issRec.current, now);
     if (iss.current) {
       iss.current.visible = !!v?.lit;
@@ -130,7 +112,6 @@ export default function Sky() {
           .addScaledVector(ed, EARTH_DISTANCE);
       }
     }
-    earthMat.uniforms.sunDir.value.copy(sd);
     const altDeg = (Math.asin(s.sun.y) * 180) / Math.PI;
     const up = Math.min(1, Math.max(0, (altDeg + SUN_HALF_DEG) / (2 * SUN_HALF_DEG)));
     sunDir.current.copy(sd);
@@ -152,9 +133,7 @@ export default function Sky() {
       <points geometry={stars}>
         <pointsMaterial color="#fff" size={1.5} sizeAttenuation={false} />
       </points>
-      <mesh ref={earth} material={earthMat}>
-        <sphereGeometry args={[EARTH_RADIUS, 48, 24]} />
-      </mesh>
+      <primitive object={earthSky.mesh} />
       <points ref={iss} geometry={issGeo} visible={false}>
         <pointsMaterial color="#fff" size={ISS_SIZE} sizeAttenuation={false} />
       </points>
