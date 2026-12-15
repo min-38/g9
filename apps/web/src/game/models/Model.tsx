@@ -7,6 +7,7 @@ import {
   type Material,
   type Mesh,
   type PointLight,
+  type SkinnedMesh,
 } from "three";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { createAnimator, type AnimRequest } from "./animator";
@@ -17,8 +18,13 @@ import { Placeholder } from "./Placeholder";
 
 export type { AnimRequest };
 
+/** 이보다 작은(경계 구 반지름, m) 부품은 그림자를 드리우지 않음. 그림자 패스 그리기 호출 줄이기(G9-58) */
+const MIN_CASTER_RADIUS = 0.25;
+
 interface Props {
   name: string;
+  /** false면 이 모델의 어떤 메시도 그림자를 드리우지 않음(돔 안 소품: 해가 돔 벽에 막힘) */
+  castShadow?: boolean;
   position?: [number, number, number];
   rotationY?: number;
   /** 애니메이션이 있는 glb에서만 씀. 임시 모델·정적 모델은 무시 */
@@ -30,6 +36,7 @@ interface Props {
 /** 실제 glb가 있으면 그것을, 없으면 같은 크기·원점의 임시 모델을 그린다. Suspense 안에서 쓴다. */
 export function Model({
   name,
+  castShadow = true,
   position,
   rotationY = 0,
   animation,
@@ -40,13 +47,24 @@ export function Model({
     if (!model) return null;
     // scene.clone()은 스킨 메시를 원본 뼈에 묶어 둬서 복제본이 움직이지 않음
     const copy = clone(model.scene);
+    copy.updateMatrixWorld(true);
     copy.traverse((o) => {
-      if ((o as Mesh).isMesh) o.castShadow = o.receiveShadow = true;
+      if ((o as Mesh).isMesh) {
+        const m = o as Mesh;
+        m.receiveShadow = true;
+        // 캐릭터(스킨 메시)는 늘 그림자를 드리움. 나머지는 큰 부품만
+        if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+        const r =
+          m.geometry.boundingSphere!.radius * m.matrixWorld.getMaxScaleOnAxis();
+        m.castShadow =
+          castShadow &&
+          ((m as SkinnedMesh).isSkinnedMesh || r >= MIN_CASTER_RADIUS);
+      }
       // Blender 내보내기 범위(돔 반지름의 절반 남짓)에서 빛이 끊겨 벽이 어두움. 거리 제곱 감쇠만 씀
       if ((o as PointLight).isPointLight) (o as PointLight).distance = 0;
     });
     return copy;
-  }, [model]);
+  }, [model, castShadow]);
 
   const animator = useMemo(
     () =>
