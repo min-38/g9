@@ -12,6 +12,7 @@ export * from "./smoke";
 export * from "./footprints";
 export * from "./clouds";
 export * from "./planets";
+export * from "./satellites";
 export * from "./social";
 export * from "./sky";
 export * from "./iss";
