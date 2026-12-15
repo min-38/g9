@@ -79,6 +79,7 @@ const messages = {
     placeholder_radio: "무전 보내기…",
     radioFolded: "집중 중에는 무전이 접혀요.",
     enterSendsMessages: "Enter는 메시지 전송에 쓰여요.",
+    keyReserved: "이동(W A S D), 숫자 제스처, Esc, Alt 키는 지정할 수 없어요.",
     guestReadOnly: "게스트는 채팅 읽기만 가능해요.",
     typing: "입력 중",
     wheel_wave: "손 흔들기",
@@ -246,6 +247,8 @@ const messages = {
     placeholder_radio: "Send to channel…",
     radioFolded: "Radio is collapsed while focusing.",
     enterSendsMessages: "Enter sends messages.",
+    keyReserved:
+      "Movement (W A S D), number gestures, Esc and Alt can't be assigned.",
     guestReadOnly: "Chat is read-only for guests.",
     typing: "Typing",
     wheel_wave: "Wave",
