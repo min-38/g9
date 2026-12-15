@@ -182,6 +182,11 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
         <span className={css.kbd}>Esc</span>
         {t("menu")}
       </button>
+      {s.planet && (
+        <div className={`${css.box} ${css.planetLabel}`} role="status">
+          {t(`planet_${s.planet}`)}
+        </div>
+      )}
       {sitHint && (
         <div className={`${css.box} ${css.sitHint}`} role="status">
           {t(sitHint)}

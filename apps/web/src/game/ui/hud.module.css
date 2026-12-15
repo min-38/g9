@@ -897,6 +897,19 @@ span.keyBtn {
   font-weight: 600;
 }
 
+/* 시야 중심에 머문 행성 이름 (G9-38). 화면 중심의 내 이름표와 겹치지 않게 위쪽 */
+.planetLabel {
+  position: absolute;
+  top: 22%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  font-size: var(--fs-s);
+  font-weight: 600;
+  pointer-events: none;
+}
+
 @media (max-height: 640px) {
   .picker .choice {
     min-height: 26px;

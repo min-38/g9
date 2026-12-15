@@ -9,6 +9,7 @@ import {
   type ChatMode,
   type FocusSession,
   type GestureName,
+  type PlanetName,
 } from "@g9/shared";
 import { setLocale } from "@/i18n";
 
@@ -132,6 +133,8 @@ export interface UIState {
   toast: FriendRequest | null;
   /** 하늘 지구 구름의 관측 날짜(UTC). 자료가 없으면 null (G9-36) */
   cloudDay: string | null;
+  /** 시야 중심에 0.7초 머문 행성. 이름표로 표시 (G9-38) */
+  planet: PlanetName | null;
 }
 
 const PREFS_KEY = "g9.prefs";
@@ -184,6 +187,7 @@ function init(): UIState {
     requests: [],
     toast: null,
     cloudDay: null,
+    planet: null,
   };
 }
 
