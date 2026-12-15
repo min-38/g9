@@ -17,9 +17,19 @@ import {
   UserPlus,
   X,
 } from "lucide-react";
-import { formatFocus } from "@g9/shared";
+import {
+  altitude,
+  azimuth,
+  formatAltitude,
+  formatAzimuth,
+  formatFocus,
+  skyAt,
+  type Sky,
+} from "@g9/shared";
 import { t, type MessageKey } from "@/i18n";
 import { requestGesture } from "../player/gestureInput";
+import { skyNow } from "../skyClock";
+import { sunCrossing } from "./sky";
 import {
   WHEEL_ACTIONS,
   acceptRequest,
@@ -36,6 +46,7 @@ import {
   type UIState,
 } from "./store";
 import { ICON, WHEEL_ICON } from "./icons";
+import { MapPanel } from "./Map";
 import css from "./hud.module.css";
 
 /** 친구·받은 요청·사용자·정보 카드·설정이 함께 쓰는 우측 패널 */
@@ -57,6 +68,10 @@ export default function Panel({ s, view }: { s: UIState; view: PanelView }) {
       return <Settings s={s} tab={view.tab} />;
     case "wheelEdit":
       return <WheelEdit s={s} />;
+    case "map":
+      return <MapPanel s={s} />;
+    case "sky":
+      return <SkyPanel />;
   }
 }
 
@@ -64,17 +79,20 @@ function Shell({
   title,
   back,
   center,
+  fit,
   children,
 }: {
   title: string;
   back?: PanelView;
   /** Esc 메뉴(설정·조작·휠 편집)는 화면 가운데 */
   center?: boolean;
+  /** 가운데 패널 높이를 내용에 맞춤 */
+  fit?: boolean;
   children: ReactNode;
 }) {
   return (
     <section
-      className={center ? `${css.panel} ${css.center}` : css.panel}
+      className={[css.panel, center && css.center, fit && css.fit].filter(Boolean).join(" ")}
       role="dialog"
       aria-label={title}
     >
@@ -568,3 +586,101 @@ function WheelEdit({ s }: { s: UIState }) {
   );
 }
 
+
+
+/** 천체 관측(G9-54): 하늘 장면과 같은 하늘 시각(skyNow)·기지 위치로 계산한 고도·방위각 */
+function SkyPanel() {
+  const [body, setBody] = useState<"earth" | "sun">("earth");
+  const [, tick] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  const now = skyNow();
+  let sky: Sky | null = null;
+  try {
+    sky = skyAt(now);
+  } catch {
+    sky = null;
+  }
+  const dir = sky?.[body];
+  const alt = dir && Number.isFinite(dir.y) ? altitude(dir) : null;
+  const sun = sunCrossing(now.getTime());
+  const extra =
+    body === "earth"
+      ? { label: t("skyLit"), value: sky ? `${Math.round(sky.earthLit * 100)}%` : null }
+      : {
+          label: t(sun?.rise === false ? "nextSunset" : "nextSunrise"),
+          value: sun?.left ?? null,
+        };
+  return (
+    <Shell title={t("skyTitle")} center fit>
+      <div className={css.tabs} role="tablist">
+        {(["earth", "sun"] as const).map((k) => (
+          <button
+            key={k}
+            role="tab"
+            aria-selected={body === k}
+            className={css.tab}
+            onClick={() => setBody(k)}
+          >
+            {t(k === "earth" ? "skyEarth" : "skySun")}
+          </button>
+        ))}
+      </div>
+      <div className={css.skyData} role="tabpanel">
+        <AltitudeGauge alt={alt} />
+        <dl className={css.skyRows}>
+          <div>
+            <dt>{t("skyAltitude")}</dt>
+            <dd>
+              <b className={css.num}>{alt === null ? "—" : formatAltitude(alt)}</b>
+              {alt !== null && <small>{t(alt > 0 ? "skyAbove" : "skyBelow")}</small>}
+            </dd>
+          </div>
+          <div>
+            <dt>{t("skyAzimuth")}</dt>
+            <dd>
+              <b className={css.num}>{dir && alt !== null ? formatAzimuth(azimuth(dir)) : "—"}</b>
+            </dd>
+          </div>
+          <div>
+            <dt>{extra.label}</dt>
+            <dd>
+              <b className={css.num}>{extra.value ?? "—"}</b>
+            </dd>
+          </div>
+        </dl>
+      </div>
+      {alt === null && (
+        <p className={css.hint} role="status">
+          {t("skyNoData")}
+        </p>
+      )}
+    </Shell>
+  );
+}
+
+/** 고도 그림: 위 +90°, 가운데 지평선, 아래 −90°. 관측값이 없으면 천체 표식을 숨김 */
+function AltitudeGauge({ alt }: { alt: number | null }) {
+  const y = (a: number) => 60 - (a / 90) * 48;
+  return (
+    <svg className={css.skyGauge} viewBox="0 0 100 120" aria-hidden>
+      <rect x="0" y="60" width="100" height="60" className={css.skyGround} />
+      {[90, 0, -90].map((a) => (
+        <g key={a}>
+          <line x1="34" x2="96" y1={y(a)} y2={y(a)} className={css.skyTick} />
+          <text x="4" y={y(a) + 3.5}>
+            {a > 0 ? "+90°" : a < 0 ? "−90°" : "0°"}
+          </text>
+        </g>
+      ))}
+      {alt !== null && (
+        <>
+          <line x1="34" x2="70" y1={y(alt)} y2={y(alt)} className={css.skyLevel} />
+          <circle cx="72" cy={y(alt)} r="6" className={css.skyBody} />
+        </>
+      )}
+    </svg>
+  );
+}

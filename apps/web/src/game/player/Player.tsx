@@ -15,7 +15,6 @@ import {
   ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
   CLUB,
-  LIBRARY,
   SPAWN,
   TICK_HZ,
   cameraFadeOpacity,
@@ -53,7 +52,7 @@ import { useHeightmap } from "../terrain/useHeightmap";
 import { takeGesture, useGestureKeys } from "./gestureInput";
 import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
-import { anchors, setInLibrary } from "../ui/store";
+import { anchors, myPose } from "../ui/store";
 
 const DT = 1 / TICK_HZ;
 const LOW_FUEL = 0.2;
@@ -95,7 +94,6 @@ export default function Player({
   const prev = useRef(spawn);
   const acc = useRef(0);
   const outside = useRef(false);
-  const inLibrary = useRef(false);
   const sit = useRef<SitState | null>(null);
   const hint = useRef<MessageKey | null>(null);
 
@@ -259,6 +257,10 @@ export default function Player({
       r.y += diff * (1 - Math.exp(-TURN_RATE * delta));
     }
 
+    myPose.x = x;
+    myPose.z = z;
+    myPose.yaw = facing.current?.rotation.y ?? 0;
+
     // 제트팩 연기: 상승 중에만 새로 뿜음. 위치·방향을 정한 뒤라 이번 프레임에 그려질 노즐 자리에서 나옴
     // (Model은 자식이라 useFrame이 먼저 돌아 이번 프레임 애니메이션 자세도 이미 적용돼 있음)
     smoke.update(delta, s.moveState, facing.current);
@@ -330,14 +332,6 @@ export default function Player({
       const { width, height } = state.size;
       tag.style.visibility = tagPos.z < 1 ? "visible" : "hidden";
       tag.style.transform = `translate(${((tagPos.x + 1) / 2) * width}px, ${((1 - tagPos.y) / 2) * height - TAG_GAP_PX}px) translate(-50%, -100%)`;
-    }
-
-    // 열람실에 들어가면 자동 집중. focus-music.md '집중 기록'
-    const libNow =
-      Math.hypot(s.x - LIBRARY.x, s.z - LIBRARY.z) < LIBRARY.radius;
-    if (libNow !== inLibrary.current) {
-      inLibrary.current = libNow;
-      setInLibrary(libNow);
     }
 
     const isOutside = Math.hypot(s.x, s.z) > BOUNDARY_PUSH_RADIUS;

@@ -9,7 +9,9 @@ import {
   type ChatMode,
   type FocusSession,
   type GestureName,
+  type MapPlaceId,
   type PlanetName,
+  SPAWN,
 } from "@g9/shared";
 import { setLocale } from "@/i18n";
 
@@ -19,6 +21,8 @@ export type PanelView =
   | { kind: "people" }
   | { kind: "settings"; tab: "settings" | "controls" }
   | { kind: "wheelEdit" }
+  | { kind: "map" }
+  | { kind: "sky" }
   | { kind: "card"; id: string }
   | { kind: "report"; id: string; back: PanelView }
   | { kind: "block"; id: string; back: PanelView };
@@ -112,8 +116,6 @@ export interface UIState {
   activity: Activity;
   /** 오늘 집중 구간. 게스트는 접속 중에만(메모리) */
   sessions: FocusSession[];
-  /** 열람실 자동 집중 전 상태. 직접 바꾸면 지움 */
-  autoFocusFrom: Availability | null;
   panel: PanelView | null;
   picker: boolean;
   chatMode: ChatMode;
@@ -132,6 +134,9 @@ export interface UIState {
   cloudDay: string | null;
   /** 시야 중심에 0.7초 머문 행성. 이름표로 표시 (G9-38) */
   planet: PlanetName | null;
+  /** 기지 지도 목적지와 상세 지도 범위 (G9-52) */
+  mapTarget: MapPlaceId | null;
+  mapView: "base" | "moon";
 }
 
 const PREFS_KEY = "g9.prefs";
@@ -174,7 +179,6 @@ function init(): UIState {
     status: "online",
     activity: "rest",
     sessions: [],
-    autoFocusFrom: null,
     panel: null,
     picker: false,
     chatMode: "nearby",
@@ -190,6 +194,8 @@ function init(): UIState {
     toast: null,
     cloudDay: null,
     planet: null,
+    mapTarget: null,
+    mapView: "base",
   };
 }
 
@@ -212,21 +218,21 @@ export function useUI(): UIState {
   return useSyncExternalStore(ui.subscribe, ui.get, ui.get);
 }
 
+/** 내 수평 위치와 바라보는 방향(rotationY). Player가 매 프레임 씀, 지도가 읽음 */
+export const myPose = { x: SPAWN.x, z: SPAWN.z, yaw: 0 };
+
 /** 머리 위 표시 DOM. Player가 매 프레임 화면 위치로 옮김 */
 export const anchors = new Map<string, HTMLElement>();
 
 // ---- 상태·집중 기록. focus-music.md '집중 기록': 집중 시작 = 세션 시작, 해제·종료 = ended_at
 
-export function setStatus(status: Availability, auto = false) {
+export function setStatus(status: Availability) {
   const s = ui.get();
-  const patch: Partial<UIState> = auto ? {} : { autoFocusFrom: null };
-  if (status !== s.status) {
-    const now = Date.now();
-    let sessions = s.sessions.map((x) => (x.end === null ? { ...x, end: now } : x));
-    if (status === "focus") sessions = [...sessions, { activity: s.activity, start: now, end: null }];
-    Object.assign(patch, { status, sessions });
-  }
-  ui.set(patch);
+  if (status === s.status) return;
+  const now = Date.now();
+  let sessions = s.sessions.map((x) => (x.end === null ? { ...x, end: now } : x));
+  if (status === "focus") sessions = [...sessions, { activity: s.activity, start: now, end: null }];
+  ui.set({ status, sessions });
 }
 
 /** 집중 중에 활동을 바꾸면 구간을 나눠 활동별로 누적 */
@@ -242,20 +248,6 @@ export function setActivity(activity: Activity) {
         ]
       : s.sessions;
   ui.set({ activity, sessions });
-}
-
-/** 열람실에 들어가면 자동 집중, 나오면 이전 상태로 */
-export function setInLibrary(inside: boolean) {
-  const s = ui.get();
-  if (inside && s.status !== "focus") {
-    const from = s.status;
-    setStatus("focus", true);
-    ui.set({ autoFocusFrom: from });
-  } else if (!inside && s.autoFocusFrom) {
-    const from = s.autoFocusFrom;
-    setStatus(from, true);
-    ui.set({ autoFocusFrom: null });
-  }
 }
 
 // ---- 우측 패널: 같은 진입점을 다시 누르면 접고, 다른 진입점이면 내용을 바꿈
