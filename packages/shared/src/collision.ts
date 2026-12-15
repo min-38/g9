@@ -10,7 +10,32 @@ import {
   type Structure,
 } from "./world";
 
-const SOLIDS = [...STRUCTURES, ...PROP_STRUCTURES];
+/** 구조물과 평면 경계 상자 [minX, maxX, minZ, maxZ]. 상자 밖에서는 spansAt이 늘 빈 배열이라 먼저 걸러 냄 */
+interface Solid {
+  s: Structure;
+  b: [number, number, number, number];
+}
+const toSolid = (s: Structure): Solid => ({ s, b: boundsOf(s) });
+const SOLIDS = [...STRUCTURES, ...PROP_STRUCTURES].map(toSolid);
+/** 소품을 뺀 기지 구조물 */
+const SHELLS = SOLIDS.slice(0, STRUCTURES.length);
+
+function covers({ b }: Solid, x: number, z: number) {
+  return x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3];
+}
+
+/** 경계 상자가 평면 사각형 [x0, x1] x [z0, z1]에 걸치는 것만 */
+function overlapping(
+  list: Solid[],
+  x0: number,
+  x1: number,
+  z0: number,
+  z1: number,
+) {
+  return list.filter(
+    ({ b }) => b[1] >= x0 && b[0] <= x1 && b[3] >= z0 && b[2] <= z1,
+  );
+}
 
 /** 한 기둥(x, z)에서 막힌 높이 구간 [아래, 위] */
 type Span = [number, number];
@@ -106,7 +131,10 @@ function spansAt(s: Structure, x: number, z: number): Span[] {
 }
 
 function allSpans(x: number, z: number): Span[] {
-  return SOLIDS.flatMap((s) => spansAt(s, x, z));
+  const out: Span[] = [];
+  for (const o of SOLIDS)
+    if (covers(o, x, z)) for (const sp of spansAt(o.s, x, z)) out.push(sp);
+  return out;
 }
 
 /** 구조물의 평면 경계 상자 [minX, maxX, minZ, maxZ] */
@@ -129,17 +157,13 @@ function boundsOf(s: Structure): [number, number, number, number] {
     }
   }
 }
-const SOLID_BOUNDS = SOLIDS.map(boundsOf);
 
 /** solids 중 (x, y, z)를 품은 것이 있는지 */
-function inSolid(
-  solids: Structure[],
-  x: number,
-  y: number,
-  z: number,
-): boolean {
-  for (const s of solids)
-    for (const [b, t] of spansAt(s, x, z)) if (y > b && y < t) return true;
+function inSolid(solids: Solid[], x: number, y: number, z: number): boolean {
+  for (const o of solids) {
+    if (!covers(o, x, z)) continue;
+    for (const [b, t] of spansAt(o.s, x, z)) if (y > b && y < t) return true;
+  }
   return false;
 }
 
@@ -167,14 +191,16 @@ export function getCeilingHeight(x: number, z: number, footY: number): number {
 
 /** solids 중 (x, y, z)에 margin보다 가까운 것이 있는지 */
 function nearSolid(
-  solids: Structure[],
+  solids: Solid[],
   x: number,
   y: number,
   z: number,
   margin: number,
 ) {
-  return solids.some((s) =>
-    spansAt(s, x, z).some(([b, t]) => y > b - margin && y < t + margin),
+  return solids.some(
+    (o) =>
+      covers(o, x, z) &&
+      spansAt(o.s, x, z).some(([b, t]) => y > b - margin && y < t + margin),
   );
 }
 
@@ -195,13 +221,22 @@ export function clearDistance(
   margin: number,
 ): number {
   const stepLen = 0.1;
+  const ex = x + dx * maxDist;
+  const ez = z + dz * maxDist;
+  const shells = overlapping(
+    SHELLS,
+    Math.min(x, ex),
+    Math.max(x, ex),
+    Math.min(z, ez),
+    Math.max(z, ez),
+  );
   for (let d = stepLen; d <= maxDist; d += stepLen) {
     const px = x + dx * d;
     const py = y + dy * d;
     const pz = z + dz * d;
     if (
       py < getGroundHeight(hm, px, pz) + margin ||
-      nearSolid(STRUCTURES, px, py, pz, margin)
+      nearSolid(shells, px, py, pz, margin)
     ) {
       return Math.max(0, d - stepLen);
     }
@@ -228,15 +263,13 @@ export function rayDistance(
   // 광선 구간의 평면 경계 상자에 걸치는 구조물만 봄
   const ex = x + dx * maxDist;
   const ez = z + dz * maxDist;
-  const solids = SOLIDS.filter((s, i) => {
-    const [x0, x1, z0, z1] = SOLID_BOUNDS[i];
-    const near =
-      x1 >= Math.min(x, ex) &&
-      x0 <= Math.max(x, ex) &&
-      z1 >= Math.min(z, ez) &&
-      z0 <= Math.max(z, ez);
-    return near && !inSolid([s], x, y, z);
-  });
+  const solids = overlapping(
+    SOLIDS,
+    Math.min(x, ex),
+    Math.max(x, ex),
+    Math.min(z, ez),
+    Math.max(z, ez),
+  ).filter((o) => !inSolid([o], x, y, z));
   for (let d = RAY_STEP; d <= maxDist; d += RAY_STEP) {
     if (inSolid(solids, x + dx * d, y + dy * d, z + dz * d)) {
       // 직전 빈 표본과 사이를 반으로 좁혀 면 위치를 1cm 안으로
@@ -287,10 +320,11 @@ export function canMoveTo(
   const tan = Math.tan((physics.MAX_SLOPE_DEG * Math.PI) / 180);
   if (getGroundHeight(hm, toX, toZ) - footY > run * tan) return false;
   const solid = (px: number, pz: number, dist: number) => {
-    for (const s of SOLIDS) {
+    for (const o of SOLIDS) {
+      if (!covers(o, px, pz)) continue;
       // 소품은 경사가 아니라 턱이라 몸 둘레에서 디딤 여유를 주지 않음
-      const climb = footY + (s.kind === "prop" ? run : dist) * tan;
-      for (const [b, t] of spansAt(s, px, pz))
+      const climb = footY + (o.s.kind === "prop" ? run : dist) * tan;
+      for (const [b, t] of spansAt(o.s, px, pz))
         if (t > climb && b < footY + physics.BODY_HEIGHT) return true;
     }
     return false;
@@ -307,3 +341,4 @@ export function canMoveTo(
   }
   return true;
 }
+
