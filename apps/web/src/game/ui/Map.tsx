@@ -248,7 +248,8 @@ function MapCanvas({ mode, target, label }: { mode: Mode; target: MapPlaceId | n
       raf = requestAnimationFrame(loop);
       const c = ref.current;
       if (!c) return;
-      const w = Math.round(c.clientWidth * devicePixelRatio);
+      // 화면에 보이는 크기(HUD 배율 포함) 기준이라 키워도 흐려지지 않음
+      const w = Math.round(c.getBoundingClientRect().width * devicePixelRatio);
       const key = `${w} ${myPose.x.toFixed(2)} ${myPose.z.toFixed(2)} ${myPose.yaw.toFixed(3)}`;
       if (!w || key === last) return;
       last = key;

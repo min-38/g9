@@ -48,6 +48,7 @@
 | G9-27 | specs/g9-27-sky.md | MVP1-03 |
 | G9-28 | specs/g9-28-iss.md | G9-27 |
 | G9-51 | specs/g9-51-chat-input.md | G9-25 |
+| G9-65 | specs/g9-65-space-hud.md | G9-25 |
 
 ## 아직 정하지 않은 것
 
