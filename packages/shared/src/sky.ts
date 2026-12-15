@@ -106,6 +106,26 @@ export function earthFrame(
   return { x: axis(0, 0), y: axis(0, 90), z: axis(90, 0) };
 }
 
+/** J2000 적도 좌표 세 축을 기지 게임 좌표로. 별·은하수를 이 축으로 돌림(달 항성일 약 27.3일 주기) */
+export function celestialFrame(
+  date: Date,
+  site: { lat: number; lon: number } = BASE_SITE,
+): Frame {
+  const local = localFrame(date, site);
+  return {
+    x: local({ x: 1, y: 0, z: 0 }),
+    y: local({ x: 0, y: 1, z: 0 }),
+    z: local({ x: 0, y: 0, z: 1 }),
+  };
+}
+
+/** 적경(시)·적위(도)를 J2000 단위 벡터로 */
+export function raDec(raHours: number, decDeg: number): Dir {
+  const a = raHours * 15 * DEG;
+  const d = decDeg * DEG;
+  return { x: Math.cos(d) * Math.cos(a), y: Math.cos(d) * Math.sin(a), z: Math.sin(d) };
+}
+
 /** 고도 (도) */
 export const altitude = (d: Dir) => Math.asin(Math.max(-1, Math.min(1, d.y))) / DEG;
 

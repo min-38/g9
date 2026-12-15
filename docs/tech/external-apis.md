@@ -31,4 +31,5 @@
 | 자료 | 출처 | 조건 |
 | --- | --- | --- |
 | 지구 낮·밤 텍스처 `public/sky/earth_*.jpg` | Solar System Scope (NASA 자료 기반) | CC BY 4.0 |
+| 별 `public/sky/stars.bin` | Yale Bright Star Catalogue 5판(Hoffleit & Warren 1991, CDS V/50), `scripts/gen-stars.ts`로 변환 | 제한 없음, 출처 표기 |
 | 그날 구름 `/api/earth` | NASA GIBS(ESDIS), VIIRS NOAA-21 실제 색 | 제한 없음, "NASA Global Imagery Browse Services (GIBS)" 표기 권장 |
