@@ -631,22 +631,20 @@ span.keyBtn {
   color: var(--muted) !important;
 }
 
-/* 좌하단 채팅 */
+/* 좌하단 채팅: 무전 로그 + 상시 입력창 한 패널 (G9-51) */
 .chat {
   position: absolute;
   left: 24px;
   bottom: 24px;
   width: 320px;
   max-width: calc(100vw - 48px - 140px);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: flex-start;
+  box-sizing: border-box;
+}
+.chat .logTitle {
+  padding: 9px 12px 0;
 }
 .log {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 0 12px 8px;
   max-height: 104px;
   overflow-y: auto;
 }
@@ -668,10 +666,20 @@ span.keyBtn {
   margin: 0 6px 0 4px;
   font-weight: 650;
 }
+.folded {
+  margin: 0;
+  padding: 0 12px 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
 .composer {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 10px 12px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--line);
+}
+/* 범위 전환과 글자 수는 입력 중에만 */
+.composer:not(:focus-within) .modes,
+.composer:not(:focus-within) .count {
+  display: none;
 }
 .modes {
   display: flex;
@@ -704,8 +712,14 @@ span.keyBtn {
   gap: 4px;
   align-items: center;
 }
+.messageLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .input {
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   height: var(--h-l);
   box-sizing: border-box;
   border: 1px solid var(--line);
@@ -713,52 +727,46 @@ span.keyBtn {
   border-radius: var(--r);
   padding: 0 10px;
 }
+.input:focus {
+  border-color: var(--mint);
+}
 .input::placeholder {
   color: var(--muted);
-}
-.sendRow {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
+  opacity: 1;
 }
 .count {
   color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
 }
 .count[data-over="true"] {
   color: #ff9c8a;
 }
 .sendBtn {
-  border: 0;
+  flex: none;
+  width: var(--h-l);
+  height: var(--h-l);
+  border: 1px solid var(--line);
   border-radius: var(--r);
-  height: var(--h-m);
-  padding: 0 14px;
-  background: var(--mint);
-  color: var(--ink) !important;
-  font-weight: 650;
+  background: transparent;
+  color: var(--mint) !important;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
 }
 .sendBtn:disabled {
-  opacity: 0.45;
+  color: var(--muted) !important;
   cursor: default;
 }
 .readOnly {
-  width: 100%;
-  box-sizing: border-box;
-  height: var(--h-l);
-  padding: 0 12px;
+  margin: 0;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
   color: var(--muted);
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.focusPill {
-  color: var(--orange);
-  font-weight: 500;
 }
 
 /* 머리 위: 말풍선·입력 중 표시를 닉네임 위에 쌓음 */
