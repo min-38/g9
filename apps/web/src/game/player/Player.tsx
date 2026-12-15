@@ -27,7 +27,6 @@ import {
   type PlayerState,
   gestureDuration,
   getSurfaceHeight,
-  isInLibrary,
   nearClubDoor,
   nearestSeat,
   physics,
@@ -53,7 +52,7 @@ import { useHeightmap } from "../terrain/useHeightmap";
 import { takeGesture, useGestureKeys } from "./gestureInput";
 import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
-import { anchors, myPose, setInLibrary } from "../ui/store";
+import { anchors, myPose } from "../ui/store";
 
 const DT = 1 / TICK_HZ;
 const LOW_FUEL = 0.2;
@@ -95,7 +94,6 @@ export default function Player({
   const prev = useRef(spawn);
   const acc = useRef(0);
   const outside = useRef(false);
-  const inLibrary = useRef(false);
   const sit = useRef<SitState | null>(null);
   const hint = useRef<MessageKey | null>(null);
 
@@ -334,13 +332,6 @@ export default function Player({
       const { width, height } = state.size;
       tag.style.visibility = tagPos.z < 1 ? "visible" : "hidden";
       tag.style.transform = `translate(${((tagPos.x + 1) / 2) * width}px, ${((1 - tagPos.y) / 2) * height - TAG_GAP_PX}px) translate(-50%, -100%)`;
-    }
-
-    // 열람실에 들어가면 자동 집중. focus-music.md '집중 기록'
-    const libNow = isInLibrary(s.x, s.y, s.z);
-    if (libNow !== inLibrary.current) {
-      inLibrary.current = libNow;
-      setInLibrary(libNow);
     }
 
     const isOutside = Math.hypot(s.x, s.z) > BOUNDARY_PUSH_RADIUS;
