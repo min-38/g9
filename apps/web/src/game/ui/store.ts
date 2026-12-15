@@ -157,7 +157,16 @@ function loadPrefs(): Prefs {
       if (typeof saved.keys?.[a] === "string") keys[a] = saved.keys[a];
     // Enter는 입력창 전송 키. 예전에 전환 키를 Enter로 둔 설정은 Tab으로 되돌림
     if (isEnter(keys.chatMode)) keys.chatMode = DEFAULT_KEYS.chatMode;
-    return { ...base, ...saved, keys };
+    // 휠 동작 목록이 바뀌어 모르는 동작이 남은 옛 저장값은 기본 휠로(WHEEL_ICON[a]가 없어 휠이 깨짐)
+    const wheel =
+      Array.isArray(saved.wheel) &&
+      saved.wheel.length === DEFAULT_WHEEL.length &&
+      saved.wheel.every((a: unknown) =>
+        (WHEEL_ACTIONS as readonly unknown[]).includes(a),
+      )
+        ? saved.wheel
+        : DEFAULT_WHEEL;
+    return { ...base, ...saved, keys, wheel };
   } catch {
     return base;
   }
@@ -347,6 +356,13 @@ export function bindKey(action: BindAction, code: string): boolean {
 export function matchKey(action: BindAction, code: string): boolean {
   const b = ui.get().prefs.keys[action];
   return code === b || code === b + "Left" || code === b + "Right";
+}
+
+/** 화면 가운데에서 (dx, dy)만큼 떨어진 포인터가 가리키는 휠 칸(위 = 0, 시계 방향 8칸). 가운데 원(centerR) 안이면 취소(null) */
+export function wheelSlot(dx: number, dy: number, centerR: number) {
+  if (Math.hypot(dx, dy) < centerR) return null;
+  const a = Math.atan2(dx, -dy);
+  return ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
 }
 
 export function keyLabel(code: string): string {

@@ -37,6 +37,7 @@ import {
   escape,
   isGesture,
   keyLabel,
+  wheelSlot,
   matchKey,
   setActivity,
   setStatus,
@@ -104,13 +105,12 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
 
   useEffect(() => {
     // 화면 가운데 기준으로 가리킨 칸. 가운데 원 안이면 취소
-    const pick = () => {
-      const dx = pointer.current.x - innerWidth / 2;
-      const dy = pointer.current.y - innerHeight / 2;
-      if (Math.hypot(dx, dy) < WHEEL_CENTER_R * hudScale()) return null;
-      const a = Math.atan2(dx, -dy); // 위 = 0, 시계 방향
-      return ((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8;
-    };
+    const pick = () =>
+      wheelSlot(
+        pointer.current.x - innerWidth / 2,
+        pointer.current.y - innerHeight / 2,
+        WHEEL_CENTER_R * hudScale(),
+      );
     const onMove = (e: PointerEvent) => {
       pointer.current = { x: e.clientX, y: e.clientY };
       if (!ui.get().wheelOpen) return;
