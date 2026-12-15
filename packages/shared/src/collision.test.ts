@@ -4,6 +4,7 @@ import {
   canMoveTo,
   clearDistance,
   getCeilingHeight,
+  isInLibrary,
   getSurfaceHeight,
   rayDistance,
 } from "./collision";
@@ -585,5 +586,19 @@ describe("insideClub", () => {
     expect(insideClub(7.5, 1.7, 0)).toBe(false);
     expect(insideClub(0, 6, 0)).toBe(false);
     expect(insideClub(0, 0.1, 0)).toBe(false);
+  });
+});
+
+describe("isInLibrary", () => {
+  test("열람실 바닥과 통로 출입구 쪽 실내는 안", () => {
+    expect(isInLibrary(13, 0, 2)).toBe(true);
+    expect(isInLibrary(10.3, 0, 0)).toBe(true);
+  });
+  test("지붕 위, 상공, 반지름 밖은 밖", () => {
+    const roof = dropAt(15, 12, 0);
+    expect(isInLibrary(roof.x, roof.y, roof.z)).toBe(false);
+    expect(isInLibrary(15, 20, 0)).toBe(false);
+    expect(isInLibrary(9, 0, 0)).toBe(false); // 통로
+    expect(isInLibrary(21, 0, 0)).toBe(false);
   });
 });

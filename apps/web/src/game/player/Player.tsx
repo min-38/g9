@@ -15,7 +15,6 @@ import {
   ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
   CLUB,
-  LIBRARY,
   SPAWN,
   TICK_HZ,
   cameraFadeOpacity,
@@ -28,6 +27,7 @@ import {
   type PlayerState,
   gestureDuration,
   getSurfaceHeight,
+  isInLibrary,
   nearClubDoor,
   nearestSeat,
   physics,
@@ -337,8 +337,7 @@ export default function Player({
     }
 
     // 열람실에 들어가면 자동 집중. focus-music.md '집중 기록'
-    const libNow =
-      Math.hypot(s.x - LIBRARY.x, s.z - LIBRARY.z) < LIBRARY.radius;
+    const libNow = isInLibrary(s.x, s.y, s.z);
     if (libNow !== inLibrary.current) {
       inLibrary.current = libNow;
       setInLibrary(libNow);

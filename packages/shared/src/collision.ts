@@ -5,6 +5,7 @@ import { clubDoor, clubSpans } from "./club";
 import {
   CLUB,
   DOOR_SIZE,
+  LIBRARY,
   STRUCTURES,
   WALL_THICKNESS,
   type Structure,
@@ -163,6 +164,14 @@ export function getCeilingHeight(x: number, z: number, footY: number): number {
   let c = Infinity;
   for (const [b, t] of allSpans(x, z)) if (t > footY + 1e-6 && b < c) c = b;
   return Math.max(c, footY);
+}
+
+/** (x, y, z)가 열람실 실내인지: 돔 반지름 안이고 머리 위가 막힘. 지붕 위·상공은 아님 (focus-music.md '집중 기록') */
+export function isInLibrary(x: number, y: number, z: number): boolean {
+  return (
+    Math.hypot(x - LIBRARY.x, z - LIBRARY.z) < LIBRARY.radius &&
+    getCeilingHeight(x, z, y) !== Infinity
+  );
 }
 
 /** solids 중 (x, y, z)에 margin보다 가까운 것이 있는지 */
