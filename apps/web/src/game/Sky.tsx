@@ -9,11 +9,23 @@ import {
   Points,
   Vector3,
 } from "three";
-import { celestialFrame, earthFrame, issAt, parseTle, skyAt } from "@g9/shared";
+import {
+  aimedPlanet,
+  celestialFrame,
+  earthFrame,
+  issAt,
+  parseTle,
+  planetsAt,
+  skyAt,
+  stepDwell,
+  type Dwell,
+  type PlanetView,
+} from "@g9/shared";
 import { skyClock, skyNow } from "./skyClock";
 import { createSun } from "./sky/sun";
 import { createEarth } from "./sky/earth";
 import { createStars } from "./sky/stars";
+import { createPlanets } from "./sky/planets";
 import { ui } from "./ui/store";
 
 const EARTH_DISTANCE = 1200;
@@ -57,6 +69,11 @@ export default function Sky() {
   const dpr = useThree((s) => s.viewport.dpr);
   const starSky = useMemo(() => createStars(dpr), [dpr]);
   useEffect(() => () => starSky.dispose(), [starSky]);
+  const planetSky = useMemo(() => createPlanets(dpr), [dpr]);
+  useEffect(() => () => planetSky.dispose(), [planetSky]);
+  const planets = useRef<PlanetView[]>([]);
+  const dwell = useRef<Dwell>({ name: null, t: 0 });
+  const view = useMemo(() => new Vector3(), []);
   const earthSky = useMemo(
     () => createEarth(EARTH_RADIUS, (cloudDay) => ui.set({ cloudDay })),
     [],
@@ -78,6 +95,11 @@ export default function Sky() {
 
   useFrame(({ camera }, dt) => {
     sunSky.update(sunDir.current, sunUp.current, camera);
+    // 시야 중심 약 1°에 0.7초 머문 행성 이름표
+    camera.getWorldDirection(view);
+    const d = stepDwell(dwell.current, aimedPlanet(view, planets.current), dt);
+    dwell.current = d;
+    if (ui.get().planet !== d.shown) ui.set({ planet: d.shown });
     since.current += dt;
     if (since.current < RECOMPUTE_S / skyClock.speed) return;
     since.current = 0;
@@ -104,6 +126,8 @@ export default function Sky() {
     sunDir.current.copy(sd);
     sunUp.current = up;
     starSky.update(celestialFrame(now), sd, up);
+    planets.current = planetsAt(now);
+    planetSky.update(planets.current, sd, up);
     if (sun.current) {
       sun.current.position.copy(sd).multiplyScalar(LIGHT_DISTANCE);
       sun.current.intensity = SUN_INTENSITY * up;
@@ -119,6 +143,7 @@ export default function Sky() {
     <>
       <color attach="background" args={["#000"]} />
       <primitive object={starSky.group} />
+      <primitive object={planetSky.points} />
       <primitive object={earthSky.mesh} />
       <points ref={iss} geometry={issGeo} visible={false}>
         <pointsMaterial color="#fff" size={ISS_SIZE} sizeAttenuation={false} />
