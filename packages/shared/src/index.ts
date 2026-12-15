@@ -2,6 +2,7 @@ export * from "./physics";
 export * from "./types";
 export * from "./terrain";
 export * from "./world";
+export * from "./map";
 export * from "./props";
 export * from "./club";
 export * from "./collision";

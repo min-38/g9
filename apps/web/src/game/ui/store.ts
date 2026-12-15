@@ -9,7 +9,9 @@ import {
   type ChatMode,
   type FocusSession,
   type GestureName,
+  type MapPlaceId,
   type PlanetName,
+  SPAWN,
 } from "@g9/shared";
 import { setLocale } from "@/i18n";
 
@@ -19,6 +21,7 @@ export type PanelView =
   | { kind: "people" }
   | { kind: "settings"; tab: "settings" | "controls" }
   | { kind: "wheelEdit" }
+  | { kind: "map" }
   | { kind: "card"; id: string }
   | { kind: "report"; id: string; back: PanelView }
   | { kind: "block"; id: string; back: PanelView };
@@ -135,6 +138,9 @@ export interface UIState {
   cloudDay: string | null;
   /** 시야 중심에 0.7초 머문 행성. 이름표로 표시 (G9-38) */
   planet: PlanetName | null;
+  /** 기지 지도 목적지와 상세 지도 범위 (G9-52) */
+  mapTarget: MapPlaceId | null;
+  mapView: "base" | "moon";
 }
 
 const PREFS_KEY = "g9.prefs";
@@ -188,6 +194,8 @@ function init(): UIState {
     toast: null,
     cloudDay: null,
     planet: null,
+    mapTarget: null,
+    mapView: "base",
   };
 }
 
@@ -209,6 +217,9 @@ export const ui = {
 export function useUI(): UIState {
   return useSyncExternalStore(ui.subscribe, ui.get, ui.get);
 }
+
+/** 내 수평 위치와 바라보는 방향(rotationY). Player가 매 프레임 씀, 지도가 읽음 */
+export const myPose = { x: SPAWN.x, z: SPAWN.z, yaw: 0 };
 
 /** 머리 위 표시 DOM. Player가 매 프레임 화면 위치로 옮김 */
 export const anchors = new Map<string, HTMLElement>();
