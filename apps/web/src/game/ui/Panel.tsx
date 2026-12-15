@@ -36,6 +36,7 @@ import {
   type UIState,
 } from "./store";
 import { ICON, WHEEL_ICON } from "./icons";
+import { MapPanel } from "./Map";
 import css from "./hud.module.css";
 
 /** 친구·받은 요청·사용자·정보 카드·설정이 함께 쓰는 우측 패널 */
@@ -57,6 +58,8 @@ export default function Panel({ s, view }: { s: UIState; view: PanelView }) {
       return <Settings s={s} tab={view.tab} />;
     case "wheelEdit":
       return <WheelEdit s={s} />;
+    case "map":
+      return <MapPanel s={s} />;
   }
 }
 

@@ -53,7 +53,7 @@ import { useHeightmap } from "../terrain/useHeightmap";
 import { takeGesture, useGestureKeys } from "./gestureInput";
 import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
-import { anchors, setInLibrary } from "../ui/store";
+import { anchors, myPose, setInLibrary } from "../ui/store";
 
 const DT = 1 / TICK_HZ;
 const LOW_FUEL = 0.2;
@@ -258,6 +258,10 @@ export default function Player({
       const diff = Math.atan2(Math.sin(target - r.y), Math.cos(target - r.y));
       r.y += diff * (1 - Math.exp(-TURN_RATE * delta));
     }
+
+    myPose.x = x;
+    myPose.z = z;
+    myPose.yaw = facing.current?.rotation.y ?? 0;
 
     // 제트팩 연기: 상승 중에만 새로 뿜음. 위치·방향을 정한 뒤라 이번 프레임에 그려질 노즐 자리에서 나옴
     // (Model은 자식이라 useFrame이 먼저 돌아 이번 프레임 애니메이션 자세도 이미 적용돼 있음)

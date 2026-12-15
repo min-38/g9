@@ -30,6 +30,7 @@ import { isTyping } from "../player/useMoveInput";
 import { skyNow } from "../skyClock";
 import Chat from "./Chat";
 import Panel from "./Panel";
+import { MiniMap } from "./Map";
 import {
   anchors,
   escape,
@@ -327,6 +328,7 @@ function TopRight({ s }: { s: UIState }) {
   const count = (a: string) => everyone.filter((p) => p.status === a).length;
   const channel = t("channelName", { n: s.channel });
   const kind = s.panel?.kind;
+  const sidePanel = !!kind && !["settings", "wheelEdit", "map"].includes(kind);
   const entry = (
     k: "friends" | "people" | "requests",
     label: MessageKey,
@@ -401,6 +403,8 @@ function TopRight({ s }: { s: UIState }) {
         {entry("people", "people", Users)}
         {!s.me.guest && entry("requests", "requests", Mail, s.requests.length)}
       </div>
+      {/* 우측 패널(top 132px)이 열리면 그 아래 지도를 숨겨 클릭 영역이 겹치지 않게 함 */}
+      {!sidePanel && <MiniMap s={s} />}
     </div>
   );
 }
