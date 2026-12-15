@@ -10,6 +10,8 @@ import { Model } from "./models/Model";
 import Player from "./player/Player";
 import Sky from "./Sky";
 import ThirdPersonCamera from "./camera/ThirdPersonCamera";
+import RenderCap from "./RenderCap";
+import { quality } from "./quality";
 
 /** 클럽 채움광. 문서에 값 없음, 스크린샷으로 맞춤. 허브 채움광(17cd, 바닥 위 2.3m)과 비슷한 바닥 밝기 */
 const CLUB_FILL = { height: 4.4, color: "#b9a2ff", intensity: 40, distance: 9 };
@@ -29,8 +31,11 @@ export default function Scene({
   return (
     <Canvas
       shadows
+      frameloop="never"
+      dpr={[1, quality.maxDpr]}
       camera={{ position: [SPAWN.x, 5, SPAWN.z + 9], fov: 50, far: 2000 }}
     >
+      <RenderCap />
       <Sky />
       <Suspense fallback={null}>
         <Terrain />
