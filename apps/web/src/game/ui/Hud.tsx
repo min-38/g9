@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronDown,
+  Cloud,
   Ellipsis,
   Mail,
   Moon,
@@ -364,6 +365,21 @@ function TopRight({ s }: { s: UIState }) {
               {sun?.left ?? "--:--"}
             </b>
           </span>
+          {s.cloudDay && (
+            <span className={css.row} style={{ color: "var(--muted)", marginTop: 4 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: "var(--fs-s)" }}>
+                <Cloud size={ICON - 1} aria-hidden />
+                {t("earthClouds")}
+              </span>
+              <b className={css.num} style={{ color: "var(--text)" }}>
+                {new Intl.DateTimeFormat(document.documentElement.lang, {
+                  month: "short",
+                  day: "numeric",
+                  timeZone: "UTC",
+                }).format(new Date(s.cloudDay))}
+              </b>
+            </span>
+          )}
         </button>
         <div className={css.summary} role="tooltip">
           <b>{t("channelActivity")}</b>
