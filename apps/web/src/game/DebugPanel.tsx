@@ -59,6 +59,14 @@ export default function DebugPanel({ hidden }: { hidden: boolean }) {
         quality.low = v;
       },
     },
+    // G9-57 픽셀 비율 상한 비교용
+    maxDpr: {
+      value: quality.maxDpr,
+      options: [1, 1.5, 2],
+      onChange: (v: number) => {
+        quality.maxDpr = v;
+      },
+    },
   });
   return <Leva hidden={hidden} />;
 }
