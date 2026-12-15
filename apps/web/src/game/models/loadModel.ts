@@ -18,10 +18,14 @@ export function loadModel(name: string): Promise<LoadedModel | null> {
   let p = cache.get(name);
   if (!p) {
     const url = `/models/${name}.glb`;
-    p = fetch(url, { method: "HEAD" }).then(async (res) => {
+    // GET 한 번으로 받음. 없으면(404) 임시 모델, 파일이 있는데 파싱이 실패하면 오류를 그대로 던짐
+    p = fetch(url).then(async (res) => {
       if (!res.ok) return null;
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const { scene, animations } = await loader.loadAsync(url);
+      const { scene, animations } = await loader.parseAsync(
+        await res.arrayBuffer(),
+        "/models/",
+      );
       // 공부 자세에서 손을 거두는 마무리 구간. 재생 중인 sit_study와 섞으려면 따로 된 클립이어야 함
       // 시작 프레임 - 0.5: float32 키 시간 x fps가 정수보다 조금 작게 나옴
       const study = animations.find((c) => c.name === "sit_study");
