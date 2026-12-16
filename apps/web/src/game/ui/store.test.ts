@@ -45,7 +45,7 @@ describe("집중 기록", () => {
 describe("단축키", () => {
   test("bindKey는 겹치는 키를 맞바꾸고 저장함", async () => {
     const { store, mem } = await load();
-    expect(store.bindKey("jump", "KeyE")).toBe(true);
+    expect(store.bindKey("jump", "KeyE")).toBe("ok");
     const keys = store.ui.get().prefs.keys;
     expect(keys.jump).toBe("KeyE");
     expect(keys.interact).toBe("Space");
@@ -54,8 +54,33 @@ describe("단축키", () => {
 
   test("채팅 모드 전환 키는 Enter가 되지 않음", async () => {
     const { store } = await load();
-    expect(store.bindKey("chatMode", "Enter")).toBe(false);
+    expect(store.bindKey("chatMode", "Enter")).toBe("enter");
     expect(store.ui.get().prefs.keys.chatMode).toBe("Tab");
+  });
+
+  test("이동·숫자 제스처·Esc·Alt는 거절하고 키를 바꾸지 않음", async () => {
+    const { store } = await load();
+    for (const code of [
+      "KeyW",
+      "KeyD",
+      "Digit1",
+      "Digit0",
+      "Escape",
+      "AltLeft",
+      "AltRight",
+    ])
+      expect(store.bindKey("interact", code)).toBe("reserved");
+    expect(store.ui.get().prefs.keys.interact).toBe("KeyE");
+  });
+
+  test("오른쪽 Shift로 지정해도 Shift로 저장해 양쪽 다 받음", async () => {
+    const { store } = await load();
+    expect(store.bindKey("jump", "ShiftRight")).toBe("ok");
+    const keys = store.ui.get().prefs.keys;
+    expect(keys.jump).toBe("Shift");
+    // 하강의 Shift와 맞바꿈
+    expect(keys.descend).toBe("Space");
+    expect(store.matchKey("jump", "ShiftLeft")).toBe(true);
   });
 
   test("matchKey: Shift는 왼쪽·오른쪽 둘 다", async () => {

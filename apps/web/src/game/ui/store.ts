@@ -339,18 +339,27 @@ function isEnter(code: string) {
   return code === "Enter" || code === "NumpadEnter";
 }
 
+/** 다른 동작에 줄 수 없는 고정 키: 이동 WASD, 숫자 제스처, 메뉴 Esc, 브라우저 메뉴와 겹치는 Alt. interaction.md '상호작용 키' */
+const RESERVED_KEY = /^(Key[WASD]|Digit\d|Escape|Alt(Left|Right)?)$/;
+
+/** ok: 바꿈 / reserved: 고정 키라 거절 / enter: 채팅 모드 전환 키가 Enter가 돼서 거절 */
+export type BindResult = "ok" | "reserved" | "enter";
+
 /**
  * 새 키가 다른 동작에 쓰이고 있으면 서로 바꿈.
- * 채팅 모드 전환 키가 Enter가 되면(직접이든 맞바꿈이든) 바꾸지 않고 false. Enter는 메시지 전송 키
+ * 채팅 모드 전환 키가 Enter가 되면(직접이든 맞바꿈이든) 바꾸지 않음. Enter는 메시지 전송 키
  */
-export function bindKey(action: BindAction, code: string): boolean {
+export function bindKey(action: BindAction, key: string): BindResult {
+  if (RESERVED_KEY.test(key)) return "reserved";
+  // 좌우 Shift·Ctrl은 기본값 "Shift"처럼 공통 이름으로 저장해 양쪽 다 받음(matchKey)
+  const code = key.replace(/^(Shift|Control)(Left|Right)$/, "$1");
   const keys = { ...ui.get().prefs.keys };
   const taken = BINDABLE.find((a) => a !== action && matchKey(a, code));
   if (taken) keys[taken] = keys[action];
   keys[action] = code;
-  if (isEnter(keys.chatMode)) return false;
+  if (isEnter(keys.chatMode)) return "enter";
   savePrefs({ keys });
-  return true;
+  return "ok";
 }
 
 export function matchKey(action: BindAction, code: string): boolean {
