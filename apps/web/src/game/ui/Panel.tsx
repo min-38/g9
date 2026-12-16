@@ -553,6 +553,24 @@ function Settings({ s, tab }: { s: UIState; tab: "settings" | "controls" }) {
               />
             </label>
           ))}
+          <div
+            className={css.row}
+            style={{ marginTop: 12, alignItems: "center" }}
+          >
+            <div>
+              <b>{t("lowQuality")}</b>
+              <div className={css.hint} style={{ margin: 0 }}>
+                {p.lowQuality ? t("on") : t("off")}
+              </div>
+            </div>
+            <button
+              role="switch"
+              aria-checked={p.lowQuality}
+              aria-label={t("lowQuality")}
+              className={css.switch}
+              onClick={() => savePrefs({ lowQuality: !p.lowQuality })}
+            />
+          </div>
           {!s.me.guest && (
             <div
               className={css.row}

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   DUST,
+  DUST_LOW,
   FOOTPRINT,
   addFootprint,
   createDustPool,
@@ -142,5 +143,12 @@ describe("착지 먼지", () => {
     }
     expect(top).toBeLessThan(0.2);
     expect(alive()).toHaveLength(0);
+  });
+});
+
+describe("저사양 착지 먼지", () => {
+  it("입자 수가 줄고, 한 번 뿜는 양이 버퍼에 다 들어감", () => {
+    expect(DUST_LOW.capacity).toBeLessThan(DUST.capacity);
+    expect(DUST_LOW.capacity).toBeGreaterThanOrEqual(DUST_LOW.burst);
   });
 });

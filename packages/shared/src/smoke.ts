@@ -42,6 +42,9 @@ export const SMOKE = {
 
 export type SmokeConfig = typeof SMOKE;
 
+/** 저사양 모드 연기(G9-59). 입자 수·방출량을 절반으로. 문서에 값 없음 */
+export const SMOKE_LOW: SmokeConfig = { ...SMOKE, capacity: 48, rate: 13 };
+
 /** three Vector3도 그대로 넘길 수 있음 */
 interface Vec3 {
   x: number;

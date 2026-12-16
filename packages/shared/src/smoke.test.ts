@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   SMOKE,
+  SMOKE_LOW,
   createSmokePool,
   smokeAlive,
   smokeLook,
@@ -103,5 +104,15 @@ describe("제트팩 연기", () => {
     expect(start.opacity).toBe(0);
     expect(mid.opacity).toBeGreaterThan(0);
     expect(end.opacity).toBe(0);
+  });
+});
+
+describe("저사양 연기", () => {
+  it("입자 수와 방출량이 줄고, 수명 동안 방출한 입자가 버퍼에 다 들어감", () => {
+    expect(SMOKE_LOW.capacity).toBeLessThan(SMOKE.capacity);
+    expect(SMOKE_LOW.rate).toBeLessThan(SMOKE.rate);
+    // 두 노즐이 lifeMax 동안 뿜은 입자가 capacity를 넘으면 오래된 연기가 일찍 잘림
+    for (const c of [SMOKE, SMOKE_LOW])
+      expect(c.capacity).toBeGreaterThanOrEqual(c.rate * 2 * c.lifeMax);
   });
 });

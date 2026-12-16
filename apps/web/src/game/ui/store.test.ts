@@ -160,3 +160,18 @@ describe("휠 칸 고르기", () => {
     expect(at(337.6)).toBe(0);
   });
 });
+
+describe("저사양 모드", () => {
+  test("켜면 g9.prefs에 저장되고 다시 불러와도 켜져 있음", async () => {
+    const { store, mem } = await load();
+    expect(store.ui.get().prefs.lowQuality).toBe(false);
+    store.savePrefs({ lowQuality: true });
+    const again = await load(mem.get("g9.prefs"));
+    expect(again.store.ui.get().prefs.lowQuality).toBe(true);
+  });
+
+  test("저장값이 true가 아니면 꺼짐", async () => {
+    const { store } = await load(JSON.stringify({ lowQuality: "yes" }));
+    expect(store.ui.get().prefs.lowQuality).toBe(false);
+  });
+});
