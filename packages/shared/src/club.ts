@@ -77,6 +77,16 @@ export function insideClub(dx: number, y: number, dz: number): boolean {
   return d < INNER.max && y > lerp(INNER.lower, d) && y < lerp(INNER.upper, d);
 }
 
+/** 클럽 로컬 (dx, y, dz)에서 밖이 보이지 않는지: 외피 안쪽이고 문이 다 닫힘. 클럽 밖을 그리지 않을 때 씀(G9-60) */
+export function sealedInClub(
+  dx: number,
+  y: number,
+  dz: number,
+  open: number,
+): boolean {
+  return open === 0 && insideClub(dx, y, dz);
+}
+
 /** 열린 정도 open에서 문짝 하나의 옆 방향 중심 */
 export function leafCenter(
   leaf: (typeof D.leaves)[number],
