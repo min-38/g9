@@ -140,32 +140,35 @@ export function createStars(pixelRatio: number) {
   group.add(milky, points);
 
   let alive = true;
-  fetch(STARS)
-    .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
-    .then((buf) => {
-      if (!alive) return;
-      const f = new Float32Array(buf);
-      const n = f.length / 5;
-      const pos = new Float32Array(n * 3);
-      const mag = new Float32Array(n);
-      const col = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) {
-        pos[i * 3] = f[i * 5] * STAR_DISTANCE;
-        pos[i * 3 + 1] = f[i * 5 + 1] * STAR_DISTANCE;
-        pos[i * 3 + 2] = f[i * 5 + 2] * STAR_DISTANCE;
-        mag[i] = f[i * 5 + 3];
-        col.set(starColor(f[i * 5 + 4]), i * 3);
-      }
-      geo.setAttribute("position", new BufferAttribute(pos, 3));
-      geo.setAttribute("mag", new BufferAttribute(mag, 1));
-      geo.setAttribute("color", new BufferAttribute(col, 3));
-    })
-    .catch(() => {});
+  /** 별 목록을 받아 채움. 요청은 effect에서 시작(G9-62) */
+  const load = () =>
+    fetch(STARS)
+      .then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)))
+      .then((buf) => {
+        if (!alive) return;
+        const f = new Float32Array(buf);
+        const n = f.length / 5;
+        const pos = new Float32Array(n * 3);
+        const mag = new Float32Array(n);
+        const col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          pos[i * 3] = f[i * 5] * STAR_DISTANCE;
+          pos[i * 3 + 1] = f[i * 5 + 1] * STAR_DISTANCE;
+          pos[i * 3 + 2] = f[i * 5 + 2] * STAR_DISTANCE;
+          mag[i] = f[i * 5 + 3];
+          col.set(starColor(f[i * 5 + 4]), i * 3);
+        }
+        geo.setAttribute("position", new BufferAttribute(pos, 3));
+        geo.setAttribute("mag", new BufferAttribute(mag, 1));
+        geo.setAttribute("color", new BufferAttribute(col, 3));
+      })
+      .catch(() => {});
 
   const m = new Matrix4();
   const ax = [new Vector3(), new Vector3(), new Vector3()];
   return {
     group,
+    load,
     /** J2000 축(celestialFrame)으로 돌리고, 태양 근처 별은 눈부심으로 가림 */
     update(f: Frame, sun: Vector3, up: number) {
       ax[0].set(f.x.x, f.x.y, f.x.z);

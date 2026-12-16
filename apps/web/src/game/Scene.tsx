@@ -58,6 +58,7 @@ export default function Scene({
           <Model
             key={`prop-${i}`}
             name={p.model}
+            castShadow={p.room === "outside"}
             position={[p.x, p.y, p.z]}
             rotationY={p.rotationY}
           />

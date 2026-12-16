@@ -73,7 +73,11 @@ function useIssTle() {
 export default function Sky() {
   const dpr = useThree((s) => s.viewport.dpr);
   const starSky = useMemo(() => createStars(dpr), [dpr]);
-  useEffect(() => () => starSky.dispose(), [starSky]);
+  // 요청은 effect에서 시작하고 같은 effect에서 정리함(useMemo는 개발 모드에서 두 번 돌 수 있음)
+  useEffect(() => {
+    starSky.load();
+    return () => starSky.dispose();
+  }, [starSky]);
   const planetSky = useMemo(() => createPlanets(dpr), [dpr]);
   useEffect(() => () => planetSky.dispose(), [planetSky]);
   const satSky = useMemo(
@@ -101,7 +105,13 @@ export default function Sky() {
     () => createEarth(EARTH_RADIUS, (cloudDay) => ui.set({ cloudDay })),
     [],
   );
-  useEffect(() => () => earthSky.dispose(), [earthSky]);
+  useEffect(() => {
+    const stop = earthSky.start();
+    return () => {
+      stop();
+      earthSky.dispose();
+    };
+  }, [earthSky]);
   const sunSky = useMemo(() => createSun(), []);
   useEffect(() => () => sunSky.dispose(), [sunSky]);
   const sunDir = useRef(new Vector3(0, -1, 0));

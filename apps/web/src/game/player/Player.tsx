@@ -26,7 +26,6 @@ import {
   onRegolith,
   type PlayerState,
   gestureDuration,
-  getSurfaceHeight,
   nearClubDoor,
   nearestSeat,
   physics,
@@ -53,14 +52,41 @@ import { takeGesture, useGestureKeys } from "./gestureInput";
 import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
 import { anchors, myPose } from "../ui/store";
+import {
+  debugText,
+  placeNameTag,
+  placeShadow,
+  turnFacing,
+  updateFuelGauge,
+} from "./display";
 
 const DT = 1 / TICK_HZ;
-const LOW_FUEL = 0.2;
-/** 이동 방향으로 도는 빠르기 (/s). 문서에 값 없음 */
-const TURN_RATE = 10;
-/** 머리 위 닉네임과 헬멧 윗면 사이 화면 간격 (px). 거리와 상관없이 같은 틈. 문서에 값 없음 */
-const TAG_GAP_PX = 6;
-const tagPos = new Vector3();
+const camTarget = new Vector3();
+
+/** 앉은 동안 한 틱. 이동·점프는 위치를 바꾸지 않고 일어서기 입력으로만 씀 */
+function sitTick(s: PlayerState, st: SitState, moving: boolean, jump: boolean) {
+  const next = sitStep(st, moving || jump, DT);
+  // 스페이스를 누른 채 일어서도 점프로 치지 않게 누른 시간은 계속 셈
+  const held = jump ? s.jumpHeld + DT : 0;
+  const p = next
+    ? sitPose(next)
+    : { x: st.seat.standX, y: st.from.y, z: st.seat.standZ };
+  const state: PlayerState = {
+    ...s,
+    x: p.x,
+    y: p.y,
+    z: p.z,
+    vx: 0,
+    vy: 0,
+    vz: 0,
+    grounded: true,
+    hopping: false,
+    moveState: "ground",
+    descendReason: null,
+    jumpHeld: held,
+  };
+  return { state, next };
+}
 
 interface Props {
   /** 카메라가 따라갈 위치(렌더링 보간된 캐릭터 위치) */
@@ -129,8 +155,27 @@ export default function Player({
   );
   // 다음 걸음에 찍을 발(1 = 왼발, -1 = 오른발)
   const nextFoot = useRef<1 | -1>(1);
+  /** 걸음·착지 틱에 발자국과 먼지를 남김. 실외 달 표면에서만 */
+  const stampFeet = (from: PlayerState, s: PlayerState) => {
+    const foot = footEvent(from, s);
+    if (!foot || !onRegolith(hm, s.x, s.y, s.z)) return;
+    // 발끝은 이동 방향, 서 있으면 캐릭터가 보는 방향
+    const yaw =
+      Math.hypot(s.vx, s.vz) > 0.1
+        ? Math.atan2(s.vx, s.vz)
+        : (facing.current?.rotation.y ?? 0);
+    if (foot === "land") {
+      footprints.add(hm, s.x, s.z, yaw, 1);
+      footprints.add(hm, s.x, s.z, yaw, -1);
+      dust.burst(s.x, getGroundHeight(hm, s.x, s.z), s.z);
+    } else {
+      footprints.add(hm, s.x, s.z, yaw, nextFoot.current);
+      nextFoot.current = nextFoot.current === 1 ? -1 : 1;
+    }
+  };
 
   useFrame((state, delta) => {
+    // ---- 입력과 고정 틱 물리
     // 고정 60Hz로 계산하고 그 사이는 보간. 탭이 멈췄다 돌아오면 한 번에 몰아 돌리지 않게 상한
     acc.current = Math.min(acc.current + delta, 0.25);
     // 한 프레임에 틱이 여러 번 돌아도 착지·이륙을 틱마다 확인해서 놓치지 않음
@@ -173,50 +218,14 @@ export default function Player({
         DT,
       );
       if (sit.current) {
-        // 앉은 동안 이동·점프는 위치를 바꾸지 않고 일어서기 입력으로만 씀
         const st = sit.current;
-        const next = sitStep(st, moving || input.jump, DT);
-        const s = cur.current;
-        // 스페이스를 누른 채 일어서도 점프로 치지 않게 누른 시간은 계속 셈
-        const held = input.jump ? s.jumpHeld + DT : 0;
-        const p = next
-          ? sitPose(next)
-          : { x: st.seat.standX, y: st.from.y, z: st.seat.standZ };
-        cur.current = {
-          ...s,
-          x: p.x,
-          y: p.y,
-          z: p.z,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          grounded: true,
-          hopping: false,
-          moveState: "ground",
-          descendReason: null,
-          jumpHeld: held,
-        };
-        if (next?.phase !== st.phase) event = true;
-        sit.current = next;
+        const t = sitTick(cur.current, st, moving, input.jump);
+        cur.current = t.state;
+        if (t.next?.phase !== st.phase) event = true;
+        sit.current = t.next;
       } else {
         cur.current = step(cur.current, input, DT, world);
-        const s = cur.current;
-        const foot = footEvent(prev.current, s);
-        if (foot && onRegolith(hm, s.x, s.y, s.z)) {
-          // 발끝은 이동 방향, 서 있으면 캐릭터가 보는 방향
-          const yaw =
-            Math.hypot(s.vx, s.vz) > 0.1
-              ? Math.atan2(s.vx, s.vz)
-              : (facing.current?.rotation.y ?? 0);
-          if (foot === "land") {
-            footprints.add(hm, s.x, s.z, yaw, 1);
-            footprints.add(hm, s.x, s.z, yaw, -1);
-            dust.burst(s.x, getGroundHeight(hm, s.x, s.z), s.z);
-          } else {
-            footprints.add(hm, s.x, s.z, yaw, nextFoot.current);
-            nextFoot.current = nextFoot.current === 1 ? -1 : 1;
-          }
-        }
+        stampFeet(prev.current, cur.current);
       }
       acc.current -= DT;
       // 뛰듯 걷기 걸음은 이륙·착지로 치지 않음
@@ -226,6 +235,7 @@ export default function Player({
         landLeft.current = cur.current.grounded ? landDuration : 0;
       }
     }
+    // ---- 캐릭터 표시: 틱 사이 보간 위치, 방향, 연기·발자국, 애니메이션
     const a = acc.current / DT;
     const p = prev.current;
     const s = cur.current;
@@ -243,19 +253,11 @@ export default function Player({
     // 카메라가 벽에 막혀 가까이 붙으면 반투명(헬멧이 화면을 가리지 않게)
     opacity.current = cameraFadeOpacity(
       camera.position.distanceTo(
-        tagPos.set(x, y + cameraSettings.TARGET_HEIGHT, z),
+        camTarget.set(x, y + cameraSettings.TARGET_HEIGHT, z),
       ),
     );
 
-    // 앉기 중에는 자리 방향, 아니면 이동 방향(모델은 +Z를 봄)으로 짧은 쪽으로 부드럽게 회전
-    if (facing.current && sit.current) {
-      facing.current.rotation.y = sitPose(sit.current).rotationY;
-    } else if (facing.current && Math.hypot(s.vx, s.vz) > 0.1) {
-      const target = Math.atan2(s.vx, s.vz);
-      const r = facing.current.rotation;
-      const diff = Math.atan2(Math.sin(target - r.y), Math.cos(target - r.y));
-      r.y += diff * (1 - Math.exp(-TURN_RATE * delta));
-    }
+    if (facing.current) turnFacing(facing.current, s, sit.current, delta);
 
     myPose.x = x;
     myPose.z = z;
@@ -298,23 +300,16 @@ export default function Player({
     landLeft.current = Math.max(0, landLeft.current - delta);
     if (gesture.current) gesture.current.left -= delta;
 
-    // 공중이면 바로 아래 지면에 원형 그림자
-    if (shadow.current) {
-      shadow.current.visible = !s.grounded && !s.hopping;
-      shadow.current.position.set(x, getSurfaceHeight(hm, x, z, y) + 0.03, z);
-    }
-
-    // 연료 게이지: 쓰거나 충전 중에만, 20% 미만이면 깜빡임
-    const ratio = s.fuel / physics.FUEL_MAX;
-    if (gauge.current && fill.current) {
-      const blinkOff =
-        ratio < LOW_FUEL && Math.floor(state.clock.elapsedTime * 4) % 2 === 1;
-      gauge.current.visible =
-        (ratio < 1 || s.moveState === "ascend") && !blinkOff;
-      gauge.current.quaternion.copy(camera.quaternion);
-      fill.current.scale.y = Math.max(ratio, 0.001);
-      fill.current.position.y = (ratio - 1) * 0.3;
-    }
+    // ---- 캐릭터 옆·머리 위 표시와 화면 콜백
+    if (shadow.current) placeShadow(shadow.current, hm, s, x, y, z);
+    if (gauge.current && fill.current)
+      updateFuelGauge(
+        gauge.current,
+        fill.current,
+        s,
+        camera,
+        state.clock.elapsedTime,
+      );
 
     const nextHint: MessageKey | null =
       !sit.current && s.grounded && nearestSeat(s.x, s.y, s.z)
@@ -325,14 +320,8 @@ export default function Player({
       onHintChange(nextHint);
     }
 
-    // 머리 위 닉네임·말풍선: 화면 좌표로 옮김. 카메라 뒤면 숨김
     const tag = anchors.get("me");
-    if (tag) {
-      tagPos.set(x, y + physics.BODY_HEIGHT, z).project(camera);
-      const { width, height } = state.size;
-      tag.style.visibility = tagPos.z < 1 ? "visible" : "hidden";
-      tag.style.transform = `translate(${((tagPos.x + 1) / 2) * width}px, ${((1 - tagPos.y) / 2) * height - TAG_GAP_PX}px) translate(-50%, -100%)`;
-    }
+    if (tag) placeNameTag(tag, x, y, z, camera, state.size);
 
     const isOutside = Math.hypot(s.x, s.z) > BOUNDARY_PUSH_RADIUS;
     if (isOutside !== outside.current) {
@@ -340,17 +329,13 @@ export default function Player({
       onOutsideChange(isOutside);
     }
 
-    if (debugRef?.current) {
-      debugRef.current.textContent = [
-        `state  ${s.moveState}${s.descendReason ? ` (${s.descendReason})` : ""}`,
-        `fuel   ${s.fuel.toFixed(2)} / ${physics.FUEL_MAX}s`,
-        `alt    ${(s.y - getSurfaceHeight(hm, s.x, s.z, s.y)).toFixed(2)}m`,
-        `speed  h ${Math.hypot(s.vx, s.vz).toFixed(2)}  v ${s.vy.toFixed(2)} m/s`,
-        `pos    ${s.x.toFixed(1)}, ${s.y.toFixed(1)}, ${s.z.toFixed(1)}`,
-        `anim   ${anim.current.name} #${anim.current.seq}`,
-        `seat   ${sit.current ? `${sit.current.seat.id} ${sit.current.phase}` : "-"}`,
-      ].join("\n");
-    }
+    if (debugRef?.current)
+      debugRef.current.textContent = debugText(
+        hm,
+        s,
+        anim.current,
+        sit.current,
+      );
   });
 
   return (
