@@ -190,7 +190,7 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
         )}
         {sitHint && (
           <div className={`${css.box} ${css.sitHint}`} role="status">
-            {t(sitHint)}
+            {t(sitHint, { key: keyLabel(s.prefs.keys.interact) })}
           </div>
         )}
       </div>

@@ -112,7 +112,7 @@ describe("기지 외벽을 뚫지 못함", () => {
       name: "북쪽에서 허브로",
       from: [0, -20],
       to: [0, 0],
-      stop: (x: number, z: number) => z < -5.8,
+      stop: (_x: number, z: number) => z < -5.8,
     },
     {
       name: "동쪽에서 열람실로",
@@ -142,7 +142,7 @@ describe("기지 외벽을 뚫지 못함", () => {
       name: "남쪽에서 열람실 통로 옆벽으로",
       from: [8, 6],
       to: [8, 0],
-      stop: (x: number, z: number) => z > 1.25,
+      stop: (_x: number, z: number) => z > 1.25,
     },
   ])("밖: $name", ({ from, to, stop }) => {
     const s = walkTo(floorAt(from[0], from[1]), to[0], to[1], 30);
@@ -155,13 +155,13 @@ describe("기지 외벽을 뚫지 못함", () => {
       name: "허브에서 북쪽 벽으로",
       from: [0, 0],
       to: [0, -10],
-      stop: (x: number, z: number) => z > -5.8,
+      stop: (_x: number, z: number) => z > -5.8,
     },
     {
       name: "열람실에서 남쪽 벽으로",
       from: [11.5, 0],
       to: [11.5, 10],
-      stop: (x: number, z: number) => z < 3.6,
+      stop: (_x: number, z: number) => z < 3.6,
     },
     {
       name: "라운지에서 서쪽 벽으로",
@@ -173,7 +173,7 @@ describe("기지 외벽을 뚫지 못함", () => {
       name: "통로에서 남쪽 벽으로",
       from: [8, 0],
       to: [8, 5],
-      stop: (x: number, z: number) => z < 1.25,
+      stop: (_x: number, z: number) => z < 1.25,
     },
     {
       name: "에어록에서 동쪽 벽으로",

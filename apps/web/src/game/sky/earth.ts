@@ -140,13 +140,17 @@ export function createEarth(
       if (alive && !clouds.visible) onCloudDay(null);
     }
   };
-  loadClouds();
-  const refresh = setInterval(loadClouds, CLOUD_REFRESH_MS);
   const m = new Matrix4();
   const ax = [new Vector3(), new Vector3(), new Vector3()];
 
   return {
     mesh,
+    /** 구름을 받고 CLOUD_REFRESH_MS마다 다시 받음. 멈추는 함수를 돌려줌. 요청은 effect에서 시작(G9-62) */
+    start() {
+      loadClouds();
+      const id = setInterval(loadClouds, CLOUD_REFRESH_MS);
+      return () => clearInterval(id);
+    },
     /** 지구 고정 좌표 축(earthFrame)으로 돌림. 구 텍스처의 u=0.5가 경도 0°, 위가 북극 */
     update(sunDir: Vector3, f: Frame) {
       mat.uniforms.sunDir.value.copy(sunDir);
@@ -157,7 +161,6 @@ export function createEarth(
     },
     dispose() {
       alive = false;
-      clearInterval(refresh);
       clouds.geometry.dispose();
       cloudMat.uniforms.map.value.dispose();
       cloudMat.dispose();

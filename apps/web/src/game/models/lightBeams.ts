@@ -18,6 +18,13 @@ const OFF_DISTANCE = 50;
 const ON_DISTANCE = 40;
 /** 빔 밝기(0~1). 조명 쪽이 가장 밝고 끝으로 갈수록 사라짐. 문서에 값 없음 */
 const BEAM_OPACITY = 0.12;
+/** 실제로 비추는 스포트라이트: 트러스 가운데, 왼쪽·오른쪽 타워 위, 무대 왼쪽. 나머지 9개는 빔만 보임(G9-64) */
+const LIT_SPOTS = new Set([
+  "club_fixture_04_spot",
+  "club_fixture_08_spot",
+  "club_fixture_10_spot",
+  "club_fixture_12_spot",
+]);
 
 // 꼭짓점이 원점, 밑면이 -Z 쪽 1m. 반지름은 빔마다 scale로 맞춤
 const cone = new ConeGeometry(1, 1, 24, 1, true)
@@ -80,15 +87,17 @@ export function attachLightBeams(object: Object3D) {
     return { spot, mesh, max: spot.distance || 13 };
   });
 
-  // 실제 조명은 조명을 받는 모든 픽셀이 13개를 계산해 비쌈(G9-56). 카메라가 실내에 있을 때만 켬.
+  // 실제 조명은 조명을 받는 모든 픽셀이 조명 수만큼 계산해 비쌈(G9-56). 4개만 남기고(G9-64) 카메라가 실내에 있을 때만 켬.
   // visible 대신 layers로 끔: 자식인 빔 메시는 계속 보이고, 조명 수가 바뀐 셰이더는 재질마다 캐시됨
+  const lights = spots.filter((s) => LIT_SPOTS.has(s.name));
+  for (const s of spots) if (!LIT_SPOTS.has(s.name)) s.layers.disableAll();
   let lit = true;
   const setLit = (v: boolean) => {
     if (v === lit) return;
     lit = v;
-    for (const b of beams) {
-      if (v) b.spot.layers.enableAll();
-      else b.spot.layers.disableAll();
+    for (const s of lights) {
+      if (v) s.layers.enableAll();
+      else s.layers.disableAll();
     }
   };
 
