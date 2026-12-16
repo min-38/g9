@@ -61,7 +61,8 @@ export default function Scene({
   const low = useLowQuality();
   return (
     <Canvas
-      shadows={!low}
+      // true는 R3F가 PCFSoftShadowMap을 골라 three가 PCFShadowMap으로 바꾸며 경고함(G9-66). 실제로 그리는 방식을 그대로 지정
+      shadows={low ? false : "percentage"}
       frameloop="never"
       dpr={[1, quality.maxDpr]}
       camera={{ position: [SPAWN.x, 5, SPAWN.z + 9], fov: 50, far: 2000 }}
