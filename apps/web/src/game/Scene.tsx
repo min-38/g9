@@ -6,8 +6,10 @@ import { Vector3, type Group } from "three";
 import type { MessageKey } from "@/i18n";
 import {
   CLUB,
+  DUST_LOW,
   PLACEMENTS,
   PROP_PLACEMENTS,
+  SMOKE_LOW,
   SPAWN,
   clubDoor,
   sealedInClub,
@@ -19,6 +21,7 @@ import Sky from "./Sky";
 import ThirdPersonCamera from "./camera/ThirdPersonCamera";
 import RenderCap from "./RenderCap";
 import { quality } from "./quality";
+import { useLowQuality } from "./ui/store";
 
 /** 클럽 채움광. 문서에 값 없음, 스크린샷으로 맞춤. 허브 채움광(17cd, 바닥 위 2.3m)과 비슷한 바닥 밝기 */
 const CLUB_FILL = { height: 4.4, color: "#b9a2ff", intensity: 40, distance: 9 };
@@ -54,9 +57,11 @@ export default function Scene({
   debugRef,
 }: Props) {
   const follow = useRef(new Vector3(SPAWN.x, 0, SPAWN.z));
+  // 저사양 모드: 그림자를 끄고 연기·먼지 입자를 줄임. 해상도는 RenderCap, 위성 수는 Sky
+  const low = useLowQuality();
   return (
     <Canvas
-      shadows
+      shadows={!low}
       frameloop="never"
       dpr={[1, quality.maxDpr]}
       camera={{ position: [SPAWN.x, 5, SPAWN.z + 9], fov: 50, far: 2000 }}
@@ -104,6 +109,8 @@ export default function Scene({
           onOutsideChange={onOutsideChange}
           onHintChange={onHintChange}
           debugRef={debugRef}
+          smokeConfig={low ? SMOKE_LOW : undefined}
+          dustConfig={low ? DUST_LOW : undefined}
         />
         <ThirdPersonCamera followRef={follow} />
       </Suspense>
