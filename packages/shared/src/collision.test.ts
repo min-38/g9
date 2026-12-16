@@ -1,5 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test } from "vitest";
-import { clubDoor, insideClub, nearClubDoor, stepClubDoor } from "./club";
+import {
+  clubDoor,
+  insideClub,
+  nearClubDoor,
+  sealedInClub,
+  stepClubDoor,
+} from "./club";
 import {
   canMoveTo,
   clearDistance,
@@ -585,5 +591,22 @@ describe("insideClub", () => {
     expect(insideClub(7.5, 1.7, 0)).toBe(false);
     expect(insideClub(0, 6, 0)).toBe(false);
     expect(insideClub(0, 0.1, 0)).toBe(false);
+  });
+});
+
+describe("sealedInClub", () => {
+  test("실내이고 문이 닫혔으면 밖이 안 보임", () => {
+    expect(sealedInClub(0, 1.7, 0, 0)).toBe(true);
+  });
+  test("문이 조금이라도 열렸으면 보임", () => {
+    expect(sealedInClub(0, 1.7, 0, 0.01)).toBe(false);
+    expect(sealedInClub(0, 1.7, 0, 1)).toBe(false);
+  });
+  test("외피 밖이나 지붕 위면 보임", () => {
+    expect(sealedInClub(7.5, 1.7, 0, 0)).toBe(false);
+    expect(sealedInClub(0, 6, 0, 0)).toBe(false);
+  });
+  test("문이 다 닫히면 stepClubDoor가 정확히 0을 줌", () => {
+    expect(stepClubDoor(0.01, false, 1)).toBe(0);
   });
 });
