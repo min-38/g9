@@ -40,6 +40,7 @@ import {
   type GestureName,
   type SitState,
   type SmokeConfig,
+  type DUST,
 } from "@g9/shared";
 import type { MessageKey } from "@/i18n";
 import { createFootprints } from "../effects/footprints";
@@ -99,6 +100,8 @@ interface Props {
   debugRef?: RefObject<HTMLPreElement | null>;
   /** 제트팩 연기 입자 수·방출량. 저사양 모드에서 줄인 값을 넘김(없으면 SMOKE) */
   smokeConfig?: SmokeConfig;
+  /** 착지 먼지 입자 수. 저사양 모드에서 줄인 값을 넘김(없으면 DUST) */
+  dustConfig?: typeof DUST;
 }
 
 export default function Player({
@@ -107,6 +110,7 @@ export default function Player({
   onHintChange,
   debugRef,
   smokeConfig,
+  dustConfig,
 }: Props) {
   const hm = useHeightmap();
   const world = useMemo(() => ({ heightmap: hm }), [hm]);
@@ -145,14 +149,10 @@ export default function Player({
   useEffect(() => () => smoke.dispose(), [smoke]);
   // 발자국·착지 먼지(G9-29). 실외 달 표면에서만
   const footprints = useMemo(() => createFootprints(), []);
-  const dust = useMemo(() => createLandingDust(), []);
-  useEffect(
-    () => () => {
-      footprints.dispose();
-      dust.dispose();
-    },
-    [footprints, dust],
-  );
+  useEffect(() => () => footprints.dispose(), [footprints]);
+  // 저사양 모드를 바꾸면 다시 만듦. 발자국과 따로 정리해야 발자국이 같이 지워지지 않음
+  const dust = useMemo(() => createLandingDust(dustConfig), [dustConfig]);
+  useEffect(() => () => dust.dispose(), [dust]);
   // 다음 걸음에 찍을 발(1 = 왼발, -1 = 오른발)
   const nextFoot = useRef<1 | -1>(1);
   /** 걸음·착지 틱에 발자국과 먼지를 남김. 실외 달 표면에서만 */

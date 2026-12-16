@@ -107,6 +107,8 @@ interface Prefs {
   allowRequests: boolean;
   wheel: WheelAction[];
   keys: Record<BindAction, string>;
+  /** 저사양 모드. 그림자·파티클·위성 수·렌더 해상도를 낮춤(G9-59) */
+  lowQuality: boolean;
 }
 
 export interface UIState {
@@ -148,6 +150,7 @@ function loadPrefs(): Prefs {
     allowRequests: true,
     wheel: DEFAULT_WHEEL,
     keys: DEFAULT_KEYS,
+    lowQuality: false,
   };
   try {
     const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
@@ -166,7 +169,13 @@ function loadPrefs(): Prefs {
       )
         ? saved.wheel
         : DEFAULT_WHEEL;
-    return { ...base, ...saved, keys, wheel };
+    return {
+      ...base,
+      ...saved,
+      keys,
+      wheel,
+      lowQuality: saved.lowQuality === true,
+    };
   } catch {
     return base;
   }
@@ -225,6 +234,15 @@ export const ui = {
 
 export function useUI(): UIState {
   return useSyncExternalStore(ui.subscribe, ui.get, ui.get);
+}
+
+/** 저사양 모드만 구독. 장면 컴포넌트가 채팅·패널 같은 다른 UI 변화에 다시 그려지지 않게 */
+export function useLowQuality(): boolean {
+  return useSyncExternalStore(
+    ui.subscribe,
+    () => ui.get().prefs.lowQuality,
+    () => false,
+  );
 }
 
 /** 내 수평 위치와 바라보는 방향(rotationY). Player가 매 프레임 씀, 지도가 읽음 */

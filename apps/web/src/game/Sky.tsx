@@ -27,8 +27,7 @@ import { createEarth } from "./sky/earth";
 import { createStars } from "./sky/stars";
 import { createPlanets } from "./sky/planets";
 import { createSatellites } from "./sky/satellites";
-import { quality } from "./quality";
-import { ui } from "./ui/store";
+import { ui, useLowQuality } from "./ui/store";
 
 const EARTH_DISTANCE = 1200;
 const EARTH_RADIUS = 60; // 연출용으로 키움
@@ -72,6 +71,7 @@ function useIssTle() {
 /** 기지에서 본 실제 태양·지구·별·ISS와 낮밤 */
 export default function Sky() {
   const dpr = useThree((s) => s.viewport.dpr);
+  const low = useLowQuality();
   const starSky = useMemo(() => createStars(dpr), [dpr]);
   // 요청은 effect에서 시작하고 같은 effect에서 정리함(useMemo는 개발 모드에서 두 번 돌 수 있음)
   useEffect(() => {
@@ -146,7 +146,7 @@ export default function Sky() {
     const ed = new Vector3(s.earth.x, s.earth.y, s.earth.z);
     earthSky.mesh.position.copy(ed).multiplyScalar(EARTH_DISTANCE);
     earthSky.update(sd, earthFrame(now));
-    satSky.update(now, earthSky.mesh.position, quality.low);
+    satSky.update(now, earthSky.mesh.position, ui.get().prefs.lowQuality);
     const v = issRec.current && issAt(issRec.current, now);
     if (iss.current) {
       iss.current.visible = !!v?.lit;
@@ -196,7 +196,7 @@ export default function Sky() {
       <directionalLight
         ref={sun}
         intensity={0}
-        castShadow
+        castShadow={!low}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-80}
         shadow-camera-right={80}

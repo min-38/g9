@@ -1,10 +1,12 @@
 "use client";
 
+import { useEffect } from "react";
 import { Leva, button, useControls } from "leva";
 import { GESTURES, physics, type Physics } from "@g9/shared";
 import { requestGesture } from "./player/gestureInput";
 import { setSkySpeed, skyClock } from "./skyClock";
 import { quality } from "./quality";
+import { savePrefs, ui, useLowQuality } from "./ui/store";
 
 // 개발 모드 전용. 값을 바꾸면 공용 physics 객체에 바로 써서 다음 프레임부터 반영된다.
 export default function DebugPanel({ hidden }: { hidden: boolean }) {
@@ -51,12 +53,13 @@ export default function DebugPanel({ hidden }: { hidden: boolean }) {
       onChange: (v: number) => setSkySpeed(v),
     },
   });
-  // 저사양 모드(설정 화면이 생기기 전까지 여기서만)
-  useControls("quality", {
+  // 저사양 모드. 설정 탭 토글과 같은 값(prefs.lowQuality)을 보고 씀
+  const low = useLowQuality();
+  const [, setQuality] = useControls("quality", () => ({
     low: {
-      value: quality.low,
+      value: ui.get().prefs.lowQuality,
       onChange: (v: boolean) => {
-        quality.low = v;
+        if (v !== ui.get().prefs.lowQuality) savePrefs({ lowQuality: v });
       },
     },
     // G9-57 픽셀 비율 상한 비교용
@@ -67,6 +70,7 @@ export default function DebugPanel({ hidden }: { hidden: boolean }) {
         quality.maxDpr = v;
       },
     },
-  });
+  }));
+  useEffect(() => setQuality({ low }), [low, setQuality]);
   return <Leva hidden={hidden} />;
 }

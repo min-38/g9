@@ -58,6 +58,9 @@ export const DUST: SmokeConfig & {
   opacity: 0.32,
 };
 
+/** 저사양 모드 착지 먼지(G9-59). 입자 수를 절반으로. 문서에 값 없음 */
+export const DUST_LOW: typeof DUST = { ...DUST, capacity: 24, burst: 12 };
+
 /** 이번 틱에 일어난 발 디딤. land = 점프·비행 뒤 착지(먼지 + 두 발), step = 뛰듯 걷기 한 걸음(한 발) */
 export type FootEvent = "land" | "step" | null;
 
