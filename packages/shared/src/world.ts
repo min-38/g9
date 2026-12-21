@@ -104,6 +104,29 @@ export const SPAWN = {
   z: LANDING_PAD.z + STAIR_DIR[1] * SPAWN_DIST,
 } as const;
 
+/**
+ * 두 번째 접속부터의 스폰: 허브 가운데 바닥(G9-33). 정문(남쪽)으로 들어온 것처럼 북쪽(-Z)을 봄.
+ * y는 발 높이(지붕이 아니라 바닥에 서게), yaw는 캐릭터 rotationY
+ */
+export const HUB_SPAWN = { x: HUB.x, y: 0, z: HUB.z, yaw: Math.PI } as const;
+
+/**
+ * 불빛 길(유도등) 자리(G9-33). 착륙장 가장자리에서 외부 해치까지 일직선, 착륙선 계단과 같은 방향.
+ * 양 끝에서 1m씩 띄우고 약 2m 간격(문서에 값 없음). docs/system/onboarding.md '흐름' 4
+ */
+const GUIDE_FROM = LANDING_PAD.radius + 1;
+const GUIDE_TO =
+  Math.hypot(AIRLOCK_HATCH.x - LANDING_PAD.x, AIRLOCK_HATCH.z - LANDING_PAD.z) -
+  1;
+const GUIDE_COUNT = Math.round((GUIDE_TO - GUIDE_FROM) / 2) + 1;
+export const GUIDE_LIGHTS = Array.from({ length: GUIDE_COUNT }, (_, i) => {
+  const d = GUIDE_FROM + ((GUIDE_TO - GUIDE_FROM) * i) / (GUIDE_COUNT - 1);
+  return {
+    x: LANDING_PAD.x + STAIR_DIR[0] * d,
+    z: LANDING_PAD.z + STAIR_DIR[1] * d,
+  };
+});
+
 /** 모델 배치. 모델 원점 규칙은 docs/tech/assets.md '좌표와 원점'. rotationY는 라디안 */
 export const PLACEMENTS = [
   { model: "base_hub", x: HUB.x, z: HUB.z, rotationY: 0 },

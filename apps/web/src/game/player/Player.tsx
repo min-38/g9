@@ -15,7 +15,8 @@ import {
   ANIM_ONCE,
   BOUNDARY_PUSH_RADIUS,
   CLUB,
-  SPAWN,
+  HUB,
+  LANDING_PAD_HEIGHT,
   TICK_HZ,
   cameraFadeOpacity,
   cameraSettings,
@@ -53,6 +54,9 @@ import { takeGesture, useGestureKeys } from "./gestureInput";
 import { takeInteract, useInteractKey } from "./interactInput";
 import { useMoveInput } from "./useMoveInput";
 import { anchors, myPose } from "../ui/store";
+import { onboardingHint, type OnboardingInput } from "../onboarding/flow";
+import { LANDER_FEET, TOUCHDOWN_S, walkerPose } from "../onboarding/landing";
+import { START, advanceOnboarding, onboarding } from "../onboarding/runtime";
 import {
   debugText,
   placeNameTag,
@@ -63,6 +67,12 @@ import {
 
 const DT = 1 / TICK_HZ;
 const camTarget = new Vector3();
+const NO_INPUT: OnboardingInput = {
+  moved: false,
+  jetpack: false,
+  descend: false,
+  inHub: false,
+};
 
 /** 앉은 동안 한 틱. 이동·점프는 위치를 바꾸지 않고 일어서기 입력으로만 씀 */
 function sitTick(s: PlayerState, st: SitState, moving: boolean, jump: boolean) {
@@ -119,7 +129,9 @@ export default function Player({
   useInteractKey();
   const camera = useThree((s) => s.camera);
 
-  const [spawn] = useState(() => createPlayerState(world, SPAWN.x, SPAWN.z));
+  const [spawn] = useState(() =>
+    createPlayerState(world, START.x, START.z, START.y),
+  );
   const cur = useRef(spawn);
   const prev = useRef(spawn);
   const acc = useRef(0);
@@ -174,7 +186,34 @@ export default function Player({
     }
   };
 
+  /** 착륙 연출 한 프레임(G9-33): 조작을 막고 연출 동선대로 옮김. 착륙선·카메라는 Lander·ThirdPersonCamera가 같은 시각으로 그림 */
+  const landingFrame = (before: number, t: number, delta: number) => {
+    takeInteract(); // 연출 중 누른 키는 버림
+    takeGesture();
+    acc.current = 0;
+    const w = walkerPose(t);
+    if (body.current) {
+      body.current.position.set(w.x, w.y, w.z);
+      body.current.visible = w.visible;
+    }
+    followRef.current.set(w.x, w.y, w.z);
+    const name = w.walking ? "walk" : "idle";
+    if (name !== anim.current.name)
+      anim.current = { name, seq: anim.current.seq, once: false };
+    if (before < TOUCHDOWN_S && t >= TOUCHDOWN_S)
+      for (const f of LANDER_FEET) dust.burst(f.x, LANDING_PAD_HEIGHT, f.z);
+    dust.update(delta);
+    const tag = anchors.get("me");
+    if (tag) tag.style.visibility = "hidden";
+  };
+
   useFrame((state, delta) => {
+    if (onboarding.state.phase === "landing") {
+      const before = onboarding.state.t;
+      advanceOnboarding(NO_INPUT, delta);
+      if (onboarding.state.phase === "landing")
+        return landingFrame(before, onboarding.state.t, delta);
+    }
     // ---- 입력과 고정 틱 물리
     // 고정 60Hz로 계산하고 그 사이는 보간. 탭이 멈췄다 돌아오면 한 번에 몰아 돌리지 않게 상한
     acc.current = Math.min(acc.current + delta, 0.25);
@@ -248,7 +287,10 @@ export default function Player({
       !physics.WALK_HOP_PHYSICS && s.grounded && !sit.current && hSpeed > 0.05;
     hopPhase.current = walking ? hopPhase.current + delta : 0;
     const hop = walking ? walkHop(hopPhase.current, hSpeed) : 0;
-    body.current?.position.set(x, y + hop, z);
+    if (body.current) {
+      body.current.position.set(x, y + hop, z);
+      body.current.visible = true; // 착륙 연출 동안 숨겼던 것
+    }
     followRef.current.set(x, y, z);
     // 카메라가 벽에 막혀 가까이 붙으면 반투명(헬멧이 화면을 가리지 않게)
     opacity.current = cameraFadeOpacity(
@@ -311,10 +353,21 @@ export default function Player({
         state.clock.elapsedTime,
       );
 
+    // 온보딩(G9-33): 힌트 조작과 허브 도착. 앉기 안내가 있으면 그것이 먼저
+    advanceOnboarding(
+      {
+        moved: moving,
+        jetpack: s.moveState === "ascend",
+        descend: s.moveState === "descend" && s.descendReason === "shift",
+        inHub:
+          Math.hypot(s.x - HUB.x, s.z - HUB.z) < HUB.radius && s.y < HUB.height,
+      },
+      delta,
+    );
     const nextHint: MessageKey | null =
       !sit.current && s.grounded && nearestSeat(s.x, s.y, s.z)
         ? "sitHint"
-        : null;
+        : onboardingHint(onboarding.state);
     if (nextHint !== hint.current) {
       hint.current = nextHint;
       onHintChange(nextHint);
@@ -341,7 +394,7 @@ export default function Player({
   return (
     <>
       <group ref={body}>
-        <group ref={facing}>
+        <group ref={facing} rotation-y={START.yaw}>
           <Model name="astronaut" animation={anim} opacity={opacity} />
         </group>
         {/* 연료 게이지: 캐릭터 옆, 항상 카메라를 향함 */}

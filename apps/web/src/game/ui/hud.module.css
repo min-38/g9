@@ -354,6 +354,13 @@ button.box:hover::after,
   bottom: 24px;
 }
 
+/* 착륙 연출 건너뛰기(G9-33). 우하단 메뉴 버튼 바로 위 */
+.skipBtn {
+  position: absolute;
+  right: 24px;
+  bottom: calc(24px + var(--h-l) + 8px);
+}
+
 /* 우측 패널(오이스터) */
 /* 우측 패널은 .topRight 열 안에서 남은 높이만큼 줄고 본문만 스크롤 */
 .panel {
@@ -1039,6 +1046,19 @@ span.keyBtn {
   display: flex;
   align-items: center;
   gap: 8px;
+  font-weight: 600;
+}
+
+/* 허브 도착 안내(G9-33). 하단 안내 자리 바로 위 */
+.onbCard {
+  position: absolute;
+  bottom: calc(22% + var(--h-l) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100cqw - 48px));
+  box-sizing: border-box;
+  padding: 10px 16px;
+  text-align: center;
   font-weight: 600;
 }
 

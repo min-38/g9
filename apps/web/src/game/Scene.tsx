@@ -10,7 +10,6 @@ import {
   PLACEMENTS,
   PROP_PLACEMENTS,
   SMOKE_LOW,
-  SPAWN,
   clubDoor,
   sealedInClub,
 } from "@g9/shared";
@@ -19,6 +18,9 @@ import { Model } from "./models/Model";
 import Player from "./player/Player";
 import Sky from "./Sky";
 import ThirdPersonCamera from "./camera/ThirdPersonCamera";
+import GuideLights from "./onboarding/GuideLights";
+import { landerDrop } from "./onboarding/landing";
+import { START, onboarding } from "./onboarding/runtime";
 import RenderCap from "./RenderCap";
 import { quality } from "./quality";
 import { useLowQuality } from "./ui/store";
@@ -45,6 +47,27 @@ function Outdoors({ children }: { children: ReactNode }) {
   return <group ref={group}>{children}</group>;
 }
 
+type Placement = (typeof PLACEMENTS)[number];
+
+/** 착륙선. 착륙 연출 동안 위에서 내려오고(G9-33) 그 뒤로는 착륙장 위에 그대로 */
+function Lander({ p }: { p: Extract<Placement, { model: "lander" }> }) {
+  const group = useRef<Group>(null);
+  useFrame(() => {
+    const ob = onboarding.state;
+    if (group.current)
+      group.current.position.y = ob.phase === "landing" ? landerDrop(ob.t) : 0;
+  });
+  return (
+    <group ref={group}>
+      <Model
+        name={p.model}
+        position={[p.x, p.y, p.z]}
+        rotationY={p.rotationY}
+      />
+    </group>
+  );
+}
+
 interface Props {
   onOutsideChange: (outside: boolean) => void;
   onHintChange: (hint: MessageKey | null) => void;
@@ -56,7 +79,7 @@ export default function Scene({
   onHintChange,
   debugRef,
 }: Props) {
-  const follow = useRef(new Vector3(SPAWN.x, 0, SPAWN.z));
+  const follow = useRef(new Vector3(START.x, 0, START.z));
   // 저사양 모드: 그림자를 끄고 연기·먼지 입자를 줄임. 해상도는 RenderCap, 위성 수는 Sky
   const low = useLowQuality();
   return (
@@ -65,7 +88,7 @@ export default function Scene({
       shadows={low ? false : "percentage"}
       frameloop="never"
       dpr={[1, quality.maxDpr]}
-      camera={{ position: [SPAWN.x, 5, SPAWN.z + 9], fov: 50, far: 2000 }}
+      camera={{ position: [START.x, 5, START.z + 9], fov: 50, far: 2000 }}
     >
       <RenderCap />
       <Sky />
@@ -87,14 +110,19 @@ export default function Scene({
         ))}
         <Outdoors>
           <Terrain />
-          {PLACEMENTS.filter((p) => !isClub(p)).map((p, i) => (
-            <Model
-              key={i}
-              name={p.model}
-              position={[p.x, "y" in p ? p.y : 0, p.z]}
-              rotationY={p.rotationY}
-            />
-          ))}
+          <GuideLights />
+          {PLACEMENTS.filter((p) => !isClub(p)).map((p, i) =>
+            p.model === "lander" ? (
+              <Lander key={i} p={p} />
+            ) : (
+              <Model
+                key={i}
+                name={p.model}
+                position={[p.x, 0, p.z]}
+                rotationY={p.rotationY}
+              />
+            ),
+          )}
           {PROP_PLACEMENTS.map((p, i) => (
             <Model
               key={`prop-${i}`}
