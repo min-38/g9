@@ -14,6 +14,7 @@ import {
   SPAWN,
 } from "@g9/shared";
 import { setLocale } from "@/i18n";
+import type { OnboardingPhase } from "../onboarding/flow";
 
 export type PanelView =
   | { kind: "friends" }
@@ -139,9 +140,23 @@ export interface UIState {
   /** 기지 지도 목적지와 상세 지도 범위 (G9-52) */
   mapTarget: MapPlaceId | null;
   mapView: "base" | "moon";
+  /** 첫 접속 온보딩 단계(G9-33). 매 프레임 값은 onboarding/runtime.ts */
+  onboarding: OnboardingPhase;
 }
 
 const PREFS_KEY = "g9.prefs";
+// shortcut: 회원도 브라우저에 저장. 로그인이 생기면 profiles.onboarded로 옮김
+const ONBOARDED_KEY = "g9.onboarded";
+
+/** 온보딩을 끝낸 적 없으면 첫 접속. ?onboarding=1이면 끝냈어도 다시 봄(확인용) */
+function firstVisit(q: URLSearchParams) {
+  if (q.get("onboarding") === "1") return true;
+  try {
+    return localStorage.getItem(ONBOARDED_KEY) !== "1";
+  } catch {
+    return false;
+  }
+}
 
 function loadPrefs(): Prefs {
   const base: Prefs = {
@@ -214,6 +229,7 @@ function init(): UIState {
     planet: null,
     mapTarget: null,
     mapView: "base",
+    onboarding: firstVisit(q) ? "landing" : "done",
   };
 }
 
@@ -278,6 +294,20 @@ export function setActivity(activity: Activity) {
         ]
       : s.sessions;
   ui.set({ activity, sessions });
+}
+
+/** 온보딩 단계가 바뀔 때(onboarding/runtime.ts). 안내가 시작되면 지도 목적지를 허브로, 끝나면 저장하고 그 목적지를 지움 */
+export function setOnboarding(phase: OnboardingPhase) {
+  const { mapTarget } = ui.get();
+  if (phase === "guide") return ui.set({ onboarding: phase, mapTarget: "hub" });
+  if (phase === "done") {
+    localStorage.setItem(ONBOARDED_KEY, "1");
+    return ui.set({
+      onboarding: phase,
+      mapTarget: mapTarget === "hub" ? null : mapTarget,
+    });
+  }
+  ui.set({ onboarding: phase });
 }
 
 // ---- 우측 패널: 같은 진입점을 다시 누르면 접고, 다른 진입점이면 내용을 바꿈

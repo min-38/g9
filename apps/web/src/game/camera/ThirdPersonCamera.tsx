@@ -11,6 +11,8 @@ import {
   physics,
 } from "@g9/shared";
 import { useHeightmap } from "../terrain/useHeightmap";
+import { landingShot } from "../onboarding/landing";
+import { START, onboarding } from "../onboarding/runtime";
 import { isTyping } from "../player/useMoveInput";
 import { ui } from "../ui/store";
 
@@ -40,17 +42,19 @@ export default function ThirdPersonCamera({
 
   // 목표값(입력이 바꿈)과 화면에 쓰는 값(목표로 부드럽게 다가감)
   const goal = useRef({
-    yaw: 0,
+    yaw: START.camYaw,
     pitch: C.PITCH_DEFAULT_DEG * DEG,
     zoom: C.DISTANCE,
   });
   const view = useRef({
-    yaw: 0,
+    yaw: START.camYaw,
     pitch: C.PITCH_DEFAULT_DEG * DEG,
     distance: C.DISTANCE,
   });
   const target = useRef(new Vector3());
   const started = useRef(false);
+  /** 지난 프레임이 착륙 연출 카메라였는지 */
+  const cinematic = useRef(false);
 
   useEffect(() => {
     let dragging = false;
@@ -103,9 +107,31 @@ export default function ThirdPersonCamera({
   }, [dom]);
 
   useFrame((_, delta) => {
+    // 착륙 연출(G9-33): 연출 카메라. 끝나거나 건너뛰면 그 자리에서 3인칭으로 이어받음
+    if (onboarding.state.phase === "landing") {
+      const { cam, look } = landingShot(onboarding.state.t, (x, z) =>
+        getSurfaceHeight(hm, x, z),
+      );
+      camera.position.set(...cam);
+      camera.lookAt(...look);
+      cinematic.current = true;
+      return;
+    }
     const f = followRef.current;
     const g = goal.current;
     const v = view.current;
+    if (cinematic.current) {
+      // 지금 카메라 자리를 시점 값으로 바꿔 거기서부터 목표(goal)로 부드럽게 다가감
+      cinematic.current = false;
+      started.current = true;
+      const t = target.current.set(f.x, f.y + C.TARGET_HEIGHT, f.z);
+      const ox = camera.position.x - t.x;
+      const oy = camera.position.y - t.y;
+      const oz = camera.position.z - t.z;
+      v.distance = Math.hypot(ox, oy, oz);
+      v.yaw = Math.atan2(ox, oz);
+      v.pitch = Math.asin(oy / v.distance);
+    }
     const k = started.current ? smooth(FOLLOW_RATE, delta) : 1;
     started.current = true;
 

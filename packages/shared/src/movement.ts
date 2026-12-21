@@ -53,14 +53,16 @@ export interface MoveWorld {
   heightmap: Heightmap;
 }
 
+/** footY: 이 높이 이하에서 가장 높은 면에 섬. 안 주면 맨 위 표면(실내에서는 지붕) */
 export function createPlayerState(
   world: MoveWorld,
   x: number,
   z: number,
+  footY = Infinity,
 ): PlayerState {
   return {
     x,
-    y: getSurfaceHeight(world.heightmap, x, z),
+    y: getSurfaceHeight(world.heightmap, x, z, footY),
     z,
     vx: 0,
     vy: 0,

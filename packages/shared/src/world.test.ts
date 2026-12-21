@@ -1,9 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { getSurfaceHeight } from "./collision";
+import { canMoveTo, getSurfaceHeight } from "./collision";
+import { createPlayerState } from "./movement";
 import type { Heightmap } from "./terrain";
 import {
   AIRLOCK_HATCH,
   FLAT_ZONES,
+  GUIDE_LIGHTS,
+  HUB,
+  HUB_SPAWN,
   LANDER,
   LANDER_ROTATION_Y,
   LANDER_STAIR,
@@ -92,5 +96,39 @@ describe("착륙장 배치", () => {
       26,
       0,
     );
+  });
+});
+
+describe("온보딩 자리 (G9-33)", () => {
+  test("허브 스폰은 허브 안 바닥(지붕 아님)이고 사방으로 걸어 나갈 수 있음", () => {
+    const { x, z } = HUB_SPAWN;
+    expect(Math.hypot(x - HUB.x, z - HUB.z)).toBeLessThan(HUB.radius);
+    const { y } = createPlayerState({ heightmap: flat }, x, z, HUB_SPAWN.y);
+    expect(y).toBe(0);
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      expect(
+        canMoveTo(flat, y, x, z, x + Math.sin(a) * 0.3, z + Math.cos(a) * 0.3),
+      ).toBe(true);
+    }
+  });
+
+  test("불빛 길은 착륙장 가장자리 1m 밖부터 외부 해치 1m 앞까지 약 2m 간격 11개", () => {
+    const { x, z } = LANDING_PAD;
+    const dist = (p: { x: number; z: number }, q: { x: number; z: number }) =>
+      Math.hypot(p.x - q.x, p.z - q.z);
+    expect(GUIDE_LIGHTS).toHaveLength(11);
+    expect(dist(GUIDE_LIGHTS[0]!, LANDING_PAD)).toBeCloseTo(
+      LANDING_PAD.radius + 1,
+    );
+    expect(dist(GUIDE_LIGHTS.at(-1)!, AIRLOCK_HATCH)).toBeCloseTo(1);
+    const toHatch = Math.atan2(AIRLOCK_HATCH.x - x, AIRLOCK_HATCH.z - z);
+    GUIDE_LIGHTS.forEach((p, i) => {
+      expect(Math.atan2(p.x - x, p.z - z)).toBeCloseTo(toHatch); // 일직선
+      if (i === 0) return;
+      const gap = dist(p, GUIDE_LIGHTS[i - 1]!);
+      expect(gap).toBeGreaterThan(1.9);
+      expect(gap).toBeLessThan(2.1);
+    });
   });
 });

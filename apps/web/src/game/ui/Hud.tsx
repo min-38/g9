@@ -27,6 +27,7 @@ import { t, type MessageKey } from "@/i18n";
 import { requestGesture } from "../player/gestureInput";
 import { pressInteract } from "../player/interactInput";
 import { isTyping } from "../player/useMoveInput";
+import { skipOnboardingLanding } from "../onboarding/runtime";
 import { skyNow } from "../skyClock";
 import Chat from "./Chat";
 import Panel from "./Panel";
@@ -46,6 +47,7 @@ import {
   useUI,
   acceptRequest,
   declineRequest,
+  type BindAction,
   type UIState,
 } from "./store";
 import { ACTIVITY_ICON, ICON, WHEEL_ICON } from "./icons";
@@ -64,6 +66,11 @@ const WHEEL_CENTER_R = 62;
 const SLOT_R = 112;
 /** 화면 가운데에 띄우는 패널. 나머지는 우상단 열에서 채널·진입점 아래에 둠 */
 const CENTER_PANELS: string[] = ["settings", "wheelEdit", "map", "sky"];
+/** 하단 안내 문구의 {key}에 넣을 단축키. 없으면 상호작용 키 */
+const HINT_KEY: Partial<Record<MessageKey, BindAction>> = {
+  onbHintJetpack: "jump",
+  onbHintDescend: "descend",
+};
 
 /** HUD 배율. 1280×720 기준(interaction.md '한·영 레이아웃')보다 큰 화면에서 비율대로 키움 */
 function hudScale() {
@@ -190,7 +197,23 @@ export default function Hud({ sitHint }: { sitHint: MessageKey | null }) {
         )}
         {sitHint && (
           <div className={`${css.box} ${css.sitHint}`} role="status">
-            {t(sitHint, { key: keyLabel(s.prefs.keys.interact) })}
+            {t(sitHint, {
+              key: keyLabel(s.prefs.keys[HINT_KEY[sitHint] ?? "interact"]),
+            })}
+          </div>
+        )}
+        {/* 온보딩(G9-33): 착륙 연출 건너뛰기, 허브 도착 안내 */}
+        {s.onboarding === "landing" && (
+          <button
+            className={`${css.btn} ${css.skipBtn}`}
+            onClick={skipOnboardingLanding}
+          >
+            {t("onbSkip")}
+          </button>
+        )}
+        {s.onboarding === "hub" && (
+          <div className={`${css.box} ${css.onbCard}`} role="status">
+            {t("onbHubCard")}
           </div>
         )}
       </div>

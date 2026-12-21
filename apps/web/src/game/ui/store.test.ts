@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 
 /** store.ts는 import할 때 location·localStorage·document를 읽음. 저장값을 넣고 모듈을 새로 읽음 */
-async function load(saved?: string) {
+async function load(saved?: string, search = "", onboarded = false) {
   vi.resetModules();
   const mem = new Map<string, string>();
   if (saved !== undefined) mem.set("g9.prefs", saved);
-  vi.stubGlobal("location", { search: "" });
+  if (onboarded) mem.set("g9.onboarded", "1");
+  vi.stubGlobal("location", { search });
   vi.stubGlobal("document", { documentElement: {} });
   vi.stubGlobal("localStorage", {
     getItem: (k: string) => mem.get(k) ?? null,
@@ -173,5 +174,37 @@ describe("저사양 모드", () => {
   test("저장값이 true가 아니면 꺼짐", async () => {
     const { store } = await load(JSON.stringify({ lowQuality: "yes" }));
     expect(store.ui.get().prefs.lowQuality).toBe(false);
+  });
+});
+
+describe("온보딩 (G9-33)", () => {
+  test("처음이면 착륙부터. 안내 중 목적지는 허브, 끝나면 저장하고 지움", async () => {
+    const { store, mem } = await load();
+    expect(store.ui.get().onboarding).toBe("landing");
+    store.setOnboarding("guide");
+    expect(store.ui.get().mapTarget).toBe("hub");
+    store.setOnboarding("hub");
+    expect(mem.has("g9.onboarded")).toBe(false);
+    store.setOnboarding("done");
+    expect(store.ui.get().onboarding).toBe("done");
+    expect(store.ui.get().mapTarget).toBeNull();
+    expect(mem.get("g9.onboarded")).toBe("1");
+  });
+
+  test("안내 중 다른 목적지를 골랐으면 끝나도 그대로", async () => {
+    const { store } = await load();
+    store.setOnboarding("guide");
+    store.ui.set({ mapTarget: "library" });
+    store.setOnboarding("done");
+    expect(store.ui.get().mapTarget).toBe("library");
+  });
+
+  test("끝낸 적 있으면 건너뛰고, ?onboarding=1이면 다시 봄", async () => {
+    expect((await load(undefined, "", true)).store.ui.get().onboarding).toBe(
+      "done",
+    );
+    expect(
+      (await load(undefined, "?onboarding=1", true)).store.ui.get().onboarding,
+    ).toBe("landing");
   });
 });
